@@ -233,6 +233,19 @@ private fun Content(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        ContentFilter(
+            modifier = Modifier
+                .weight(0.3f)
+                .fillMaxHeight()
+                .padding(top = 12.dp, start = 12.dp, bottom = 12.dp),
+            isVisible = isVisible,
+            onSearch = onSearch,
+            projectId = projectId,
+            onProjectIdChange = onProjectIdChange,
+            searchPlatform = searchPlatform,
+            onPlatformChange = onPlatformChange,
+        )
+
         ContentResult(
             modifier = Modifier
                 .weight(0.7f)
@@ -243,20 +256,7 @@ private fun Content(
             onView = onView,
             openLink = openLink,
             defaultClasses = defaultClasses,
-            contentPadding = PaddingValues(start = 12.dp, top = 12.dp, bottom = 12.dp)
-        )
-
-        ContentFilter(
-            modifier = Modifier
-                .weight(0.3f)
-                .fillMaxHeight()
-                .padding(top = 12.dp, end = 12.dp, bottom = 12.dp),
-            isVisible = isVisible,
-            onSearch = onSearch,
-            projectId = projectId,
-            onProjectIdChange = onProjectIdChange,
-            searchPlatform = searchPlatform,
-            onPlatformChange = onPlatformChange,
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
         )
     }
 }
