@@ -44,6 +44,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -132,13 +136,13 @@ fun SearchFilter(
     modloaders: List<PlatformDisplayLabel> = emptyList(),
     modloader: PlatformDisplayLabel? = null,
     onModLoaderChange: (PlatformDisplayLabel?) -> Unit = {},
-    extraFilter: (LazyListScope.() -> Unit)? = null
+    extraFilter: (LazyListScope.() -> Unit)? = null,
+    horizontal: Boolean = false
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    val content: LazyListScope.() -> Unit = {
+        val cellScope: LazyListScope =
+            if (horizontal) CellWidthScope(this, 220.dp) else this
+        with(cellScope) {
         item {
             SuggestionsText(
                 value = searchName,
@@ -190,7 +194,7 @@ fun SearchFilter(
             )
         }
 
-        extraFilter?.invoke(this@LazyColumn)
+        extraFilter?.invoke(this)
 
         if (enablePlatform) {
             item {
@@ -257,10 +261,38 @@ fun SearchFilter(
                 )
             }
         }
+        }
+    }
+
+    if (horizontal) {
+        LazyRow(
+            modifier = modifier,
+            contentPadding = contentPadding,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top,
+            content = content
+        )
+    } else {
+        LazyColumn(
+            modifier = modifier,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content
+        )
     }
 }
 
-
+/** Membungkus tiap item dengan lebar tetap agar bisa disusun mendatar (kiri ke kanan). */
+private class CellWidthScope(
+    private val delegate: LazyListScope,
+    private val cellWidth: Dp
+) : LazyListScope by delegate {
+    override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
+        delegate.item(key, contentType) {
+            Box(modifier = Modifier.width(cellWidth)) { content() }
+        }
+    }
+}
 
 enum class FilterSelectionMode {
     /**
