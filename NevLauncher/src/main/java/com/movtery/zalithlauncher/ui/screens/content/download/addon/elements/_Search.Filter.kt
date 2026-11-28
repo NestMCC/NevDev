@@ -288,8 +288,9 @@ private class CellWidthScope(
     private val cellWidth: Dp
 ) : LazyListScope by delegate {
     override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
+        val w: Dp = cellWidth
         delegate.item(key, contentType) {
-            Box(modifier = Modifier.width(cellWidth)) { content() }
+            Box(modifier = Modifier.width(w)) { content() }
         }
     }
 }
