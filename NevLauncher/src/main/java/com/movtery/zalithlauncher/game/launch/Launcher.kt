@@ -340,9 +340,9 @@ abstract class Launcher(
         args.purgeArg("-XX:ActiveProcessorCount")
 
         //Add automatically generated args
-        val ramAllocationString = ramAllocation.toString()
-        args.add("-Xms${ramAllocationString}M")
-        args.add("-Xmx${ramAllocationString}M")
+        val heapMb = PerformanceGuard.cappedHeapMb(ramAllocation)
+        args.add("-Xms${PerformanceGuard.initialHeapMb(heapMb)}M")
+        args.add("-Xmx${heapMb}M")
 
         args.add("-Dorg.lwjgl.openal.libname=${PathManager.DIR_NATIVE_LIB}/libopenal.so")
 
@@ -371,6 +371,8 @@ abstract class Launcher(
         args.addUnlessPresent("-XX:-UsePerfData", "UsePerfData")
         // Hindari SecureRandom menunggu entropi saat start
         args.addUnlessPresent("-Djava.security.egd=file:/dev/urandom", "-Djava.security.egd")
+
+        with(PerformanceGuard) { args.addPerformanceGuardJvmArgs() }
 
         // Render Distance Smooth: tuning GC agar tidak stutter saat chunk banyak dimuat
         if (AllSettings.smoothRenderDistance.getValue()) {

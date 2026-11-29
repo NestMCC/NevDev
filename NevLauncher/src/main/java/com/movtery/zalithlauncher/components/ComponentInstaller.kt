@@ -16,6 +16,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
+import com.movtery.zalithlauncher.game.multirt.RuntimesManager
+import android.widget.Toast
 
 private const val TAG = "ComponentInstaller"
 
@@ -74,17 +79,64 @@ object ComponentInstaller {
 
     /** Periksa status tiap komponen (apakah perlu dipasang/diperbarui). */
     suspend fun checkAll() {
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            com.movtery.zalithlauncher.game.storage.StorageCleaner.cleanTemp()
+        }
         _items.forEach { item -> item.updateState(item.task.checkState()) }
         refresh()
     }
 
+    /**
+     * Java selain Java 8 dipasang hanya saat dibutuhkan game (hemat penyimpanan:
+     * tiap Java yang terpasang memakai ratusan MB). Yang sudah terpasang tetap diperbarui.
+     */
+    private fun InstallableItem.isDeferred(): Boolean =
+        state.value == InstallableItem.State.NOT_STARTED &&
+            Jre.entries.any { it.jreName == name && it != Jre.JRE_8 }
+
+    private fun relevantItems(): List<InstallableItem> = _items.filter { !it.isDeferred() }
+
     fun areAllFinished(): Boolean =
-        _items.isNotEmpty() && _items.all { it.state.value == InstallableItem.State.FINISHED }
+        _items.isNotEmpty() && relevantItems().all { it.state.value == InstallableItem.State.FINISHED }
+
+    private val jreMutex = Mutex()
+
+    /**
+     * Pastikan Java yang dibutuhkan ([majorVersion], mis. 17/21/25) sudah terpasang; pasang bila belum.
+     * Dipanggil sebelum game dijalankan.
+     */
+    suspend fun ensureJre(context: Context, majorVersion: Int) {
+        val jre = Jre.entries.firstOrNull { it.majorVersion >= majorVersion } ?: Jre.entries.last()
+        jreMutex.withLock {
+            if (RuntimesManager.getExactJreName(jre.majorVersion) != null) return
+            val item = _items.firstOrNull { it.name == jre.jreName } ?: return
+            if (item.state.value == InstallableItem.State.NOT_EXISTS) return
+            withContext(Dispatchers.Main) {
+                Toast.makeText(
+                    context,
+                    context.getString(com.movtery.zalithlauncher.R.string.game_installing_java, jre.majorVersion),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            item.updateState(InstallableItem.State.RUNNING)
+            try {
+                withContext(Dispatchers.IO) { item.task.run() }
+                item.updateState(InstallableItem.State.FINISHED)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.error(TAG, "Failed to install Java ${jre.majorVersion} on demand", e)
+                item.updateState(InstallableItem.State.FAILED)
+            }
+            refresh()
+        }
+    }
 
     private fun refresh() {
-        val done = _items.count { it.state.value == InstallableItem.State.FINISHED }
-        _progress.value = done to _items.size
-        _failed.value = _items.any { it.state.value == InstallableItem.State.FAILED }
+        val relevant = relevantItems()
+        val done = relevant.count { it.state.value == InstallableItem.State.FINISHED }
+        _progress.value = done to relevant.size
+        _failed.value = relevant.any { it.state.value == InstallableItem.State.FAILED }
         _ready.value = areAllFinished()
     }
 
@@ -94,7 +146,7 @@ object ComponentInstaller {
         job = scope.launch {
             _running.value = true
             _failed.value = false
-            val todo = _items.filter {
+            val todo = relevantItems().filter {
                 val s = it.state.value
                 s == InstallableItem.State.NOT_STARTED ||
                     s == InstallableItem.State.PENDING ||

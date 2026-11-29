@@ -192,6 +192,15 @@ object AllSettings : SettingsRegistry() {
     val smoothRenderDistance = boolSetting("smoothRenderDistance", true)
 
     /**
+     * Penopang performa: batasi heap JVM sesuai RAM perangkat, kembalikan memori tak terpakai,
+     * dan batasi FPS agar tidak membebani CPU/GPU
+     */
+    val performanceGuard = boolSetting("performanceGuard", true)
+
+    /** Batas FPS yang dipakai penopang performa (hanya menurunkan pilihan pemain) */
+    val performanceFpsCap = intSetting("performanceFpsCap", 60, 30..144)
+
+    /**
      * Render Distance Smooth：batas simulation distance (chunk yang benar-benar diproses CPU)
      */
     val smoothSimulationDistance = intSetting("smoothSimulationDistance", 5, 2..12)

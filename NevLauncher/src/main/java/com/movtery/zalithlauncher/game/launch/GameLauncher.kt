@@ -37,6 +37,7 @@ import com.movtery.zalithlauncher.game.account.offline.OfflineYggdrasilServer
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.download.game.parseLibraryComponents
 import com.movtery.zalithlauncher.game.multirt.Runtime
+import com.movtery.zalithlauncher.components.ComponentInstaller
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher.game.plugin.Plugin
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
@@ -143,6 +144,7 @@ class GameLauncher(
         CallbackBridge.nativeSetUseInputStackQueue(gameManifest.arguments != null)
 
         val customArgs = version.getJvmArgs().takeIf { it.isNotBlank() } ?: AllSettings.jvmArgs.getValue()
+        ensureJavaInstalled()
         val javaRuntime = getRuntime()
 
         printLauncherInfo(
@@ -321,6 +323,36 @@ class GameLauncher(
         appendInfo("Custom Java arguments: $javaArguments")
         appendInfo("Java Runtime: $javaRuntime")
         appendInfo("Account: ${usingAccount.username} (${usingAccount.accountType})")
+    }
+
+    /**
+     * Java selain Java 8 dipasang saat dibutuhkan (hemat penyimpanan).
+     * Tentukan Java yang akan dipakai game ini (logika sama dengan [getRuntime]) lalu pasang bila belum ada.
+     */
+    private suspend fun ensureJavaInstalled() {
+        runCatching {
+            val versionRuntime = version.getJavaRuntime().takeIf { it.isNotEmpty() }
+            val name = versionRuntime ?: AllSettings.javaRuntime.getValue()
+            val picked = RuntimesManager.loadRuntime(name)
+            if (versionRuntime == null && AllSettings.autoPickJavaRuntime.getValue()) {
+                val loaderInfo = version.getVersionInfo()?.primaryLoader
+                val target = when (loaderInfo?.loader) {
+                    ModLoader.BABRIC -> 17
+                    else -> gameManifest.javaVersion?.majorVersion ?: 8
+                }
+                if (picked.javaVersion == 0 || picked.javaVersion < target) {
+                    ComponentInstaller.ensureJre(activity, target)
+                    return
+                }
+            }
+            if (picked.javaVersion == 0) {
+                com.movtery.zalithlauncher.components.jre.Jre.entries
+                    .firstOrNull { it.jreName == name }
+                    ?.let { ComponentInstaller.ensureJre(activity, it.majorVersion) }
+            }
+        }.onFailure {
+            Logger.warning(TAG, "Failed to ensure the Java runtime is installed", it)
+        }
     }
 
     /**
