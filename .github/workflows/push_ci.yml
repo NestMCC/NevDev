@@ -7,6 +7,8 @@ on:
     paths-ignore:
       - '**.md'
       - 'LICENSE'
+      - 'OptiFlow/**'
+      - '.github/workflows/optiflow.yml'
   workflow_dispatch:
     inputs:
       arches:

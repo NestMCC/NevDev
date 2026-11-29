@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "optiflow",
+  "version": "${version}",
+  "name": "OptiFlow",
+  "description": "Watches your frame rate and eases the load only when the game starts to lag (crowds of mobs and items, particles, distances), then puts everything back when it is smooth again.",
+  "authors": ["NestMC"],
+  "contact": {},
+  "license": "All Rights Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.nestmc.optiflow.OptiFlow"]
+  },
+  "mixins": ["optiflow.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": ">=26.2",
+    "java": ">=25"
+  }
+}

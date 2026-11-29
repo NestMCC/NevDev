@@ -1,0 +1,66 @@
+package com.nestmc.optiflow;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Pengaturan OptiFlow (config/optiflow.json). */
+public final class Config {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static Config instance = new Config();
+
+    /** Saklar utama. */
+    public boolean enabled = true;
+    /** FPS yang dianggap lancar. Di bawah ini OptiFlow mulai meringankan beban. */
+    public int targetFps = 50;
+    /** Tingkat peringanan maksimum (1-5). */
+    public int maxStage = 5;
+    /** Sembunyikan kerumunan mob/item yang jauh. */
+    public boolean hideCrowds = true;
+    /** Kurangi partikel saat lag. */
+    public boolean thinParticles = true;
+    /** Turunkan jarak entity, awan, bayangan, dan biome blend saat lag. */
+    public boolean lowerOptions = true;
+    /** Turunkan jarak render saat lag. */
+    public boolean lowerRenderDistance = true;
+    /** Jarak render terendah yang boleh dipakai. */
+    public int minRenderDistance = 6;
+    /** Mob/item sedekat ini (blok) tidak pernah disembunyikan. */
+    public int neverHideWithin = 10;
+
+    public static Config get() {
+        return instance;
+    }
+
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("optiflow.json");
+    }
+
+    public static void load() {
+        Path file = file();
+        try {
+            if (Files.isRegularFile(file)) {
+                Config read = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Config.class);
+                if (read != null) {
+                    instance = read;
+                }
+            }
+            instance.sanitize();
+            Files.writeString(file, GSON.toJson(instance), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            OptiFlow.LOGGER.warn("Could not read {}, using defaults", file, e);
+            instance = new Config();
+        }
+    }
+
+    private void sanitize() {
+        targetFps = Math.max(20, Math.min(240, targetFps));
+        maxStage = Math.max(1, Math.min(5, maxStage));
+        minRenderDistance = Math.max(2, Math.min(32, minRenderDistance));
+        neverHideWithin = Math.max(0, Math.min(64, neverHideWithin));
+    }
+}
