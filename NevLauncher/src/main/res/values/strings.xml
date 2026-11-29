@@ -3410,9 +3410,5 @@
     <string name="cyber_nav_versions">Versions</string>
     <string name="cyber_nav_files">Files</string>
     <string name="cyber_nav_menu">Menu</string>
-    <string name="settings_game_perf_guard_title">Performance Guard</string>
-    <string name="settings_game_perf_guard_summary">Keeps the game light: limits the Java heap to a safe share of your RAM, returns unused memory, and caps FPS so the phone does not overheat and throttle.</string>
-    <string name="settings_game_perf_fps_title">FPS limit</string>
-    <string name="settings_game_perf_fps_summary">Only lowers the game\'s own FPS limit, never raises it. Lower is cooler and lighter.</string>
     <string name="game_installing_java">Installing Java %1$d (one time only)…</string>
 </resources>

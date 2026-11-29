@@ -1798,9 +1798,5 @@
     <string name="cyber_nav_versions">Versi</string>
     <string name="cyber_nav_files">File</string>
     <string name="cyber_nav_menu">Menu</string>
-    <string name="settings_game_perf_guard_title">Penopang Performa</string>
-    <string name="settings_game_perf_guard_summary">Jaga game tetap ringan: batasi heap Java ke porsi RAM yang aman, kembalikan memori yang tidak terpakai, dan batasi FPS agar HP tidak panas lalu melambat.</string>
-    <string name="settings_game_perf_fps_title">Batas FPS</string>
-    <string name="settings_game_perf_fps_summary">Hanya menurunkan batas FPS game, tidak pernah menaikkan. Makin rendah makin dingin dan ringan.</string>
     <string name="game_installing_java">Memasang Java %1$d (hanya sekali)…</string>
 </resources>

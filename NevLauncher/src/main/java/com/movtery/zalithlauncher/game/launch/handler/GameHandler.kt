@@ -131,8 +131,6 @@ class GameHandler(
                 applySmoothRenderDistance(AllSettings.smoothSimulationDistance.getValue())
             }
 
-            with(com.movtery.zalithlauncher.game.launch.PerformanceGuard) { applyPerformanceGuard() }
-
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)
             save()
         }

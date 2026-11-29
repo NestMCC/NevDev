@@ -251,33 +251,6 @@ fun GameSettingsScreen(
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Top,
-                        unit = AllSettings.performanceGuard,
-                        title = stringResource(R.string.settings_game_perf_guard_title),
-                        summary = stringResource(R.string.settings_game_perf_guard_summary)
-                    )
-
-                    IntSliderSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
-                        unit = AllSettings.performanceFpsCap,
-                        title = stringResource(R.string.settings_game_perf_fps_title),
-                        summary = stringResource(R.string.settings_game_perf_fps_summary),
-                        valueRange = AllSettings.performanceFpsCap.floatRange,
-                        suffix = " FPS",
-                        fineTuningControl = true
-                    )
-                }
-            }
-
-            AnimatedItem { ctx ->
-                SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
-                ) {
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Top,
                         unit = AllSettings.smoothRenderDistance,
                         title = stringResource(R.string.settings_game_smooth_render_title),
                         summary = stringResource(R.string.settings_game_smooth_render_summary)
