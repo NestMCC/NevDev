@@ -141,7 +141,7 @@ fun SearchFilter(
 ) {
     val content: LazyListScope.() -> Unit = {
         val cellScope: LazyListScope =
-            if (horizontal) CellWidthScope(this, 220.dp) else this
+            if (horizontal) CellWidthScope(this, 160.dp) else this
         with(cellScope) {
         item {
             SuggestionsText(
@@ -290,7 +290,10 @@ private class CellWidthScope(
     override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
         val w: Dp = cellWidth
         delegate.item(key, contentType) {
-            Box(modifier = Modifier.width(w)) { content() }
+            Box(
+                modifier = Modifier.width(w).heightIn(min = 58.dp),
+                propagateMinConstraints = true
+            ) { content() }
         }
     }
 }
