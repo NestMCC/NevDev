@@ -7,6 +7,7 @@
   "authors": ["NestMC"],
   "contact": {},
   "license": "All Rights Reserved",
+  "icon": "assets/optiflow/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["com.nestmc.optiflow.OptiFlow"]
