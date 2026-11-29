@@ -57,6 +57,16 @@ public final class Config {
         }
     }
 
+    /** Terapkan batas nilai lalu simpan ke berkas. */
+    public static void save() {
+        instance.sanitize();
+        try {
+            Files.writeString(file(), GSON.toJson(instance), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            OptiFlow.LOGGER.warn("Could not save config", e);
+        }
+    }
+
     private void sanitize() {
         targetFps = Math.max(20, Math.min(240, targetFps));
         maxStage = Math.max(1, Math.min(5, maxStage));
