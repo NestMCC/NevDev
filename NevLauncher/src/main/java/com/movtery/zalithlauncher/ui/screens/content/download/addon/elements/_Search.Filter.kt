@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -146,7 +147,7 @@ fun SearchFilter(
         with(cellScope) {
         item(contentType = "wide") {
             SuggestionsText(
-                modifier = if (horizontal) Modifier.height(48.dp) else Modifier,
+                modifier = if (horizontal) Modifier.offset(y = (-8).dp).height(64.dp) else Modifier,
                 value = searchName,
                 onValueChange = onSearchNameChange,
                 label = stringResource(R.string.download_addon_filter_search_name),
@@ -178,7 +179,7 @@ fun SearchFilter(
 
         item(contentType = "wide") {
             SuggestionsText(
-                modifier = if (horizontal) Modifier.height(48.dp) else Modifier,
+                modifier = if (horizontal) Modifier.offset(y = (-8).dp).height(64.dp) else Modifier,
                 value = gameVersion,
                 onValueChange = onGameVersionChange,
                 label = stringResource(R.string.download_addon_filter_game_version),
@@ -209,7 +210,7 @@ fun SearchFilter(
             }
         }
 
-        item {
+        item(contentType = "sort") {
             FilterListLayout(
                 modifier = Modifier.fillMaxWidth(),
                 items = PlatformSortField.entries,
@@ -291,10 +292,14 @@ private class CellWidthScope(
     private val cellWidth: Dp
 ) : LazyListScope by delegate {
     override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
-        val w: Dp = if (contentType == "wide") cellWidth + 40.dp else cellWidth
+        val w: Dp = when (contentType) {
+            "wide" -> cellWidth + 40.dp
+            "sort" -> cellWidth + 30.dp
+            else -> cellWidth
+        }
         delegate.item(key, contentType) {
             Box(
-                modifier = Modifier.width(w).heightIn(min = 48.dp),
+                modifier = Modifier.width(w).heightIn(min = 56.dp),
                 propagateMinConstraints = true
             ) { content() }
         }
