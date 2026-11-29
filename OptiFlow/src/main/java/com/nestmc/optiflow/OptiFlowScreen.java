@@ -97,7 +97,7 @@ public class OptiFlowScreen extends Screen {
     public void onClose() {
         Config.save();
         if (this.minecraft != null) {
-            this.minecraft.setScreen(parent);
+            this.minecraft.gui.setScreen(parent);
         }
     }
 }
