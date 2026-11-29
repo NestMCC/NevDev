@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -143,8 +144,9 @@ fun SearchFilter(
         val cellScope: LazyListScope =
             if (horizontal) CellWidthScope(this, 160.dp) else this
         with(cellScope) {
-        item {
+        item(contentType = "wide") {
             SuggestionsText(
+                modifier = if (horizontal) Modifier.height(48.dp) else Modifier,
                 value = searchName,
                 onValueChange = onSearchNameChange,
                 label = stringResource(R.string.download_addon_filter_search_name),
@@ -174,8 +176,9 @@ fun SearchFilter(
             )
         }
 
-        item {
+        item(contentType = "wide") {
             SuggestionsText(
+                modifier = if (horizontal) Modifier.height(48.dp) else Modifier,
                 value = gameVersion,
                 onValueChange = onGameVersionChange,
                 label = stringResource(R.string.download_addon_filter_game_version),
@@ -288,10 +291,10 @@ private class CellWidthScope(
     private val cellWidth: Dp
 ) : LazyListScope by delegate {
     override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
-        val w: Dp = cellWidth
+        val w: Dp = if (contentType == "wide") cellWidth + 40.dp else cellWidth
         delegate.item(key, contentType) {
             Box(
-                modifier = Modifier.width(w).heightIn(min = 58.dp),
+                modifier = Modifier.width(w).heightIn(min = 48.dp),
                 propagateMinConstraints = true
             ) { content() }
         }
