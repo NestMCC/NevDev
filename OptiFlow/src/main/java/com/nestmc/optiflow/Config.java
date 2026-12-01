@@ -32,6 +32,21 @@ public final class Config {
     /** Mob/item sedekat ini (blok) tidak pernah disembunyikan. */
     public int neverHideWithin = 10;
 
+    /** Selalu sembunyikan pemain yang jauh (server). */
+    public boolean hideFarPlayers = false;
+    /** Jarak (blok) pemain mulai disembunyikan. */
+    public int farPlayerDistance = 48;
+    /** Selalu sembunyikan armor stand. */
+    public boolean hideArmorStands = false;
+    /** Selalu sembunyikan item frame. */
+    public boolean hideItemFrames = false;
+    /** Selalu sembunyikan bola XP. */
+    public boolean hideXpOrbs = false;
+    /** Selalu sembunyikan panah dan proyektil. */
+    public boolean hideProjectiles = false;
+    /** Selalu buang partikel asap dan ledakan. */
+    public boolean dropHeavyParticles = false;
+
     public static Config get() {
         return instance;
     }
@@ -72,5 +87,6 @@ public final class Config {
         maxStage = Math.max(1, Math.min(5, maxStage));
         minRenderDistance = Math.max(2, Math.min(32, minRenderDistance));
         neverHideWithin = Math.max(0, Math.min(64, neverHideWithin));
+        farPlayerDistance = Math.max(16, Math.min(256, farPlayerDistance));
     }
 }

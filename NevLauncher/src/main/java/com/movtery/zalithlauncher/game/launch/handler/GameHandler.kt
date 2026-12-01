@@ -121,6 +121,25 @@ class GameHandler(
                 if (!containsKey("simulationDistance")) set("simulationDistance", "5")
             }
 
+            //Modul tab "Optimasi" yang dijalankan mod OptiFlow: tulis config/optiflow.json
+            runCatching {
+                val cfgFile = java.io.File(version.getGameDir(), "config/optiflow.json")
+                cfgFile.parentFile?.mkdirs()
+                val gson = com.google.gson.GsonBuilder().setPrettyPrinting().create()
+                val obj = if (cfgFile.isFile) {
+                    com.google.gson.JsonParser.parseString(cfgFile.readText()).asJsonObject
+                } else com.google.gson.JsonObject()
+                obj.addProperty("hideCrowds", AllSettings.optMobCrowds.getValue() || AllSettings.optItemPiles.getValue())
+                obj.addProperty("thinParticles", AllSettings.optModParticles.getValue())
+                obj.addProperty("hideFarPlayers", AllSettings.optFarPlayers.getValue())
+                obj.addProperty("dropHeavyParticles", AllSettings.optHeavyParticles.getValue())
+                obj.addProperty("hideArmorStands", AllSettings.optArmorStands.getValue())
+                obj.addProperty("hideItemFrames", AllSettings.optItemFrames.getValue())
+                obj.addProperty("hideXpOrbs", AllSettings.optXpOrbs.getValue())
+                obj.addProperty("hideProjectiles", AllSettings.optProjectiles.getValue())
+                cfgFile.writeText(gson.toJson(obj))
+            }
+
             //Preset grafis tab "Optimasi": menulis pengaturan video Minecraft sungguhan
             when (AllSettings.optPreset.getValue()) {
                 1 -> { //Low-end

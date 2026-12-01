@@ -40,7 +40,7 @@ import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 
 /** Satu modul: judul tetap bahasa Inggris, deskripsi dari resource (Indonesia/Inggris). [setting] null = butuh mod. */
-private class OptModule(val title: String, val descRes: Int, val setting: BooleanSettingUnit?)
+private class OptModule(val title: String, val descRes: Int, val setting: BooleanSettingUnit?, val viaMod: Boolean = false)
 
 private class OptSection(val title: String, val modules: List<OptModule>)
 
@@ -52,16 +52,16 @@ private fun sections(): List<OptSection> = listOf(
     OptSection("Smoothing", listOf(
         OptModule("View Distance", R.string.optimize_view, AllSettings.optRenderDistance),
         OptModule("Entity Distance", R.string.optimize_entity, AllSettings.optEntityDistance),
-        OptModule("Mob Crowds", R.string.optimize_mobs, null),
-        OptModule("Item Piles", R.string.optimize_items, null),
-        OptModule("Far Players", R.string.optimize_players, null),
-        OptModule("Particles", R.string.optimize_particles, null),
+        OptModule("Mob Crowds", R.string.optimize_mobs, AllSettings.optMobCrowds, true),
+        OptModule("Item Piles", R.string.optimize_items, AllSettings.optItemPiles, true),
+        OptModule("Far Players", R.string.optimize_players, AllSettings.optFarPlayers, true),
+        OptModule("Particles", R.string.optimize_particles, AllSettings.optModParticles, true),
         OptModule("Clouds", R.string.optimize_clouds, AllSettings.optClouds),
         OptModule("Shadows", R.string.optimize_shadows, AllSettings.optShadows),
         OptModule("Biome Blend", R.string.optimize_biome, AllSettings.optBiomeBlend),
         OptModule("Weather", R.string.optimize_weather, null),
         OptModule("Block Entities", R.string.optimize_blocks, null),
-        OptModule("Heavy Particles", R.string.optimize_heavy, null),
+        OptModule("Heavy Particles", R.string.optimize_heavy, AllSettings.optHeavyParticles, true),
         OptModule("Motion Blur", R.string.optimize_blur, null),
     )),
     OptSection("Always On", listOf(
@@ -76,10 +76,10 @@ private fun sections(): List<OptSection> = listOf(
     )),
     OptSection("Visibility", listOf(
         OptModule("Nametags", R.string.optimize_nametags, null),
-        OptModule("Armor stands", R.string.optimize_armor, null),
-        OptModule("Item frames", R.string.optimize_frames, null),
-        OptModule("XP orbs", R.string.optimize_xp, null),
-        OptModule("Arrows", R.string.optimize_arrows, null),
+        OptModule("Armor stands", R.string.optimize_armor, AllSettings.optArmorStands, true),
+        OptModule("Item frames", R.string.optimize_frames, AllSettings.optItemFrames, true),
+        OptModule("XP orbs", R.string.optimize_xp, AllSettings.optXpOrbs, true),
+        OptModule("Arrows", R.string.optimize_arrows, AllSettings.optProjectiles, true),
         OptModule("Beacons & Signs", R.string.optimize_beacons, null),
     )),
 )
@@ -90,7 +90,16 @@ private val optSettings: List<BooleanSettingUnit>
         AllSettings.optShadows, AllSettings.optBiomeBlend, AllSettings.optParticles
     )
 
+private val modSettings: List<BooleanSettingUnit>
+    get() = listOf(
+        AllSettings.optMobCrowds, AllSettings.optItemPiles, AllSettings.optModParticles, AllSettings.optFarPlayers,
+        AllSettings.optHeavyParticles, AllSettings.optArmorStands, AllSettings.optItemFrames,
+        AllSettings.optXpOrbs, AllSettings.optProjectiles
+    )
+
 private fun applyPreset(index: Int) {
+    val on = when (index) { 0 -> listOf(0, 1, 2, 3, 4); 1 -> listOf(0, 1, 2); 2 -> listOf(0, 1, 2); else -> listOf(0, 1, 2) }
+    modSettings.forEachIndexed { i, st -> st.save(i in on) }
     AllSettings.optPreset.save(if (index in 0..2) index + 1 else 0)
     when (index) {
         0 -> { //Low-end
@@ -218,7 +227,7 @@ private fun ModuleCard(m: OptModule, color: Color, contentColor: Color) {
             }
             Text(
                 text = stringResource(m.descRes) +
-                        if (enabled) "" else "  (${stringResource(R.string.optimize_needs_mod)})",
+                        if (!enabled) "  (${stringResource(R.string.optimize_needs_mod)})" else if (m.viaMod) "  (${stringResource(R.string.optimize_via_mod)})" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = contentColor.copy(alpha = 0.75f)
             )

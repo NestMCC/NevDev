@@ -1,6 +1,7 @@
 package com.nestmc.optiflow.mixin;
 
 import com.nestmc.optiflow.CrowdCuller;
+import com.nestmc.optiflow.StaticFilter;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +16,7 @@ public abstract class EntityRenderDispatcherMixin {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private void optiflow$hide(Entity entity, Frustum frustum, double x, double y, double z,
                                CallbackInfoReturnable<Boolean> cir) {
-        if (CrowdCuller.isHidden(entity)) {
+        if (CrowdCuller.isHidden(entity) || StaticFilter.hides(entity)) {
             cir.setReturnValue(false);
         }
     }

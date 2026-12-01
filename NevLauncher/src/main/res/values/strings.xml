@@ -3457,4 +3457,5 @@
     <string name="optimize_on">%1$d/%2$d on</string>
     <string name="optimize_active">active</string>
     <string name="optimize_preset_note">Writes the real Minecraft video settings (graphics, render distance, particles, clouds, shadows, etc.) into options.txt when the game launches next.</string>
+    <string name="optimize_via_mod">Runs through the OptiFlow mod</string>
 </resources>
