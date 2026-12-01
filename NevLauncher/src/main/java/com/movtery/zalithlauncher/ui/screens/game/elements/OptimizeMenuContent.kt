@@ -60,7 +60,7 @@ private fun sections(): List<OptSection> = listOf(
         OptModule("Shadows", R.string.optimize_shadows, AllSettings.optShadows),
         OptModule("Biome Blend", R.string.optimize_biome, AllSettings.optBiomeBlend),
         OptModule("Weather", R.string.optimize_weather, AllSettings.optWeather, true),
-        OptModule("Block Entities", R.string.optimize_blocks, null),
+        OptModule("Block Entities", R.string.optimize_blocks, AllSettings.optBlockEntities, true),
         OptModule("Heavy Particles", R.string.optimize_heavy, AllSettings.optHeavyParticles, true),
         OptModule("Motion Blur", R.string.optimize_blur, null),
     )),
@@ -75,12 +75,12 @@ private fun sections(): List<OptSection> = listOf(
         OptModule("FPS Graph", R.string.optimize_graph, null),
     )),
     OptSection("Visibility", listOf(
-        OptModule("Nametags", R.string.optimize_nametags, null),
+        OptModule("Nametags", R.string.optimize_nametags, AllSettings.optNametags, true),
         OptModule("Armor stands", R.string.optimize_armor, AllSettings.optArmorStands, true),
         OptModule("Item frames", R.string.optimize_frames, AllSettings.optItemFrames, true),
         OptModule("XP orbs", R.string.optimize_xp, AllSettings.optXpOrbs, true),
         OptModule("Arrows", R.string.optimize_arrows, AllSettings.optProjectiles, true),
-        OptModule("Beacons & Signs", R.string.optimize_beacons, null),
+        OptModule("Beacons & Signs", R.string.optimize_beacons, AllSettings.optBeaconsSigns, true),
     )),
 )
 
@@ -95,11 +95,12 @@ private val modSettings: List<BooleanSettingUnit>
         AllSettings.optMobCrowds, AllSettings.optItemPiles, AllSettings.optModParticles, AllSettings.optFarPlayers,
         AllSettings.optHeavyParticles, AllSettings.optArmorStands, AllSettings.optItemFrames,
         AllSettings.optXpOrbs, AllSettings.optProjectiles,
-        AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather
+        AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather,
+        AllSettings.optNametags, AllSettings.optBlockEntities, AllSettings.optBeaconsSigns
     )
 
 private fun applyPreset(index: Int) {
-    val on = when (index) { 0 -> listOf(0, 1, 2, 3, 4, 9, 10); 1 -> listOf(0, 1, 2); 2 -> listOf(0, 1, 2); else -> listOf(0, 1, 2) }
+    val on = when (index) { 0 -> listOf(0, 1, 2, 3, 4, 9, 10, 13, 14); 1 -> listOf(0, 1, 2); 2 -> listOf(0, 1, 2); else -> listOf(0, 1, 2) }
     modSettings.forEachIndexed { i, st -> st.save(i in on) }
     AllSettings.optPreset.save(if (index in 0..2) index + 1 else 0)
     when (index) {

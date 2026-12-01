@@ -3,6 +3,8 @@ package com.nestmc.optiflow;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -20,6 +22,52 @@ public final class StaticFilter {
     private static final Map<Class<?>, Boolean> HEAVY = new HashMap<>();
 
     private static float bucket;
+    private static final Map<Object, Integer> BE_KIND = new HashMap<>();
+
+    /** Nilai 0 = biasa, 1 = beacon, 2 = papan tulisan. */
+    private static int kindOf(BlockEntityRenderState state) {
+        Object type = state.blockEntityType;
+        if (type == null) {
+            return 0;
+        }
+        return BE_KIND.computeIfAbsent(type, t -> {
+            try {
+                String path = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(state.blockEntityType).getPath();
+                if (path.contains("beacon")) {
+                    return 1;
+                }
+                if (path.contains("sign")) {
+                    return 2;
+                }
+            } catch (Exception ignored) {
+            }
+            return 0;
+        });
+    }
+
+    public static boolean hidesBlockEntity(BlockEntityRenderState state) {
+        Config c = Config.get();
+        if (!c.enabled || (!c.hideBlockEntities && !c.hideBeaconsSigns)) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || state.blockPos == null) {
+            return false;
+        }
+        double distSq = mc.player.distanceToSqr(
+                state.blockPos.getX() + 0.5, state.blockPos.getY() + 0.5, state.blockPos.getZ() + 0.5);
+        int kind = kindOf(state);
+        if (c.hideBeaconsSigns) {
+            if (kind == 1) {
+                return true;
+            }
+            if (kind == 2 && distSq > 16.0 * 16.0) {
+                return true;
+            }
+        }
+        double max = c.blockEntityDistance;
+        return c.hideBlockEntities && distSq > max * max;
+    }
 
     private StaticFilter() {}
 

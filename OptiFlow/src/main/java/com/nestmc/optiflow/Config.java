@@ -55,6 +55,14 @@ public final class Config {
     /** Hilangkan hujan, salju, dan petir. */
     public boolean hideWeather = false;
 
+    /** Sembunyikan nama di atas pemain dan mob. */
+    public boolean hideNametags = false;
+    /** Sembunyikan block entity (peti, kepala, spanduk) yang jauh. */
+    public boolean hideBlockEntities = false;
+    public int blockEntityDistance = 40;
+    /** Sembunyikan beacon dan papan tulisan jauh. */
+    public boolean hideBeaconsSigns = false;
+
     public static Config get() {
         return instance;
     }
@@ -97,5 +105,6 @@ public final class Config {
         neverHideWithin = Math.max(0, Math.min(64, neverHideWithin));
         farPlayerDistance = Math.max(16, Math.min(256, farPlayerDistance));
         cullDistance = Math.max(16, Math.min(256, cullDistance));
+        blockEntityDistance = Math.max(8, Math.min(128, blockEntityDistance));
     }
 }

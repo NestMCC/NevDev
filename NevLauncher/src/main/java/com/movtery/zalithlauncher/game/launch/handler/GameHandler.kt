@@ -140,6 +140,9 @@ class GameHandler(
                 obj.addProperty("entityCulling", AllSettings.optEntityCulling.getValue())
                 obj.addProperty("particleLimit", AllSettings.optParticleLimit.getValue())
                 obj.addProperty("hideWeather", AllSettings.optWeather.getValue())
+                obj.addProperty("hideNametags", AllSettings.optNametags.getValue())
+                obj.addProperty("hideBlockEntities", AllSettings.optBlockEntities.getValue())
+                obj.addProperty("hideBeaconsSigns", AllSettings.optBeaconsSigns.getValue())
                 cfgFile.writeText(gson.toJson(obj))
             }
 

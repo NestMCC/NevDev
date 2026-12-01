@@ -6,7 +6,9 @@
   "client": [
     "MinecraftMixin",
     "EntityRenderDispatcherMixin",
-    "ParticleEngineMixin"
+    "ParticleEngineMixin",
+    "EntityRendererMixin",
+    "BlockEntityRenderDispatcherMixin"
   ],
   "injectors": {
     "defaultRequire": 0
