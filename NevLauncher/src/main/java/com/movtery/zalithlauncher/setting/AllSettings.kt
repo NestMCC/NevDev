@@ -86,6 +86,8 @@ object AllSettings : SettingsRegistry() {
     val adaptiveTargetFps = intSetting("adaptiveTargetFps", 40, 20..120)
     val adaptiveMinRatio = intSetting("adaptiveMinRatio", 60, 30..100)
     val adaptiveAutoRestore = boolSetting("adaptiveAutoRestore", true)
+    /** Preset grafis tab Optimasi: 0 tidak ada, 1 Low-end, 2 Balanced, 3 Quality (ditulis ke options.txt tiap peluncuran) */
+    val optPreset = intSetting("optPreset", 0, 0..3)
     val optRenderDistance = boolSetting("optRenderDistance", false)
     val optEntityDistance = boolSetting("optEntityDistance", false)
     val optClouds = boolSetting("optClouds", false)

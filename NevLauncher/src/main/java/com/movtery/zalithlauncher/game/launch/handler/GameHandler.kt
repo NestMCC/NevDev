@@ -121,6 +121,30 @@ class GameHandler(
                 if (!containsKey("simulationDistance")) set("simulationDistance", "5")
             }
 
+            //Preset grafis tab "Optimasi": menulis pengaturan video Minecraft sungguhan
+            when (AllSettings.optPreset.getValue()) {
+                1 -> { //Low-end
+                    set("graphicsMode", "0"); set("fancyGraphics", "false"); set("ao", "false")
+                    set("mipmapLevels", "0"); set("renderDistance", "6"); set("simulationDistance", "5")
+                    set("entityDistanceScaling", "0.5"); set("particles", "2")
+                    set("clouds", "false"); set("renderClouds", "false")
+                    set("entityShadows", "false"); set("biomeBlendRadius", "0")
+                }
+                2 -> { //Balanced
+                    set("graphicsMode", "1"); set("fancyGraphics", "true"); set("ao", "true")
+                    set("mipmapLevels", "2"); set("renderDistance", "8"); set("simulationDistance", "6")
+                    set("entityDistanceScaling", "0.75"); set("particles", "1")
+                    set("clouds", "false"); set("renderClouds", "false")
+                    set("entityShadows", "false"); set("biomeBlendRadius", "1")
+                }
+                3 -> { //Quality
+                    set("graphicsMode", "1"); set("fancyGraphics", "true"); set("ao", "true")
+                    set("mipmapLevels", "4"); set("renderDistance", "12"); set("simulationDistance", "10")
+                    set("entityDistanceScaling", "1.0"); set("particles", "0")
+                    set("clouds", "true"); set("renderClouds", "true")
+                    set("entityShadows", "true"); set("biomeBlendRadius", "2")
+                }
+            }
             //Tab "Optimasi" di Menu Game: dipaksa saat peluncuran bila modulnya aktif
             if (AllSettings.optRenderDistance.getValue()) {
                 set("renderDistance", "6")

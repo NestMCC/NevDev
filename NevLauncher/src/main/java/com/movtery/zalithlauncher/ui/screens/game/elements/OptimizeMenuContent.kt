@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -90,6 +91,7 @@ private val optSettings: List<BooleanSettingUnit>
     )
 
 private fun applyPreset(index: Int) {
+    AllSettings.optPreset.save(if (index in 0..2) index + 1 else 0)
     when (index) {
         0 -> { //Low-end
             optSettings.forEach { it.save(true) }
@@ -239,8 +241,12 @@ private fun PresetsGrid(modifier: Modifier, color: Color, contentColor: Color) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text("Presets", style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold, color = contentColor)
+            Column {
+                Text("Presets", style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold, color = contentColor)
+                Text(stringResource(R.string.optimize_preset_note), style = MaterialTheme.typography.bodySmall,
+                    color = contentColor.copy(alpha = 0.7f))
+            }
         }
         presets.forEachIndexed { i, (title, descRes) ->
             item {
@@ -253,7 +259,8 @@ private fun PresetsGrid(modifier: Modifier, color: Color, contentColor: Color) {
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(title, style = MaterialTheme.typography.titleSmall,
+                        Text(if (AllSettings.optPreset.state == i + 1) "$title  ✓ " + stringResource(R.string.optimize_active) else title,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold, color = contentColor)
                         Text(stringResource(descRes), style = MaterialTheme.typography.bodySmall,
                             color = contentColor.copy(alpha = 0.75f))
@@ -287,7 +294,11 @@ private fun PresetsGrid(modifier: Modifier, color: Color, contentColor: Color) {
                         Text(stringResource(R.string.optimize_reset_desc), style = MaterialTheme.typography.bodySmall,
                             color = contentColor.copy(alpha = 0.75f))
                     }
-                    MenuTextButton(text = stringResource(R.string.optimize_reset), onClick = { applyPreset(3) })
+                    MenuTextButton(
+                        modifier = Modifier.width(130.dp),
+                        text = stringResource(R.string.optimize_reset),
+                        onClick = { applyPreset(3) }
+                    )
                 }
             }
         }
