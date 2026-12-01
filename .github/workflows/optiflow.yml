@@ -26,6 +26,17 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --no-daemon
+      - name: Dump signatures (diagnostik)
+        continue-on-error: true
+        run: |
+          J=$(find ~/.gradle ~/.cache -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -iE 'merged|client|minecraft-' | grep -v sources | head -5)
+          echo "JARS: $J"
+          for j in $J; do
+            for c in net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.LevelRenderer; do
+              echo "=== $j :: $c"; javap -p -cp "$j" "$c" 2>&1 | head -80
+            done
+          done
+          find ~/.gradle ~/.cache -name '*.jar' 2>/dev/null | grep -i minecraft | head -20
       - uses: actions/upload-artifact@v4
         with:
           name: OptiFlow
