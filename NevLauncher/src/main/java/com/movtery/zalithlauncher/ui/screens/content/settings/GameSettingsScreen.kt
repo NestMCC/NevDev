@@ -250,6 +250,22 @@ fun GameSettingsScreen(
                 ) {
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Single,
+                        unit = AllSettings.autoOptimizeOptions,
+                        title = stringResource(R.string.settings_game_auto_optimize_title),
+                        summary = stringResource(R.string.settings_game_auto_optimize_summary)
+                    )
+                }
+            }
+
+            AnimatedItem { ctx ->
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                ) {
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Top,
                         unit = AllSettings.smoothRenderDistance,
                         title = stringResource(R.string.settings_game_smooth_render_title),

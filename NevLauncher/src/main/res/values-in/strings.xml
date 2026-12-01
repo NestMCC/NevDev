@@ -1799,4 +1799,6 @@
     <string name="cyber_nav_files">File</string>
     <string name="cyber_nav_menu">Menu</string>
     <string name="game_installing_java">Memasang Java %1$d (hanya sekali)…</string>
+    <string name="settings_game_auto_optimize_title">Optimasi otomatis options.txt</string>
+    <string name="settings_game_auto_optimize_summary">Mengisi pengaturan visual ringan (awan, bayangan entity, jarak render) hanya bila belum ada di options.txt. Pilihan kamu tidak pernah ditimpa.</string>
 </resources>

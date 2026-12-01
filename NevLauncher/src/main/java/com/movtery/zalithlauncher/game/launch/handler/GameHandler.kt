@@ -113,6 +113,14 @@ class GameHandler(
                 set("key_key.streamPauseUnpause", "0")
             }
 
+            if (AllSettings.autoOptimizeOptions.getValue()) {
+                if (!containsKey("clouds")) set("clouds", "false")
+                if (!containsKey("renderClouds")) set("renderClouds", "false")
+                if (!containsKey("entityShadows")) set("entityShadows", "false")
+                if (!containsKey("renderDistance")) set("renderDistance", "6")
+                if (!containsKey("simulationDistance")) set("simulationDistance", "5")
+            }
+
             set("overrideWidth", screenSize.width.toString())
             set("overrideHeight", screenSize.height.toString())
 

@@ -186,6 +186,12 @@ object AllSettings : SettingsRegistry() {
     val worldBackupMax = intSetting("worldBackupMax", 10, 0..100)
 
     /**
+     * Optimasi otomatis options.txt: isi opsi video ringan (awan, bayangan entity, jarak render)
+     * HANYA bila belum ada di options.txt; pilihan pemain tidak pernah ditimpa
+     */
+    val autoOptimizeOptions = boolSetting("autoOptimizeOptions", true)
+
+    /**
      * Render Distance Smooth：render distance tinggi tetap lancar
      * (simulation distance rendah, opsi video ringan, GC JVM dituning)
      */
