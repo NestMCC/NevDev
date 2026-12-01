@@ -47,6 +47,14 @@ public final class Config {
     /** Selalu buang partikel asap dan ledakan. */
     public boolean dropHeavyParticles = false;
 
+    /** Selalu sembunyikan mob dan item yang lebih jauh dari cullDistance. */
+    public boolean entityCulling = false;
+    public int cullDistance = 64;
+    /** Selalu buang sebagian partikel baru. */
+    public boolean particleLimit = false;
+    /** Hilangkan hujan, salju, dan petir. */
+    public boolean hideWeather = false;
+
     public static Config get() {
         return instance;
     }
@@ -88,5 +96,6 @@ public final class Config {
         minRenderDistance = Math.max(2, Math.min(32, minRenderDistance));
         neverHideWithin = Math.max(0, Math.min(64, neverHideWithin));
         farPlayerDistance = Math.max(16, Math.min(256, farPlayerDistance));
+        cullDistance = Math.max(16, Math.min(256, cullDistance));
     }
 }

@@ -59,14 +59,14 @@ private fun sections(): List<OptSection> = listOf(
         OptModule("Clouds", R.string.optimize_clouds, AllSettings.optClouds),
         OptModule("Shadows", R.string.optimize_shadows, AllSettings.optShadows),
         OptModule("Biome Blend", R.string.optimize_biome, AllSettings.optBiomeBlend),
-        OptModule("Weather", R.string.optimize_weather, null),
+        OptModule("Weather", R.string.optimize_weather, AllSettings.optWeather, true),
         OptModule("Block Entities", R.string.optimize_blocks, null),
         OptModule("Heavy Particles", R.string.optimize_heavy, AllSettings.optHeavyParticles, true),
         OptModule("Motion Blur", R.string.optimize_blur, null),
     )),
     OptSection("Always On", listOf(
-        OptModule("Entity Culling", R.string.optimize_culling, null),
-        OptModule("Particle Limit", R.string.optimize_plimit, null),
+        OptModule("Entity Culling", R.string.optimize_culling, AllSettings.optEntityCulling, true),
+        OptModule("Particle Limit", R.string.optimize_plimit, AllSettings.optParticleLimit, true),
         OptModule("Minimal particles", R.string.optimize_minimal, AllSettings.optParticles),
     )),
     OptSection("HUD", listOf(
@@ -94,11 +94,12 @@ private val modSettings: List<BooleanSettingUnit>
     get() = listOf(
         AllSettings.optMobCrowds, AllSettings.optItemPiles, AllSettings.optModParticles, AllSettings.optFarPlayers,
         AllSettings.optHeavyParticles, AllSettings.optArmorStands, AllSettings.optItemFrames,
-        AllSettings.optXpOrbs, AllSettings.optProjectiles
+        AllSettings.optXpOrbs, AllSettings.optProjectiles,
+        AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather
     )
 
 private fun applyPreset(index: Int) {
-    val on = when (index) { 0 -> listOf(0, 1, 2, 3, 4); 1 -> listOf(0, 1, 2); 2 -> listOf(0, 1, 2); else -> listOf(0, 1, 2) }
+    val on = when (index) { 0 -> listOf(0, 1, 2, 3, 4, 9, 10); 1 -> listOf(0, 1, 2); 2 -> listOf(0, 1, 2); else -> listOf(0, 1, 2) }
     modSettings.forEachIndexed { i, st -> st.save(i in on) }
     AllSettings.optPreset.save(if (index in 0..2) index + 1 else 0)
     when (index) {

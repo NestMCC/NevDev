@@ -23,6 +23,7 @@ public class OptiFlow implements ClientModInitializer {
         try {
             Governor.update(mc, now);
             CrowdCuller.update(mc, now);
+            StaticFilter.tick(mc);
         } catch (RuntimeException e) {
             // satu kesalahan tidak boleh menjatuhkan game: matikan OptiFlow untuk sesi ini
             LOGGER.error("OptiFlow failed, disabling for this session", e);

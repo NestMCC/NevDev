@@ -137,6 +137,9 @@ class GameHandler(
                 obj.addProperty("hideItemFrames", AllSettings.optItemFrames.getValue())
                 obj.addProperty("hideXpOrbs", AllSettings.optXpOrbs.getValue())
                 obj.addProperty("hideProjectiles", AllSettings.optProjectiles.getValue())
+                obj.addProperty("entityCulling", AllSettings.optEntityCulling.getValue())
+                obj.addProperty("particleLimit", AllSettings.optParticleLimit.getValue())
+                obj.addProperty("hideWeather", AllSettings.optWeather.getValue())
                 cfgFile.writeText(gson.toJson(obj))
             }
 
