@@ -1,30 +1,125 @@
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.unit.BooleanSettingUnit
-import com.movtery.zalithlauncher.ui.components.MenuSwitchButton
-import com.movtery.zalithlauncher.ui.components.lazyScrollWithBar
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.DefaultSwitch
+import com.movtery.zalithlauncher.ui.components.MenuTextButton
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 
+/** Satu modul: judul tetap bahasa Inggris, deskripsi dari resource (Indonesia/Inggris). [setting] null = butuh mod. */
+private class OptModule(val title: String, val descRes: Int, val setting: BooleanSettingUnit?)
+
+private class OptSection(val title: String, val modules: List<OptModule>)
+
+private fun sections(): List<OptSection> = listOf(
+    OptSection("Detection", listOf(
+        OptModule("Lag Detection", R.string.optimize_lag, AllSettings.adaptiveResolution),
+        OptModule("Auto Restore", R.string.optimize_restore, AllSettings.adaptiveAutoRestore),
+    )),
+    OptSection("Smoothing", listOf(
+        OptModule("View Distance", R.string.optimize_view, AllSettings.optRenderDistance),
+        OptModule("Entity Distance", R.string.optimize_entity, AllSettings.optEntityDistance),
+        OptModule("Mob Crowds", R.string.optimize_mobs, null),
+        OptModule("Item Piles", R.string.optimize_items, null),
+        OptModule("Far Players", R.string.optimize_players, null),
+        OptModule("Particles", R.string.optimize_particles, null),
+        OptModule("Clouds", R.string.optimize_clouds, AllSettings.optClouds),
+        OptModule("Shadows", R.string.optimize_shadows, AllSettings.optShadows),
+        OptModule("Biome Blend", R.string.optimize_biome, AllSettings.optBiomeBlend),
+        OptModule("Weather", R.string.optimize_weather, null),
+        OptModule("Block Entities", R.string.optimize_blocks, null),
+        OptModule("Heavy Particles", R.string.optimize_heavy, null),
+        OptModule("Motion Blur", R.string.optimize_blur, null),
+    )),
+    OptSection("Always On", listOf(
+        OptModule("Entity Culling", R.string.optimize_culling, null),
+        OptModule("Particle Limit", R.string.optimize_plimit, null),
+        OptModule("Minimal particles", R.string.optimize_minimal, AllSettings.optParticles),
+    )),
+    OptSection("HUD", listOf(
+        OptModule("Status Pill", R.string.optimize_pill, null),
+        OptModule("FPS Badge", R.string.optimize_badge, AllSettings.showFPS),
+        OptModule("FPS Graph", R.string.optimize_graph, null),
+    )),
+    OptSection("Visibility", listOf(
+        OptModule("Nametags", R.string.optimize_nametags, null),
+        OptModule("Armor stands", R.string.optimize_armor, null),
+        OptModule("Item frames", R.string.optimize_frames, null),
+        OptModule("XP orbs", R.string.optimize_xp, null),
+        OptModule("Arrows", R.string.optimize_arrows, null),
+        OptModule("Beacons & Signs", R.string.optimize_beacons, null),
+    )),
+)
+
+private val optSettings: List<BooleanSettingUnit>
+    get() = listOf(
+        AllSettings.optRenderDistance, AllSettings.optEntityDistance, AllSettings.optClouds,
+        AllSettings.optShadows, AllSettings.optBiomeBlend, AllSettings.optParticles
+    )
+
+private fun applyPreset(index: Int) {
+    when (index) {
+        0 -> { //Low-end
+            optSettings.forEach { it.save(true) }
+            AllSettings.adaptiveResolution.save(true)
+            AllSettings.adaptiveAutoRestore.save(true)
+        }
+        1 -> { //Balanced
+            optSettings.forEach { it.save(false) }
+            AllSettings.optClouds.save(true)
+            AllSettings.optShadows.save(true)
+            AllSettings.adaptiveResolution.save(true)
+            AllSettings.adaptiveAutoRestore.save(true)
+        }
+        2 -> { //Quality
+            optSettings.forEach { it.save(false) }
+            AllSettings.adaptiveResolution.save(false)
+            AllSettings.adaptiveAutoRestore.save(true)
+        }
+        else -> { //Reset all
+            optSettings.forEach { it.save(false) }
+            AllSettings.adaptiveResolution.save(false)
+            AllSettings.adaptiveAutoRestore.save(true)
+        }
+    }
+}
+
 /**
- * Isi tab "Optimasi" pada Menu Game (gaya daftar modul seperti Smeariom, tema mengikuti launcher).
- * Modul "options.txt" berlaku pada peluncuran game berikutnya; deteksi lag berlaku langsung.
- * Modul yang butuh mod ditampilkan nonaktif.
+ * Isi tab "Optimasi" pada Menu Game (gaya modul Smeariom, tema mengikuti launcher).
+ * Modul bersetting: berlaku saat game diluncurkan berikutnya (options.txt) atau langsung (Lag Detection).
+ * Modul tanpa setting butuh mod, jadi ditampilkan nonaktif.
  */
 @Composable
 fun OptimizeMenuContent(
@@ -32,49 +127,55 @@ fun OptimizeMenuContent(
     color: Color = cardColor(false),
     contentColor: Color = onCardColor(),
 ) {
-    val listState = rememberLazyListState()
-    LazyColumn(
-        modifier = modifier.lazyScrollWithBar(listState),
-        state = listState,
-        contentPadding = PaddingValues(all = 8.dp),
+    var page by remember { mutableIntStateOf(0) }
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(selected = page == 0, onClick = { page = 0 },
+                label = { Text(stringResource(R.string.optimize_modules)) })
+            FilterChip(selected = page == 1, onClick = { page = 1 },
+                label = { Text(stringResource(R.string.optimize_presets)) })
+        }
+        if (page == 0) ModulesGrid(Modifier.fillMaxSize(), color, contentColor)
+        else PresetsGrid(Modifier.fillMaxSize(), color, contentColor)
+    }
+}
+
+@Composable
+private fun ModulesGrid(modifier: Modifier, color: Color, contentColor: Color) {
+    val state: LazyGridState = rememberLazyGridState()
+    LazyVerticalGrid(
+        modifier = modifier,
+        state = state,
+        columns = GridCells.Adaptive(minSize = 240.dp),
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        item { OptHeader(stringResource(R.string.optimize_section_detection), contentColor) }
-        item { OptSwitch(R.string.optimize_lag_detection, AllSettings.adaptiveResolution, color, contentColor) }
-        item { OptSwitch(R.string.optimize_auto_restore, AllSettings.adaptiveAutoRestore, color, contentColor) }
-
-        item { OptHeader(stringResource(R.string.optimize_section_smoothing), contentColor) }
-        item { OptSwitch(R.string.optimize_view_distance, AllSettings.optRenderDistance, color, contentColor) }
-        item { OptSwitch(R.string.optimize_entity_distance, AllSettings.optEntityDistance, color, contentColor) }
-        item { OptSwitch(R.string.optimize_particles, AllSettings.optParticles, color, contentColor) }
-        item { OptSwitch(R.string.optimize_clouds, AllSettings.optClouds, color, contentColor) }
-        item { OptSwitch(R.string.optimize_shadows, AllSettings.optShadows, color, contentColor) }
-        item { OptSwitch(R.string.optimize_biome_blend, AllSettings.optBiomeBlend, color, contentColor) }
-
-        item { OptHeader(stringResource(R.string.optimize_section_mod_only), contentColor) }
-        listOf(
-            R.string.optimize_mob_crowds,
-            R.string.optimize_item_piles,
-            R.string.optimize_far_players,
-            R.string.optimize_weather,
-            R.string.optimize_block_entities,
-            R.string.optimize_heavy_particles
-        ).forEach { res ->
-            item {
-                MenuSwitchButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(res),
-                    switch = false,
-                    onSwitch = {},
-                    enabled = false,
-                    color = color,
-                    contentColor = contentColor
-                )
+        sections().forEach { section ->
+            val on = section.modules.count { it.setting?.state == true }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(section.title, style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold, color = contentColor)
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = contentColor.copy(alpha = 0.25f))
+                    Text(stringResource(R.string.optimize_on, on, section.modules.size),
+                        style = MaterialTheme.typography.labelSmall, color = contentColor.copy(alpha = 0.7f))
+                }
+            }
+            section.modules.forEach { m ->
+                item { ModuleCard(m, color, contentColor) }
             }
         }
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                 text = stringResource(R.string.optimize_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = contentColor.copy(alpha = 0.7f)
@@ -84,28 +185,111 @@ fun OptimizeMenuContent(
 }
 
 @Composable
-private fun OptHeader(text: String, contentColor: Color) {
-    Text(
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = contentColor.copy(alpha = 0.8f)
-    )
+private fun ModuleCard(m: OptModule, color: Color, contentColor: Color) {
+    val setting = m.setting
+    val enabled = setting != null
+    BackgroundCard(
+        modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.55f),
+        influencedByBackground = false,
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = enabled) { setting?.save(!setting.state) }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = m.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor
+                )
+                DefaultSwitch(
+                    checked = setting?.state ?: false,
+                    onCheckedChange = { setting?.save(it) },
+                    enabled = enabled
+                )
+            }
+            Text(
+                text = stringResource(m.descRes) +
+                        if (enabled) "" else "  (${stringResource(R.string.optimize_needs_mod)})",
+                style = MaterialTheme.typography.bodySmall,
+                color = contentColor.copy(alpha = 0.75f)
+            )
+        }
+    }
 }
 
 @Composable
-private fun OptSwitch(
-    labelRes: Int,
-    setting: BooleanSettingUnit,
-    color: Color,
-    contentColor: Color
-) {
-    MenuSwitchButton(
-        modifier = Modifier.fillMaxWidth(),
-        text = stringResource(labelRes),
-        switch = setting.state,
-        onSwitch = { setting.save(it) },
-        color = color,
-        contentColor = contentColor
+private fun PresetsGrid(modifier: Modifier, color: Color, contentColor: Color) {
+    val presets = listOf(
+        "Low-end" to R.string.optimize_preset_low,
+        "Balanced" to R.string.optimize_preset_bal,
+        "Quality" to R.string.optimize_preset_qual,
     )
+    LazyVerticalGrid(
+        modifier = modifier,
+        columns = GridCells.Adaptive(minSize = 240.dp),
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text("Presets", style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold, color = contentColor)
+        }
+        presets.forEachIndexed { i, (title, descRes) ->
+            item {
+                BackgroundCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    influencedByBackground = false,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(title, style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold, color = contentColor)
+                        Text(stringResource(descRes), style = MaterialTheme.typography.bodySmall,
+                            color = contentColor.copy(alpha = 0.75f))
+                        MenuTextButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = stringResource(R.string.optimize_apply),
+                            onClick = { applyPreset(i) }
+                        )
+                    }
+                }
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text("Reset", style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold, color = contentColor,
+                modifier = Modifier.padding(top = 6.dp))
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            BackgroundCard(
+                modifier = Modifier.fillMaxWidth(),
+                influencedByBackground = false,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Reset everything", style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold, color = contentColor)
+                        Text(stringResource(R.string.optimize_reset_desc), style = MaterialTheme.typography.bodySmall,
+                            color = contentColor.copy(alpha = 0.75f))
+                    }
+                    MenuTextButton(text = stringResource(R.string.optimize_reset), onClick = { applyPreset(3) })
+                }
+            }
+        }
+    }
 }
