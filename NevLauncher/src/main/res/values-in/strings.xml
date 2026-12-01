@@ -1804,4 +1804,23 @@
     <string name="game_menu_option_adaptive_resolution">Resolusi adaptif</string>
     <string name="game_menu_option_adaptive_target_fps">Target FPS</string>
     <string name="game_menu_option_adaptive_min_ratio">Resolusi terendah</string>
+    <string name="game_menu_category_optimize">Optimasi</string>
+    <string name="optimize_section_detection">Deteksi</string>
+    <string name="optimize_section_smoothing">Penghalusan</string>
+    <string name="optimize_section_mod_only">Butuh mod (belum tersedia)</string>
+    <string name="optimize_lag_detection">Deteksi Lag</string>
+    <string name="optimize_auto_restore">Pulihkan Otomatis</string>
+    <string name="optimize_view_distance">Jarak Pandang</string>
+    <string name="optimize_entity_distance">Jarak Entitas</string>
+    <string name="optimize_particles">Partikel</string>
+    <string name="optimize_clouds">Awan</string>
+    <string name="optimize_shadows">Bayangan</string>
+    <string name="optimize_biome_blend">Campuran Biome</string>
+    <string name="optimize_mob_crowds">Kerumunan Mob</string>
+    <string name="optimize_item_piles">Tumpukan Item</string>
+    <string name="optimize_far_players">Pemain Jauh</string>
+    <string name="optimize_weather">Cuaca</string>
+    <string name="optimize_block_entities">Entitas Blok</string>
+    <string name="optimize_heavy_particles">Partikel Berat</string>
+    <string name="optimize_note">Deteksi Lag berlaku langsung (memakai resolusi adaptif). Modul Penghalusan menulis ulang options.txt dan berlaku saat game diluncurkan berikutnya.</string>
 </resources>

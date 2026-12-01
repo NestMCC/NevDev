@@ -3416,4 +3416,23 @@
     <string name="game_menu_option_adaptive_resolution">Adaptive resolution</string>
     <string name="game_menu_option_adaptive_target_fps">Target FPS</string>
     <string name="game_menu_option_adaptive_min_ratio">Lowest resolution</string>
+    <string name="game_menu_category_optimize">Optimize</string>
+    <string name="optimize_section_detection">Detection</string>
+    <string name="optimize_section_smoothing">Smoothing</string>
+    <string name="optimize_section_mod_only">Needs a mod (unavailable)</string>
+    <string name="optimize_lag_detection">Lag Detection</string>
+    <string name="optimize_auto_restore">Auto Restore</string>
+    <string name="optimize_view_distance">View Distance</string>
+    <string name="optimize_entity_distance">Entity Distance</string>
+    <string name="optimize_particles">Particles</string>
+    <string name="optimize_clouds">Clouds</string>
+    <string name="optimize_shadows">Shadows</string>
+    <string name="optimize_biome_blend">Biome Blend</string>
+    <string name="optimize_mob_crowds">Mob Crowds</string>
+    <string name="optimize_item_piles">Item Piles</string>
+    <string name="optimize_far_players">Far Players</string>
+    <string name="optimize_weather">Weather</string>
+    <string name="optimize_block_entities">Block Entities</string>
+    <string name="optimize_heavy_particles">Heavy Particles</string>
+    <string name="optimize_note">Lag Detection applies instantly (uses adaptive resolution). Smoothing modules rewrite options.txt and apply on the next game launch.</string>
 </resources>

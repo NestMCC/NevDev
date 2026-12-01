@@ -118,7 +118,9 @@ private val menuTabs = listOf(
     //陀螺仪设置
     MenuTab(R.drawable.ic_mobile_rotate_filled, R.string.game_menu_category_gyroscope),
     //Rekam layar
-    MenuTab(R.drawable.ic_videocam_filled, R.string.game_menu_category_record)
+    MenuTab(R.drawable.ic_videocam_filled, R.string.game_menu_category_record),
+    //Optimasi
+    MenuTab(R.drawable.ic_rocket_launch_filled, R.string.game_menu_category_optimize)
 )
 
 /**
@@ -272,6 +274,7 @@ fun GameMenuSubscreen(
                 4 -> ControlGesture(modifier = Modifier.fillMaxSize())
                 5 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
                 6 -> RecordMenuContent(modifier = Modifier.fillMaxSize())
+                7 -> OptimizeMenuContent(modifier = Modifier.fillMaxSize())
             }
         }
     }

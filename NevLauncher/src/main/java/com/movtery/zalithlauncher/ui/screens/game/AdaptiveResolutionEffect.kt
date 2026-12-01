@@ -49,7 +49,7 @@ fun AdaptiveResolutionEffect(eventViewModel: EventViewModel) {
                     eventViewModel.sendEvent(EventViewModel.Event.Game.RefreshSize)
                     low = 0
                     cooldown = 8
-                } else if (high >= 20 && current < base) {
+                } else if (high >= 20 && current < base && AllSettings.adaptiveAutoRestore.getValue()) {
                     AllSettings.resolutionRatio.updateState((current + 10).coerceAtMost(base))
                     eventViewModel.sendEvent(EventViewModel.Event.Game.RefreshSize)
                     high = 0

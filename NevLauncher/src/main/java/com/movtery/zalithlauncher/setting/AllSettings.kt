@@ -85,6 +85,13 @@ object AllSettings : SettingsRegistry() {
     val adaptiveResolution = boolSetting("adaptiveResolution", false)
     val adaptiveTargetFps = intSetting("adaptiveTargetFps", 40, 20..120)
     val adaptiveMinRatio = intSetting("adaptiveMinRatio", 60, 30..100)
+    val adaptiveAutoRestore = boolSetting("adaptiveAutoRestore", true)
+    val optRenderDistance = boolSetting("optRenderDistance", false)
+    val optEntityDistance = boolSetting("optEntityDistance", false)
+    val optClouds = boolSetting("optClouds", false)
+    val optShadows = boolSetting("optShadows", false)
+    val optBiomeBlend = boolSetting("optBiomeBlend", false)
+    val optParticles = boolSetting("optParticles", false)
     val resolutionRatio = intSetting("resolutionRatio", 100, 25..300)
 
     /**

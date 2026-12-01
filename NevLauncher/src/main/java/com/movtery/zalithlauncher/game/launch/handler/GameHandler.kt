@@ -121,6 +121,20 @@ class GameHandler(
                 if (!containsKey("simulationDistance")) set("simulationDistance", "5")
             }
 
+            //Tab "Optimasi" di Menu Game: dipaksa saat peluncuran bila modulnya aktif
+            if (AllSettings.optRenderDistance.getValue()) {
+                set("renderDistance", "6")
+                set("simulationDistance", "5")
+            }
+            if (AllSettings.optEntityDistance.getValue()) set("entityDistanceScaling", "0.5")
+            if (AllSettings.optClouds.getValue()) {
+                set("clouds", "false")
+                set("renderClouds", "false")
+            }
+            if (AllSettings.optShadows.getValue()) set("entityShadows", "false")
+            if (AllSettings.optBiomeBlend.getValue()) set("biomeBlendRadius", "0")
+            if (AllSettings.optParticles.getValue()) set("particles", "2")
+
             set("overrideWidth", screenSize.width.toString())
             set("overrideHeight", screenSize.height.toString())
 
