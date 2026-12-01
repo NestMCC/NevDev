@@ -29,14 +29,12 @@ jobs:
       - name: Dump signatures (diagnostik)
         continue-on-error: true
         run: |
-          J=$(find ~/.gradle ~/.cache -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -iE 'merged|client|minecraft-' | grep -v sources | head -5)
-          echo "JARS: $J"
-          for j in $J; do
-            for c in net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.LevelRenderer; do
-              echo "=== $j :: $c"; javap -p -cp "$j" "$c" 2>&1 | head -80
-            done
+          j=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
+          for c in net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState net.minecraft.client.gui.Gui; do
+            echo "=== $c"; javap -p -cp "$j" "$c" 2>&1 | head -60
           done
-          find ~/.gradle ~/.cache -name '*.jar' 2>/dev/null | grep -i minecraft | head -20
+          echo "=== gui graphics classes"; unzip -l "$j" | grep -E 'client/gui/GuiGraphics[A-Za-z]*\.class|client/gui/render/state' | head -10
+          echo "=== GuiGraphics"; javap -p -cp "$j" net.minecraft.client.gui.GuiGraphicsExtractor 2>&1 | grep -E "fill|drawString|text\(|String" | head -20
       - uses: actions/upload-artifact@v4
         with:
           name: OptiFlow
