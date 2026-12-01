@@ -3448,7 +3448,7 @@
     <string name="optimize_preset_bal">The default setup. Lag detection and auto restore on, clouds and shadows off, the rest back to your own settings.</string>
     <string name="optimize_preset_qual">Steps in later and changes less. Every module off, so your own video settings stay as they are.</string>
     <string name="optimize_reset_desc">Every module back to its default</string>
-    <string name="optimize_note">Modules marked \"needs mod\" cannot run without a game mod. Options.txt modules apply on the next game launch; Lag Detection applies instantly.</string>
+    <string name="optimize_note">Modules marked \"needs mod\" cannot run without a game mod. On Fabric 26.x, Nev Launcher installs the OptiFlow mod into the mods folder automatically for the modules marked OptiFlow. Options.txt modules apply on the next game launch; Lag Detection applies instantly.</string>
     <string name="optimize_apply">Apply</string>
     <string name="optimize_reset">Reset all</string>
     <string name="optimize_needs_mod">Needs mod</string>

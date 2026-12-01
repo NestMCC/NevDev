@@ -148,6 +148,35 @@ class GameHandler(
                 cfgFile.writeText(gson.toJson(obj))
             }
 
+            //Pasang mod OptiFlow otomatis (Fabric 26.x) bila ada modul yang memakainya
+            runCatching {
+                val info = version.getVersionInfo()
+                val anyMod = listOf(
+                    AllSettings.optMobCrowds, AllSettings.optItemPiles, AllSettings.optModParticles,
+                    AllSettings.optFarPlayers, AllSettings.optHeavyParticles, AllSettings.optArmorStands,
+                    AllSettings.optItemFrames, AllSettings.optXpOrbs, AllSettings.optProjectiles,
+                    AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather,
+                    AllSettings.optNametags, AllSettings.optBlockEntities, AllSettings.optBeaconsSigns,
+                    AllSettings.optStatusPill, AllSettings.optFpsGraph
+                ).any { it.getValue() }
+                if (info != null && anyMod &&
+                    info.hasLoader(com.movtery.zalithlauncher.game.addons.modloader.ModLoader.FABRIC) &&
+                    info.minecraftVersion.startsWith("26.")
+                ) {
+                    val modsDir = java.io.File(version.getGameDir(), "mods").apply { mkdirs() }
+                    val target = java.io.File(modsDir, "optiflow-nev.jar")
+                    //jangan pasang ganda bila pemain sudah punya OptiFlow sendiri
+                    val ownCopy = modsDir.listFiles()?.any {
+                        it.name.contains("optiflow", ignoreCase = true) && it.name != target.name
+                    } == true
+                    if (!ownCopy) {
+                        activity.assets.open("optiflow/optiflow.jar").use { input ->
+                            target.outputStream().use { out -> input.copyTo(out) }
+                        }
+                    }
+                }
+            }
+
             //Preset grafis tab "Optimasi": menulis pengaturan video Minecraft sungguhan
             when (AllSettings.optPreset.getValue()) {
                 1 -> { //Low-end

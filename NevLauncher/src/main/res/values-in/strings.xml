@@ -1836,7 +1836,7 @@
     <string name="optimize_preset_bal">Setelan bawaan. Deteksi lag dan pemulihan otomatis aktif, awan dan bayangan mati, sisanya ikut pengaturanmu sendiri.</string>
     <string name="optimize_preset_qual">Baru bekerja belakangan dan lebih sedikit mengubah. Semua modul mati, jadi pengaturan videomu tetap seperti semula.</string>
     <string name="optimize_reset_desc">Semua modul kembali ke bawaan</string>
-    <string name="optimize_note">Modul bertanda \"Butuh mod\" tidak bisa jalan tanpa mod game. Modul options.txt berlaku saat game diluncurkan berikutnya; Lag Detection berlaku langsung.</string>
+    <string name="optimize_note">Modul bertanda \"Butuh mod\" tidak bisa jalan tanpa mod game. Di Fabric 26.x, Nev Launcher memasang mod OptiFlow otomatis ke folder mods untuk modul yang bertanda OptiFlow. Modul options.txt berlaku saat game diluncurkan berikutnya; Lag Detection berlaku langsung.</string>
     <string name="optimize_apply">Terapkan</string>
     <string name="optimize_reset">Reset semua</string>
     <string name="optimize_needs_mod">Butuh mod</string>
