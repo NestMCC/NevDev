@@ -8,7 +8,8 @@
     "EntityRenderDispatcherMixin",
     "ParticleEngineMixin",
     "EntityRendererMixin",
-    "BlockEntityRenderDispatcherMixin"
+    "BlockEntityRenderDispatcherMixin",
+    "HudMixin"
   ],
   "injectors": {
     "defaultRequire": 0

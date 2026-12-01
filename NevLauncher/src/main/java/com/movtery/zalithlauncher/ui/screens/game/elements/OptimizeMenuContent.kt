@@ -70,9 +70,9 @@ private fun sections(): List<OptSection> = listOf(
         OptModule("Minimal particles", R.string.optimize_minimal, AllSettings.optParticles),
     )),
     OptSection("HUD", listOf(
-        OptModule("Status Pill", R.string.optimize_pill, null),
+        OptModule("Status Pill", R.string.optimize_pill, AllSettings.optStatusPill, true),
         OptModule("FPS Badge", R.string.optimize_badge, AllSettings.showFPS),
-        OptModule("FPS Graph", R.string.optimize_graph, null),
+        OptModule("FPS Graph", R.string.optimize_graph, AllSettings.optFpsGraph, true),
     )),
     OptSection("Visibility", listOf(
         OptModule("Nametags", R.string.optimize_nametags, AllSettings.optNametags, true),
@@ -96,7 +96,8 @@ private val modSettings: List<BooleanSettingUnit>
         AllSettings.optHeavyParticles, AllSettings.optArmorStands, AllSettings.optItemFrames,
         AllSettings.optXpOrbs, AllSettings.optProjectiles,
         AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather,
-        AllSettings.optNametags, AllSettings.optBlockEntities, AllSettings.optBeaconsSigns
+        AllSettings.optNametags, AllSettings.optBlockEntities, AllSettings.optBeaconsSigns,
+        AllSettings.optStatusPill, AllSettings.optFpsGraph
     )
 
 private fun applyPreset(index: Int) {

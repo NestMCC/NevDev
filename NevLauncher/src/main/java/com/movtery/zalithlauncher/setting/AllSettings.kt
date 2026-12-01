@@ -104,6 +104,8 @@ object AllSettings : SettingsRegistry() {
     val optNametags = boolSetting("optNametags", false)
     val optBlockEntities = boolSetting("optBlockEntities", false)
     val optBeaconsSigns = boolSetting("optBeaconsSigns", false)
+    val optStatusPill = boolSetting("optStatusPill", false)
+    val optFpsGraph = boolSetting("optFpsGraph", false)
     val optRenderDistance = boolSetting("optRenderDistance", false)
     val optEntityDistance = boolSetting("optEntityDistance", false)
     val optClouds = boolSetting("optClouds", false)

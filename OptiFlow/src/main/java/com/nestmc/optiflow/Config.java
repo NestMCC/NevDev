@@ -63,6 +63,11 @@ public final class Config {
     /** Sembunyikan beacon dan papan tulisan jauh. */
     public boolean hideBeaconsSigns = false;
 
+    /** Pil status OptiFlow di kanan atas. */
+    public boolean statusPill = false;
+    /** Grafik riwayat FPS di kanan bawah. */
+    public boolean fpsGraph = false;
+
     public static Config get() {
         return instance;
     }

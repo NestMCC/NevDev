@@ -143,6 +143,8 @@ class GameHandler(
                 obj.addProperty("hideNametags", AllSettings.optNametags.getValue())
                 obj.addProperty("hideBlockEntities", AllSettings.optBlockEntities.getValue())
                 obj.addProperty("hideBeaconsSigns", AllSettings.optBeaconsSigns.getValue())
+                obj.addProperty("statusPill", AllSettings.optStatusPill.getValue())
+                obj.addProperty("fpsGraph", AllSettings.optFpsGraph.getValue())
                 cfgFile.writeText(gson.toJson(obj))
             }
 
