@@ -1801,4 +1801,7 @@
     <string name="game_installing_java">Memasang Java %1$d (hanya sekali)…</string>
     <string name="settings_game_auto_optimize_title">Optimasi otomatis options.txt</string>
     <string name="settings_game_auto_optimize_summary">Mengisi pengaturan visual ringan (awan, bayangan entity, jarak render) hanya bila belum ada di options.txt. Pilihan kamu tidak pernah ditimpa.</string>
+    <string name="game_menu_option_adaptive_resolution">Resolusi adaptif</string>
+    <string name="game_menu_option_adaptive_target_fps">Target FPS</string>
+    <string name="game_menu_option_adaptive_min_ratio">Resolusi terendah</string>
 </resources>

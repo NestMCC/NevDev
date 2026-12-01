@@ -430,6 +430,54 @@ private fun GameActionContent(
             )
         }
 
+        //Resolusi adaptif
+        item {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                MenuSwitchButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.game_menu_option_adaptive_resolution),
+                    switch = AllSettings.adaptiveResolution.state,
+                    onSwitch = { AllSettings.adaptiveResolution.save(it) },
+                    color = color,
+                    contentColor = contentColor,
+                    enabled = AllSettings.resolutionRule.state == ResolutionRule.PERCENTAGE
+                )
+                AnimatedVisibility(
+                    visible = AllSettings.adaptiveResolution.state,
+                    enter = fadeIn(animationSpec = getAnimateTween()) +
+                            expandVertically(animationSpec = getAnimateTween()),
+                    exit = fadeOut(animationSpec = getAnimateTween()) +
+                            shrinkVertically(animationSpec = getAnimateTween())
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        MenuSliderLayout(
+                            modifier = Modifier.fillMaxWidth(),
+                            title = stringResource(R.string.game_menu_option_adaptive_target_fps),
+                            value = AllSettings.adaptiveTargetFps.state,
+                            valueRange = AllSettings.adaptiveTargetFps.floatRange,
+                            onValueChange = { AllSettings.adaptiveTargetFps.updateState(it) },
+                            onValueChangeFinished = { AllSettings.adaptiveTargetFps.save(it) },
+                            suffix = " FPS",
+                            color = color,
+                            contentColor = contentColor,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        MenuSliderLayout(
+                            modifier = Modifier.fillMaxWidth(),
+                            title = stringResource(R.string.game_menu_option_adaptive_min_ratio),
+                            value = AllSettings.adaptiveMinRatio.state,
+                            valueRange = AllSettings.adaptiveMinRatio.floatRange,
+                            onValueChange = { AllSettings.adaptiveMinRatio.updateState(it) },
+                            onValueChangeFinished = { AllSettings.adaptiveMinRatio.save(it) },
+                            suffix = "%",
+                            color = color,
+                            contentColor = contentColor,
+                        )
+                    }
+                }
+            }
+        }
+
         item {
             Spacer(modifier = Modifier.height(8.dp))
         }

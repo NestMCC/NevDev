@@ -81,6 +81,10 @@ object AllSettings : SettingsRegistry() {
     /**
      * 分辨率
      */
+    /** Resolusi adaptif: turunkan resolusi render otomatis saat FPS rendah terus-menerus */
+    val adaptiveResolution = boolSetting("adaptiveResolution", false)
+    val adaptiveTargetFps = intSetting("adaptiveTargetFps", 40, 20..120)
+    val adaptiveMinRatio = intSetting("adaptiveMinRatio", 60, 30..100)
     val resolutionRatio = intSetting("resolutionRatio", 100, 25..300)
 
     /**

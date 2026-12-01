@@ -3413,4 +3413,7 @@
     <string name="game_installing_java">Installing Java %1$d (one time only)…</string>
     <string name="settings_game_auto_optimize_title">Auto-optimize options.txt</string>
     <string name="settings_game_auto_optimize_summary">Fills in light visual settings (clouds, entity shadows, render distance) only when they are missing from options.txt. Your own choices are never overwritten.</string>
+    <string name="game_menu_option_adaptive_resolution">Adaptive resolution</string>
+    <string name="game_menu_option_adaptive_target_fps">Target FPS</string>
+    <string name="game_menu_option_adaptive_min_ratio">Lowest resolution</string>
 </resources>
