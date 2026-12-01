@@ -20,7 +20,7 @@ public final class HudOverlay {
         }
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
-        if (font == null || mc.options == null || mc.options.hideGui) {
+        if (font == null) {
             return;
         }
         int w = mc.getWindow().getGuiScaledWidth();
