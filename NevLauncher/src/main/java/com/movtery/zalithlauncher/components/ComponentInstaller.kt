@@ -106,7 +106,8 @@ object ComponentInstaller {
      * Dipanggil sebelum game dijalankan.
      */
     suspend fun ensureJre(context: Context, majorVersion: Int) {
-        val jre = Jre.entries.firstOrNull { it.majorVersion >= majorVersion } ?: Jre.entries.last()
+        val jre = Jre.entries.firstOrNull { j -> j.majorVersion >= majorVersion && _items.any { it.name == j.jreName } }
+            ?: Jre.entries.last()
         jreMutex.withLock {
             if (RuntimesManager.getExactJreName(jre.majorVersion) != null) return
             val item = _items.firstOrNull { it.name == jre.jreName } ?: return

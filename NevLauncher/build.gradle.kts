@@ -30,6 +30,8 @@ val defaultKeyPassword = project.findProperty("default_key_password") as? String
 val defaultCurseForgeApiKey = project.findProperty("curseforge_api_key") as? String
 
 val projectArch: String = System.getProperty("arch", "all")
+//Nev Launcher Lite: ./gradlew ... -Dlite=true
+val isLite: Boolean = System.getProperty("lite") == "true"
 
 fun getKeyFromLocal(envKey: String, fileName: String? = null, default: String? = null): String {
     val key = System.getenv(envKey)
@@ -130,12 +132,13 @@ android {
 
     defaultConfig {
         applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        applicationIdSuffix = if (isLite) ".v2.lite" else ".v2"
         minSdk = 26
         targetSdk = 34
         versionCode = launcherVersionCode
         versionName = launcherVersionName
-        manifestPlaceholders["launcher_name"] = launcherAPPName
+        manifestPlaceholders["launcher_name"] = if (isLite) "$launcherAPPName Lite" else launcherAPPName
+        buildConfigField("boolean", "LITE", isLite.toString())
     }
 
     buildTypes {
@@ -167,6 +170,13 @@ android {
 
     lint {
         checkReleaseBuilds = false
+    }
+
+    //Lite: Java 17 tidak ikut di APK (Java 21 dipakai untuk versi Minecraft 1.17-1.20.4)
+    if (isLite) {
+        androidResources {
+            ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:jre-17"
+        }
     }
 
     splits {

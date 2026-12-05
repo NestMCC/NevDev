@@ -669,7 +669,7 @@ private fun SideRail(
                 text = "File",
                 onClick = openFileManager
             )
-            SideRailItem(
+            if (!com.movtery.zalithlauncher.LiteMode.enabled) SideRailItem(
                 selected = inServerHubScreen,
                 painter = painterResource(R.drawable.ic_dns_outlined),
                 text = stringResource(R.string.server_hub_title),
@@ -758,7 +758,7 @@ private fun SideRail(
                             onClick = openFileManager
                         )
                     }
-                    cell {
+                    if (!com.movtery.zalithlauncher.LiteMode.enabled) cell {
                         SideRailItem(
                             selected = inServerHubScreen,
                             painter = painterResource(R.drawable.ic_dns_outlined),
@@ -1360,9 +1360,9 @@ private fun HeroTextNav(
     inSettings: Boolean = false
 ) {
     class Item(val label: String, val selected: Boolean, val action: () -> Unit)
-    val items = listOf(
+    val items = listOfNotNull(
         Item(stringResource(R.string.hero_nav_home), inHome, toHome),
-        Item(stringResource(R.string.server_hub_title), inServer, toServer),
+        if (com.movtery.zalithlauncher.LiteMode.enabled) null else Item(stringResource(R.string.server_hub_title), inServer, toServer),
         Item(stringResource(R.string.terracotta), inMultiplayer, toMultiplayer),
         Item(stringResource(R.string.donate_menu), inDonate, toDonate),
         Item(stringResource(R.string.generic_download), inDownload, toDownload),

@@ -503,12 +503,12 @@ object AllSettings : SettingsRegistry() {
     /**
      * 持续型节日彩蛋效果
      */
-    val launcherFestivalEffects = boolSetting("launcherFestivalEffects", true)
+    val launcherFestivalEffects = boolSetting("launcherFestivalEffects", !com.movtery.zalithlauncher.BuildConfig.LITE)
 
     /**
      * 启用页面切换动画
      */
-    val launcherSwapAnimEnabled = boolSetting("launcherSwapAnimEnabled", true)
+    val launcherSwapAnimEnabled = boolSetting("launcherSwapAnimEnabled", !com.movtery.zalithlauncher.BuildConfig.LITE)
 
     /**
      * 动画速度

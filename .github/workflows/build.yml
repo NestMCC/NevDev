@@ -22,6 +22,11 @@ on:
         required: false
         type: string
         default: '["arm64"]'
+      lite:
+        description: "true = Nev Launcher Lite"
+        required: false
+        type: string
+        default: "false"
     secrets:
       KEY_PASSWORD:
         required: false
@@ -117,7 +122,7 @@ jobs:
       - name: Build APK for ${{ matrix.arch }}
         run: |
           chmod +x gradlew
-          ./gradlew NevLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }}
+          ./gradlew NevLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} -Dlite=${{ inputs.lite || 'false' }}
 
       - name: Upload Release APK for ${{ matrix.arch }}
         if: inputs.variant == 'Release'

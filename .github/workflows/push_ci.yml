@@ -16,6 +16,11 @@ on:
         required: false
         type: string
         default: '["arm64"]'
+      lite:
+        description: 'true = bangun Nev Launcher Lite (aplikasi terpisah, lebih kecil)'
+        required: false
+        type: string
+        default: 'false'
 
 jobs:
   Build:
@@ -23,6 +28,7 @@ jobs:
     with:
       variant: Debug
       arches: ${{ inputs.arches || '["arm64"]' }}
+      lite: ${{ inputs.lite || 'false' }}
     secrets:
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}

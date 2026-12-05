@@ -45,7 +45,7 @@ import com.movtery.zalithlauncher.setting.AllSettings
 /** Mini player di layar utama; hanya tampil bila musik diaktifkan di pengaturan. */
 @Composable
 fun MusicMiniPlayer(modifier: Modifier = Modifier) {
-    if (!AllSettings.musicEnabled.state) return
+    if (com.movtery.zalithlauncher.LiteMode.enabled || !AllSettings.musicEnabled.state) return
 
     val current by MusicManager.current.collectAsState()
     val playing by MusicManager.isPlaying.collectAsState()
