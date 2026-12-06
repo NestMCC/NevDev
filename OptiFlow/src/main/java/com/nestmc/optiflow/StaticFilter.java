@@ -74,13 +74,18 @@ public final class StaticFilter {
     /** Dipanggil tiap frame: cuaca dihilangkan bila diminta. */
     public static void tick(Minecraft mc) {
         Config c = Config.get();
-        if (!c.enabled || !c.hideWeather) {
+        if (!c.enabled || (!c.hideWeather && !c.weatherLight)) {
             return;
         }
         ClientLevel level = mc.level;
-        if (level != null) {
+        if (level == null) {
+            return;
+        }
+        if (c.hideWeather) {
             level.setRainLevel(0f);
             level.setThunderLevel(0f);
+        } else if (level.getRainLevel(1f) > 0.3f) {
+            level.setRainLevel(0.3f);
         }
     }
 
@@ -96,6 +101,23 @@ public final class StaticFilter {
             return true;
         }
         return false;
+    }
+
+    /** True bila tick mob jauh ini dilewati (Mob Updates). */
+    public static boolean skipMobTick(Entity entity) {
+        Config c = Config.get();
+        if (!c.enabled || !c.mobUpdates || !(entity instanceof Mob) || entity.hasCustomName()) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || entity.getVehicle() != null || entity.isVehicle()) {
+            return false;
+        }
+        double max = c.mobUpdateDistance;
+        if (entity.distanceToSqr(mc.player) <= max * max) {
+            return false;
+        }
+        return ((mc.level.getGameTime() + entity.getId()) & 1L) == 1L;
     }
 
     public static boolean hides(Entity entity) {
@@ -118,7 +140,7 @@ public final class StaticFilter {
         if (c.entityCulling && (entity instanceof Mob || entity instanceof ItemEntity) && !entity.hasCustomName()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && entity.getVehicle() != mc.player.getVehicle()) {
-                double max = c.cullDistance;
+                double max = entity instanceof ItemEntity ? c.itemCullDistance : c.cullDistance;
                 if (entity.distanceToSqr(mc.player) > max * max) {
                     return true;
                 }

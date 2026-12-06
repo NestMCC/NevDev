@@ -1832,9 +1832,9 @@
     <string name="optimize_xp">Tidak menggambar bola XP.</string>
     <string name="optimize_arrows">Tidak menggambar panah dan proyektil.</string>
     <string name="optimize_beacons">Menyembunyikan sinar beacon, dan papan tulisan yang jauh.</string>
-    <string name="optimize_preset_low">Dorongan FPS terbesar: jarak pandang dan entitas lebih pendek, tanpa awan, bayangan, dan campuran biome, partikel minimal, plus deteksi lag aktif.</string>
-    <string name="optimize_preset_bal">Setelan bawaan. Deteksi lag dan pemulihan otomatis aktif, awan dan bayangan mati, sisanya ikut pengaturanmu sendiri.</string>
-    <string name="optimize_preset_qual">Baru bekerja belakangan dan lebih sedikit mengubah. Semua modul mati, jadi pengaturan videomu tetap seperti semula.</string>
+    <string name="optimize_preset_low">Dorongan FPS terbesar: grafis cepat, tanpa pencahayaan halus dan campuran biome, jarak pandang dan entitas lebih pendek, partikel minimal, tanpa awan dan bayangan, plus semua modul aktif.</string>
+    <string name="optimize_preset_bal">Setelan bawaan. Deteksi lag dan pemulihan otomatis aktif, awan dan bayangan mati. Pengaturan videomu sendiri kembali untuk sisanya.</string>
+    <string name="optimize_preset_qual">Baru bekerja belakangan dan lebih sedikit mengubah. Semua modul mati dan pengaturan videomu dikembalikan seperti semula.</string>
     <string name="optimize_reset_desc">Semua modul kembali ke bawaan</string>
     <string name="optimize_note">Modul bertanda \"Butuh mod\" tidak bisa jalan tanpa mod game. Di Fabric 26.x, Nev Launcher memasang mod OptiFlow otomatis ke folder mods untuk modul yang bertanda OptiFlow. Modul options.txt berlaku saat game diluncurkan berikutnya; Lag Detection berlaku langsung.</string>
     <string name="optimize_apply">Terapkan</string>
@@ -1847,4 +1847,8 @@
     <string name="optimize_preset_note">Menulis pengaturan video Minecraft yang asli (grafis, jarak pandang, partikel, awan, bayangan, dll.) ke options.txt saat game diluncurkan berikutnya.</string>
     <string name="optimize_via_mod">Dijalankan mod OptiFlow</string>
     <string name="multirt_install_internal">Pasang Java %1$d (Internal)</string>
+    <string name="optimize_rscale">Menggambar dunia pada resolusi lebih rendah. Memakai resolusi launcher, jadi HUD ikut agak buram.</string>
+    <string name="optimize_rscale_level">Render Scale: %1$d%%</string>
+    <string name="optimize_mobupd">Mob yang tidak terlihat diperbarui lebih jarang di sisimu. Server tidak terpengaruh.</string>
+    <string name="optimize_lightrain">Hujan tetap ada tapi tetesnya lebih sedikit. Pakai dengan Weather mati.</string>
 </resources>

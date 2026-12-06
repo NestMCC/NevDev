@@ -9,7 +9,8 @@
     "ParticleEngineMixin",
     "EntityRendererMixin",
     "BlockEntityRenderDispatcherMixin",
-    "HudMixin"
+    "HudMixin",
+    "ClientLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 0

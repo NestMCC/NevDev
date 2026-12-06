@@ -105,6 +105,11 @@ object AllSettings : SettingsRegistry() {
     val optBlockEntities = boolSetting("optBlockEntities", false)
     val optBeaconsSigns = boolSetting("optBeaconsSigns", false)
     val optStatusPill = boolSetting("optStatusPill", false)
+    val optMobUpdates = boolSetting("optMobUpdates", false)
+    val optWeatherLight = boolSetting("optWeatherLight", false)
+    /** Render Scale: gambar dunia pada resolusi lebih rendah (memakai pengaturan resolusi launcher). */
+    val optRenderScale = boolSetting("optRenderScale", false)
+    val optRenderScalePercent = intSetting("optRenderScalePercent", 75, 40..100)
     val optFpsGraph = boolSetting("optFpsGraph", false)
     val optRenderDistance = boolSetting("optRenderDistance", false)
     val optEntityDistance = boolSetting("optEntityDistance", false)

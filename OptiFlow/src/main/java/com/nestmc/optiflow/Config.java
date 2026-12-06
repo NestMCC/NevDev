@@ -68,6 +68,14 @@ public final class Config {
     /** Grafik riwayat FPS di kanan bawah. */
     public boolean fpsGraph = false;
 
+    /** Mob yang jauh diperbarui setengah kali (hanya di sisi klien). */
+    public boolean mobUpdates = false;
+    public int mobUpdateDistance = 40;
+    /** Hujan ringan: tetap ada tapi lebih sedikit. */
+    public boolean weatherLight = false;
+    /** Jarak culling item (mob memakai cullDistance). */
+    public int itemCullDistance = 48;
+
     public static Config get() {
         return instance;
     }
@@ -111,5 +119,7 @@ public final class Config {
         farPlayerDistance = Math.max(16, Math.min(256, farPlayerDistance));
         cullDistance = Math.max(16, Math.min(256, cullDistance));
         blockEntityDistance = Math.max(8, Math.min(128, blockEntityDistance));
+        mobUpdateDistance = Math.max(16, Math.min(128, mobUpdateDistance));
+        itemCullDistance = Math.max(16, Math.min(256, itemCullDistance));
     }
 }

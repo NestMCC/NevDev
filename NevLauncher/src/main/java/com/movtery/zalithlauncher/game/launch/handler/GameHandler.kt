@@ -144,6 +144,8 @@ class GameHandler(
                 obj.addProperty("hideBlockEntities", AllSettings.optBlockEntities.getValue())
                 obj.addProperty("hideBeaconsSigns", AllSettings.optBeaconsSigns.getValue())
                 obj.addProperty("statusPill", AllSettings.optStatusPill.getValue())
+                obj.addProperty("mobUpdates", AllSettings.optMobUpdates.getValue())
+                obj.addProperty("weatherLight", AllSettings.optWeatherLight.getValue())
                 obj.addProperty("fpsGraph", AllSettings.optFpsGraph.getValue())
                 cfgFile.writeText(gson.toJson(obj))
             }
@@ -157,7 +159,7 @@ class GameHandler(
                     AllSettings.optItemFrames, AllSettings.optXpOrbs, AllSettings.optProjectiles,
                     AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather,
                     AllSettings.optNametags, AllSettings.optBlockEntities, AllSettings.optBeaconsSigns,
-                    AllSettings.optStatusPill, AllSettings.optFpsGraph
+                    AllSettings.optStatusPill, AllSettings.optFpsGraph, AllSettings.optMobUpdates, AllSettings.optWeatherLight
                 ).any { it.getValue() }
                 if (info != null && anyMod &&
                     info.hasLoader(com.movtery.zalithlauncher.game.addons.modloader.ModLoader.FABRIC) &&
@@ -177,7 +179,33 @@ class GameHandler(
                 }
             }
 
-            //Preset grafis tab "Optimasi": menulis pengaturan video Minecraft sungguhan
+            //Preset/modul options.txt tab "Optimasi": pengaturan asli pemain disimpan lalu dikembalikan
+            //saat tidak ada lagi yang memaksa (Low-end atau modul options.txt).
+            run {
+                val keys = listOf(
+                    "graphicsMode", "fancyGraphics", "ao", "mipmapLevels", "renderDistance", "simulationDistance",
+                    "entityDistanceScaling", "particles", "clouds", "renderClouds", "entityShadows", "biomeBlendRadius"
+                )
+                val backup = java.io.File(version.getGameDir(), "config/nev-options-backup.json")
+                val forcing = AllSettings.optPreset.getValue() == 1 ||
+                    AllSettings.optRenderDistance.getValue() || AllSettings.optEntityDistance.getValue() ||
+                    AllSettings.optClouds.getValue() || AllSettings.optShadows.getValue() ||
+                    AllSettings.optBiomeBlend.getValue() || AllSettings.optParticles.getValue()
+                runCatching {
+                    if (forcing && !backup.exists()) {
+                        backup.parentFile?.mkdirs()
+                        val o = com.google.gson.JsonObject()
+                        keys.forEach { k -> get(k)?.let { v -> o.addProperty(k, v) } }
+                        backup.writeText(o.toString())
+                    } else if (!forcing && backup.exists()) {
+                        val o = com.google.gson.JsonParser.parseString(backup.readText()).asJsonObject
+                        o.entrySet().forEach { (k, v) -> set(k, v.asString) }
+                        backup.delete()
+                    }
+                }
+            }
+
+            //Preset Low-end menulis pengaturan video Minecraft sungguhan
             when (AllSettings.optPreset.getValue()) {
                 1 -> { //Low-end
                     set("graphicsMode", "0"); set("fancyGraphics", "false"); set("ao", "false")
@@ -186,21 +214,8 @@ class GameHandler(
                     set("clouds", "false"); set("renderClouds", "false")
                     set("entityShadows", "false"); set("biomeBlendRadius", "0")
                 }
-                2 -> { //Balanced
-                    set("graphicsMode", "1"); set("fancyGraphics", "true"); set("ao", "true")
-                    set("mipmapLevels", "2"); set("renderDistance", "8"); set("simulationDistance", "6")
-                    set("entityDistanceScaling", "0.75"); set("particles", "1")
-                    set("clouds", "false"); set("renderClouds", "false")
-                    set("entityShadows", "false"); set("biomeBlendRadius", "1")
-                }
-                3 -> { //Quality
-                    set("graphicsMode", "1"); set("fancyGraphics", "true"); set("ao", "true")
-                    set("mipmapLevels", "4"); set("renderDistance", "12"); set("simulationDistance", "10")
-                    set("entityDistanceScaling", "1.0"); set("particles", "0")
-                    set("clouds", "true"); set("renderClouds", "true")
-                    set("entityShadows", "true"); set("biomeBlendRadius", "2")
-                }
             }
+
             //Tab "Optimasi" di Menu Game: dipaksa saat peluncuran bila modulnya aktif
             if (AllSettings.optRenderDistance.getValue()) {
                 set("renderDistance", "6")

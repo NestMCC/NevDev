@@ -3444,9 +3444,9 @@
     <string name="optimize_xp">Skips experience orb rendering.</string>
     <string name="optimize_arrows">Skips arrow and projectile rendering.</string>
     <string name="optimize_beacons">Hides beacon beams, and signs past a distance.</string>
-    <string name="optimize_preset_low">Biggest FPS boost: shorter render and entity distance, no clouds, shadows or biome blend, minimal particles, and lag detection on.</string>
-    <string name="optimize_preset_bal">The default setup. Lag detection and auto restore on, clouds and shadows off, the rest back to your own settings.</string>
-    <string name="optimize_preset_qual">Steps in later and changes less. Every module off, so your own video settings stay as they are.</string>
+    <string name="optimize_preset_low">Biggest FPS boost: fast graphics, no smooth lighting or biome blend, shorter render and entity distance, minimal particles, no clouds or shadows, and every module working.</string>
+    <string name="optimize_preset_bal">The default setup. Lag detection and auto restore on, clouds and shadows off. Your own video settings come back for everything else.</string>
+    <string name="optimize_preset_qual">Steps in later and changes less. Every module off and your own video settings come back as they were.</string>
     <string name="optimize_reset_desc">Every module back to its default</string>
     <string name="optimize_note">Modules marked \"needs mod\" cannot run without a game mod. On Fabric 26.x, Nev Launcher installs the OptiFlow mod into the mods folder automatically for the modules marked OptiFlow. Options.txt modules apply on the next game launch; Lag Detection applies instantly.</string>
     <string name="optimize_apply">Apply</string>
@@ -3459,4 +3459,8 @@
     <string name="optimize_preset_note">Writes the real Minecraft video settings (graphics, render distance, particles, clouds, shadows, etc.) into options.txt when the game launches next.</string>
     <string name="optimize_via_mod">Runs through the OptiFlow mod</string>
     <string name="multirt_install_internal">Install Java %1$d (Internal)</string>
+    <string name="optimize_rscale">Draws the world at a lower resolution. Uses the launcher resolution, so the HUD gets softer too.</string>
+    <string name="optimize_rscale_level">Render Scale: %1$d%%</string>
+    <string name="optimize_mobupd">Mobs you can\'t see update less often on your side. The server is never affected.</string>
+    <string name="optimize_lightrain">Keeps rain but with fewer drops. Use with Weather off.</string>
 </resources>

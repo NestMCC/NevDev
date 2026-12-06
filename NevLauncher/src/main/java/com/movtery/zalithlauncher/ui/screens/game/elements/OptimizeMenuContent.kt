@@ -59,6 +59,9 @@ private fun sections(): List<OptSection> = listOf(
         OptModule("Clouds", R.string.optimize_clouds, AllSettings.optClouds),
         OptModule("Shadows", R.string.optimize_shadows, AllSettings.optShadows),
         OptModule("Biome Blend", R.string.optimize_biome, AllSettings.optBiomeBlend),
+        OptModule("Render Scale", R.string.optimize_rscale, AllSettings.optRenderScale),
+        OptModule("Mob Updates", R.string.optimize_mobupd, AllSettings.optMobUpdates, true),
+        OptModule("Light Rain", R.string.optimize_lightrain, AllSettings.optWeatherLight, true),
         OptModule("Weather", R.string.optimize_weather, AllSettings.optWeather, true),
         OptModule("Block Entities", R.string.optimize_blocks, AllSettings.optBlockEntities, true),
         OptModule("Heavy Particles", R.string.optimize_heavy, AllSettings.optHeavyParticles, true),
@@ -97,11 +100,12 @@ private val modSettings: List<BooleanSettingUnit>
         AllSettings.optXpOrbs, AllSettings.optProjectiles,
         AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather,
         AllSettings.optNametags, AllSettings.optBlockEntities, AllSettings.optBeaconsSigns,
-        AllSettings.optStatusPill, AllSettings.optFpsGraph
+        AllSettings.optStatusPill, AllSettings.optFpsGraph,
+        AllSettings.optMobUpdates, AllSettings.optWeatherLight
     )
 
 private fun applyPreset(index: Int) {
-    val on = when (index) { 0 -> listOf(0, 1, 2, 3, 4, 9, 10, 13, 14); 1 -> listOf(0, 1, 2); 2 -> listOf(0, 1, 2); else -> listOf(0, 1, 2) }
+    val on = when (index) { 0 -> listOf(0, 1, 2, 3, 4, 9, 10, 13, 14, 17); 1 -> listOf(0, 1, 2); 2 -> listOf(0, 1, 2); else -> listOf(0, 1, 2) }
     modSettings.forEachIndexed { i, st -> st.save(i in on) }
     AllSettings.optPreset.save(if (index in 0..2) index + 1 else 0)
     when (index) {
@@ -186,6 +190,7 @@ private fun ModulesGrid(modifier: Modifier, color: Color, contentColor: Color) {
             section.modules.forEach { m ->
                 item { ModuleCard(m, color, contentColor) }
             }
+            if (section.title == "Smoothing") item(span = { GridItemSpan(maxLineSpan) }) { RenderScaleSlider(contentColor) }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
@@ -314,5 +319,23 @@ private fun PresetsGrid(modifier: Modifier, color: Color, contentColor: Color) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RenderScaleSlider(contentColor: Color) {
+    val percent = AllSettings.optRenderScalePercent.state
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        Text(
+            text = stringResource(R.string.optimize_rscale_level, percent),
+            style = MaterialTheme.typography.bodySmall,
+            color = contentColor.copy(alpha = 0.85f)
+        )
+        androidx.compose.material3.Slider(
+            value = percent.toFloat(),
+            onValueChange = { AllSettings.optRenderScalePercent.updateState((it / 5).toInt() * 5) },
+            onValueChangeFinished = { AllSettings.optRenderScalePercent.save(AllSettings.optRenderScalePercent.state) },
+            valueRange = 40f..100f
+        )
     }
 }
