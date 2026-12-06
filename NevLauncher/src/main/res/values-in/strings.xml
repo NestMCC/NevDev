@@ -1846,4 +1846,5 @@
     <string name="optimize_active">aktif</string>
     <string name="optimize_preset_note">Menulis pengaturan video Minecraft yang asli (grafis, jarak pandang, partikel, awan, bayangan, dll.) ke options.txt saat game diluncurkan berikutnya.</string>
     <string name="optimize_via_mod">Dijalankan mod OptiFlow</string>
+    <string name="multirt_install_internal">Pasang Java %1$d (Internal)</string>
 </resources>

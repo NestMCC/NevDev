@@ -51,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,6 +103,7 @@ import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.sendToast
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 private sealed interface RuntimeOperation {
     data object None: RuntimeOperation
@@ -118,6 +120,7 @@ fun JavaManageScreen(
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit
 ) {
     val context = LocalContext.current
+    val installScope = rememberCoroutineScope()
 
     BaseScreen(
         Triple(key, mainScreenKey, false),
@@ -236,6 +239,30 @@ fun JavaManageScreen(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 state = scrollState,
             ) {
+                //Java internal-21 dan 25 (bawaan APK) dipasang dari sini bila belum terpasang
+                val missing = listOf(21, 25).filter { v -> runtimes.none { it.name == "Internal-$v" } }
+                if (missing.isNotEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            missing.forEach { v ->
+                                IconTextButton(
+                                    onClick = {
+                                        installScope.launch {
+                                            com.movtery.zalithlauncher.components.ComponentInstaller.ensureJre(context, v)
+                                            runtimes = getRuntimes(true)
+                                        }
+                                    },
+                                    painter = painterResource(R.drawable.ic_download),
+                                    contentDescription = null,
+                                    text = stringResource(R.string.multirt_install_internal, v),
+                                )
+                            }
+                        }
+                    }
+                }
                 items(runtimes) { runtime ->
                     JavaRuntimeItem(
                         runtime = runtime,
