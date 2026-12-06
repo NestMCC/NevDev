@@ -239,8 +239,9 @@ fun JavaManageScreen(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 state = scrollState,
             ) {
-                //Java internal-21 dan 25 (bawaan APK) dipasang dari sini bila belum terpasang
-                val missing = listOf(21, 25).filter { v -> runtimes.none { it.name == "Internal-$v" } }
+                //Hanya di Nev Launcher Lite: Java internal-21 dan 25 (bawaan APK) dipasang dari sini bila belum terpasang
+                val missing = if (!com.movtery.zalithlauncher.LiteMode.enabled) emptyList() else
+                    listOf(21, 25).filter { v -> runtimes.none { it.name == "Internal-$v" } }
                 if (missing.isNotEmpty()) {
                     item {
                         Row(
