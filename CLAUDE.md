@@ -9,7 +9,9 @@ Repo: NestMCC/NevDev, branch kerja: `tema-cyber-desain` (fork Zalith Launcher 2,
   `gh run view <id> --log-failed | grep -E "e: file:|Unresolved|Location:"`, perbaiki, push.
 - Kesalahan build yang sering: import hilang (`getValue/setValue`, `animateFloat`), opt-in `ExperimentalMaterial3ExpressiveApi`, parameter komposabel yang tidak ada (cek signature dulu).
 - Akhir commit: trailer `Co-Authored-By: Claude ...` dan `Claude-Session: ...` sesuai sesi.
-- Versi sekarang 4.0.0 (kode 400050) di `NevLauncher/gradle.properties`. Naikkan saat diminta.
+- Versi sekarang 6.0.0 (kode 600000) di `NevLauncher/gradle.properties`. Naikkan saat diminta.
+- CI `Build CI` bawaan hanya arm64; arsitektur lain/Lite lewat Run workflow (`arches` JSON, `lite=true`). Rilis ada di repo `NestMCC/Nev-Launcher`; `index.html` situs memakai rilis terbaru dinamis + `DL_BASE`.
+- Balas pemilik: akhiri dengan pengingat ketik "update CLAUDE.md" sebelum menutup chat.
 - JANGAN hapus fitur lama saat memodifikasi; cek dulu dengan grep. Nama menu (Beranda, Server, File, dll) jangan diganti.
 
 ## Fitur yang sudah ada (jangan sampai hilang)
@@ -33,3 +35,16 @@ Repo: NestMCC/NevDev, branch kerja: `tema-cyber-desain` (fork Zalith Launcher 2,
 - String: tambahkan ke `res/values` DAN `res/values-in`.
 - PERINGATAN: jangan tambah flag JVM diagnostic/eksperimental (mis. `-XX:-BytecodeVerificationRemote`): di Java 25 itu membuat JVM gagal start (`IgnoreUnrecognizedVMOptions` tidak menolong). Uji dulu lewat log game.
 - Belum dikerjakan/belum dikonfirmasi: mode hemat, dialog lemari pakaian bergaya kotak, halaman Favorit bergaya grid, fitur sosial, hapus APK lama otomatis di Actions.
+
+## Tambahan sesi 6.0.0 (jangan sampai hilang)
+- Tema: Liquid Glass; glow dimatikan; Rush dihapus; beranda + dock Cyber; tombol kembali bertema; logo bola melayang; basis Zalith Launcher 2; Server Lokal dihapus; unduh otomatis pengaya; filter Unduh horizontal; Impor Modpack hanya di Modpack. Catatan Horizon/Starling: belum dipilih.
+- Penyimpanan: Java selain 8 dipasang malas (`ComponentInstaller.ensureJre`), `game/storage/StorageCleaner.kt` bersihkan temp, `useLegacyPackaging` tetap true. Optimasi performa + Baseline Profile sudah ada.
+- **Penopang Performa/pembatas FPS DIHAPUS karena membuat game terasa lebih berat: jangan ditambah lagi.**
+- Optimasi game: setting `autoOptimizeOptions` (options.txt awal), resolusi adaptif (`AdaptiveResolutionEffect.kt`, default mati), `RenderScaleEffect` (resolusi launcher, HUD ikut buram).
+- Tab **Optimasi** di Menu Game (kanan Rekam): `ui/screens/game/elements/OptimizeMenuContent.kt`, grid modul gaya Smeariom (judul Inggris, deskripsi Indonesia), sub-tab Modules/Presets. Setting `opt*`, `adaptiveAutoRestore`, `optPreset` (Low-end menulis options.txt; pengaturan asli pemain dicadangkan di `config/nev-options-backup.json` lalu dikembalikan bila tidak ada yang memaksa).
+- Mod **OptiFlow** (folder `OptiFlow/`, Fabric 26.2, Gradle 9.8.0, JDK 25, workflow `optiflow.yml` dengan langkah diagnostik "Dump signatures" untuk membaca nama kelas 26.2; mixin `defaultRequire` 0): `StaticFilter`, `HudOverlay`, `ClientLevelMixin` (Mob Updates), `EntityRendererMixin`, `BlockEntityRenderDispatcherMixin`, `HudMixin`. Hanya Motion Blur belum ada.
+- `build.yml` membangun OptiFlow dan memasukkannya ke APK (`assets/optiflow/optiflow.jar`); `GameHandler` menyalinnya ke `mods/optiflow-nev.jar` (Fabric 26.x, tidak bila sudah ada OptiFlow lain) dan menulis `config/optiflow.json` dari setting `opt*`.
+- Smeariom hanya referensi fitur: tulis sendiri, jangan salin kode/jar-nya. Tombol pengaturan per modul (slider jarak) belum dibuat.
+- **Nev Launcher Lite**: build `-Dlite=true` (ID `.v2.lite`, nama "Nev Launcher Lite", `BuildConfig.LITE`, `LiteMode.kt`): tanpa jre-17, Server Hub, musik, dan tema berat (hanya Nev Lava); animasi pindah halaman + efek hari raya mati bawaan; tombol "Pasang Java 21/25 (Internal)" di Pengaturan → Java hanya di Lite. Lite harus dibangun ulang manual tiap ada perubahan kode.
+- Renderer bawaan: Krypton Wrapper (`NGGL4ESRenderer`, urutan pertama di `Renderers.init`, batas 26.2); Nev Renderer (Vulkan) untuk 26.3+.
+- Belum diputuskan: jar OptiFlow dikirim lewat artifact Actions (sekarang), Google Form/Sheet ulasan di `index.html`, tab Rust/Starling, "Bagikan log", Java diunduh sesuai kebutuhan agar APK kecil.
