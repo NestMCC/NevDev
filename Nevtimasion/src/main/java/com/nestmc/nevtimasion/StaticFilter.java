@@ -3,7 +3,7 @@ package com.nestmc.nevtimasion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 
 import java.util.HashMap;
@@ -25,14 +26,13 @@ public final class StaticFilter {
     private static final Map<Object, Integer> BE_KIND = new HashMap<>();
 
     /** Nilai 0 = biasa, 1 = beacon, 2 = papan tulisan. */
-    private static int kindOf(BlockEntityRenderState state) {
-        Object type = state.blockEntityType;
+    private static int kindOf(BlockEntityType<?> type) {
         if (type == null) {
             return 0;
         }
         return BE_KIND.computeIfAbsent(type, t -> {
             try {
-                String path = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(state.blockEntityType).getPath();
+                String path = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).getPath();
                 if (path.contains("beacon")) {
                     return 1;
                 }
@@ -45,18 +45,18 @@ public final class StaticFilter {
         });
     }
 
-    public static boolean hidesBlockEntity(BlockEntityRenderState state) {
+    public static boolean hidesBlockEntity(BlockPos pos, BlockEntityType<?> type) {
         Config c = Config.get();
         if (!c.enabled || (!c.hideBlockEntities && !c.hideBeaconsSigns)) {
             return false;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || state.blockPos == null) {
+        if (mc.player == null || pos == null) {
             return false;
         }
         double distSq = mc.player.distanceToSqr(
-                state.blockPos.getX() + 0.5, state.blockPos.getY() + 0.5, state.blockPos.getZ() + 0.5);
-        int kind = kindOf(state);
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        int kind = kindOf(type);
         if (c.hideBeaconsSigns) {
             if (kind == 1) {
                 return true;

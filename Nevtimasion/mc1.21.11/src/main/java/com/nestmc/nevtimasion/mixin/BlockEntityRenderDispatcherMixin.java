@@ -17,7 +17,7 @@ public abstract class BlockEntityRenderDispatcherMixin {
     private void nevtimasion$hideBlockEntity(BlockEntityRenderState state, PoseStack poseStack,
                                           SubmitNodeCollector collector, CameraRenderState camera,
                                           CallbackInfo ci) {
-        if (StaticFilter.hidesBlockEntity(state)) {
+        if (StaticFilter.hidesBlockEntity(state.blockPos, state.blockEntityType)) {
             ci.cancel();
         }
     }

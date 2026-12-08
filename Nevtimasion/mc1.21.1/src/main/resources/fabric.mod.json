@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "nevtimasion",
+  "version": "${version}",
+  "name": "Nevtimasion",
+  "description": "Optimasi FPS oleh NestMC: peringanan otomatis saat lag, penyaring entity/partikel, preset, dan HUD. Buka lewat tombol Nevtimasion di menu jeda.",
+  "authors": ["NestMC"],
+  "contact": {},
+  "license": "All Rights Reserved",
+  "icon": "assets/nevtimasion/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.nestmc.nevtimasion.Nevtimasion"],
+    "modmenu": ["com.nestmc.nevtimasion.ModMenuIntegration"]
+  },
+  "mixins": ["nevtimasion.mixins.json"],
+  "suggests": {
+    "modmenu": "*"
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  }
+}
