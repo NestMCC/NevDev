@@ -3405,5 +3405,5 @@
     <string name="game_installing_java">Installing Java %1$d (one time only)…</string>
     <string name="multirt_install_internal">Install Java %1$d (Internal)</string>
     <string name="settings_game_nevtimasion_title">Install Nevtimasion mod automatically</string>
-    <string name="settings_game_nevtimasion_summary">FPS optimization mod for Fabric 26.2, 1.21.11, and 1.21.1. Configure it in game from the Nevtimasion button in the pause menu.</string>
+    <string name="settings_game_nevtimasion_summary">FPS optimization mod for Fabric 26.2, 1.21.11, 1.21.1, and 1.20.1. Configure it in game from the Nevtimasion button in the pause menu.</string>
 </resources>

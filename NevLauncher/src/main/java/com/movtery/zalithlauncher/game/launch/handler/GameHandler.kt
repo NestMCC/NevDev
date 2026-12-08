@@ -147,7 +147,7 @@ class GameHandler(
     }
 
     /**
-     * Pasang mod Nevtimasion (bawaan APK) pada instance Fabric 26.2, 1.21.11, atau 1.21.1; di instance lain atau bila saklar
+     * Pasang mod Nevtimasion (bawaan APK) pada instance Fabric 26.2, 1.21.11, 1.21.1, atau 1.20.1; di instance lain atau bila saklar
      * dimatikan, salinan pasangan launcher dihapus. Mod buatan pemain sendiri tidak disentuh.
      */
     private fun installNevtimasion() {
@@ -163,6 +163,7 @@ class GameHandler(
             info.minecraftVersion == "26.2" || info.minecraftVersion.startsWith("26.2.") -> "nevtimasion/nevtimasion.jar"
             info.minecraftVersion == "1.21.11" -> "nevtimasion/nevtimasion-1.21.11.jar"
             info.minecraftVersion == "1.21.1" -> "nevtimasion/nevtimasion-1.21.1.jar"
+            info.minecraftVersion == "1.20.1" -> "nevtimasion/nevtimasion-1.20.1.jar"
             else -> null
         }
         val ownCopy = modsDir.listFiles()?.any {

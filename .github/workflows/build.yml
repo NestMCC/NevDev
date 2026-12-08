@@ -75,6 +75,8 @@ jobs:
           cp "$(ls Nevtimasion/mc1.21.11/build/libs/*.jar | grep -v sources | head -1)" NevLauncher/src/main/assets/nevtimasion/nevtimasion-1.21.11.jar
           /tmp/gradle-9.8.0/bin/gradle -p Nevtimasion/mc1.21.1 build --no-daemon
           cp "$(ls Nevtimasion/mc1.21.1/build/libs/*.jar | grep -v sources | head -1)" NevLauncher/src/main/assets/nevtimasion/nevtimasion-1.21.1.jar
+          /tmp/gradle-9.8.0/bin/gradle -p Nevtimasion/mc1.20.1 build --no-daemon
+          cp "$(ls Nevtimasion/mc1.20.1/build/libs/*.jar | grep -v sources | head -1)" NevLauncher/src/main/assets/nevtimasion/nevtimasion-1.20.1.jar
           ls -la NevLauncher/src/main/assets/nevtimasion
 
       - name: Set up JDK 21
