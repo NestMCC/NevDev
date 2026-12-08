@@ -1,5 +1,6 @@
 package com.nestmc.nevtimasion.mixin;
 
+import com.nestmc.nevtimasion.Compat;
 import com.nestmc.nevtimasion.NevtimasionScreen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -20,7 +21,7 @@ public abstract class PauseScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void nevtimasion$button(CallbackInfo ci) {
         this.addRenderableWidget(Button.builder(Component.literal("Nevtimasion"),
-                        b -> this.minecraft.gui.setScreen(new NevtimasionScreen((Screen) (Object) this)))
+                        b -> Compat.setScreen(this.minecraft, new NevtimasionScreen((Screen) (Object) this)))
                 .bounds(4, 4, 80, 20).build());
     }
 }

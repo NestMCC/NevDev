@@ -172,7 +172,7 @@ public final class Governor {
         belowSince = 0;
         graceUntil = now + 6 * SECOND;
         FrameMonitor.reset();
-        mc.levelExtractor.allChanged();
+        Compat.reloadChunks(mc);
         Nevtimasion.LOGGER.info("Nevtimasion reloaded chunks");
     }
 

@@ -161,7 +161,7 @@ public class NevtimasionScreen extends Screen {
     public void onClose() {
         Config.save();
         if (this.minecraft != null) {
-            this.minecraft.gui.setScreen(parent);
+            Compat.setScreen(this.minecraft, parent);
         }
     }
 }

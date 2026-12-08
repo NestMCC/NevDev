@@ -1,0 +1,57 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+def parentProps = new Properties()
+file('../gradle.properties').withInputStream { parentProps.load(it) }
+
+version = "${parentProps.mod_version}+mc${project.minecraft_version}"
+group = parentProps.maven_group
+base.archivesName = parentProps.archives_base_name
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+}
+
+// Kode bersama dengan 26.2; berkas yang ada versi 1.21.11-nya tidak ikut disalin
+def sharedDir = layout.buildDirectory.dir('shared')
+def overrides = fileTree('src/main/java').files.collect {
+    file('src/main/java').toPath().relativize(it.toPath()).toString()
+}
+def syncShared = tasks.register('syncShared', Sync) {
+    from('../src/main/java') {
+        overrides.each { exclude it }
+        exclude '**/mixin/GameRendererMixin.java'
+    }
+    into sharedDir
+}
+sourceSets.main.java.srcDir(syncShared)
+
+processResources {
+    from('../src/main/resources') { include 'assets/**' }
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": inputs.properties.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from("../LICENSE") { rename { "${it}_nevtimasion" } }
+}
