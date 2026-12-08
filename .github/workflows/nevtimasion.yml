@@ -30,9 +30,20 @@ jobs:
         continue-on-error: true
         run: |
           j=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
-          echo "=== PauseScreen"; javap -p -cp "$j" net.minecraft.client.gui.screens.PauseScreen 2>&1 | grep -E "init" | head -10
-          echo "=== ClientLevel"; javap -p -cp "$j" net.minecraft.client.multiplayer.ClientLevel 2>&1 | grep -E "tick|Tick" | head -20
-          echo "=== Level"; javap -p -cp "$j" net.minecraft.world.level.Level 2>&1 | grep -E "guardEntityTick|tickNonPassenger|setRainLevel|getRainLevel|rainLevel" | head -10
+          p() { echo "=== $1"; javap -p -cp "$j" "$1" 2>&1 | grep -E "$2" | head -${3:-30}; }
+          p net.minecraft.client.renderer.LevelRenderer "allChanged|invalidate|reload|resetLevel|needsUpdate|void resize"
+          p net.minecraft.client.renderer.GameRenderer "renderLevel|extract|public void render|mainRenderTarget|RenderTarget|resize|LevelRenderer" 40
+          p net.minecraft.client.Minecraft "RenderTarget|levelRenderer|levelExtractor|reload" 20
+          p com.mojang.blaze3d.pipeline.RenderTarget "." 40
+          p com.mojang.blaze3d.pipeline.TextureTarget "." 20
+          p com.mojang.blaze3d.systems.CommandEncoder "copyTexture|blit|createRenderPass|present|clear" 20
+          p com.mojang.blaze3d.systems.RenderPass "." 20
+          p net.minecraft.client.renderer.RenderPipelines "BLIT|SCREEN" 10
+          p net.minecraft.world.entity.LivingEntity "hasLineOfSight" 5
+          unzip -l "$j" | grep -iE "LevelRenderer|LevelExtractor|ChunkSectionsToRender|BlitRender|ViewArea" | awk '{print $4}' | head -20
+          javap -c -p -cp "$j" net.minecraft.client.renderer.GameRenderer | grep -E "^  [a-zA-Z].*renderLevel|invoke.*(RenderTarget|LevelRenderer|blit)" | head -30
+          p com.mojang.blaze3d.pipeline.MainTarget "." 10
+          javap -c -p -cp "$j" com.mojang.blaze3d.pipeline.RenderTarget | grep -A25 -E "void blitAndBlendToTexture|void blitToScreen" | head -40
       - uses: actions/upload-artifact@v4
         with:
           name: Nevtimasion
