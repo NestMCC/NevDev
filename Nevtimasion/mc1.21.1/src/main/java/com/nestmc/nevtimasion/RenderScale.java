@@ -6,7 +6,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.client.Minecraft;
 
 /**
- * Render Scale untuk 1.21.1 (OpenGL langsung): dunia digambar ke framebuffer kecil lalu disalin
+ * Render Scale untuk 1.21.1 dan 1.20.1 (OpenGL langsung): dunia digambar ke framebuffer kecil lalu disalin
  * membesar ke layar. Dimatikan pada grafik "Fabulous" karena target tembus pandangnya seukuran layar.
  */
 public final class RenderScale {

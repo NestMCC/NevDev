@@ -30,6 +30,22 @@ jobs:
         run: gradle -p mc1.21.11 build --no-daemon
       - name: Build 1.21.1
         run: gradle -p mc1.21.1 build --no-daemon
+      - name: Build 1.20.1
+        run: gradle -p mc1.20.1 build --no-daemon
+      - name: Cek 1.20.1 (diagnostik)
+        if: always()
+        continue-on-error: true
+        run: |
+          j=$(find ~/.gradle/caches mc1.20.1/.gradle -name '*.jar' 2>/dev/null | grep -E "minecraft-merged.*1\.20\.1-" | grep -v sources | head -1)
+          p() { echo "=== $1"; javap -p -cp "$j" "$1" 2>&1 | grep -E "$2" | head -8; }
+          p net.minecraft.client.renderer.LevelRenderer "void renderLevel"
+          p net.minecraft.client.renderer.GameRenderer "void renderLevel"
+          p net.minecraft.client.gui.Gui "void render\("
+          p net.minecraft.client.gui.screens.Screen "void render(Background)?\("
+          jar=$(ls mc1.20.1/build/libs/*.jar | grep -v sources | head -1)
+          for c in MinecraftMixin RenderTargetMixin ScreenMixin GameRendererMixin HudMixin EntityRenderDispatcherMixin EntityRendererMixin BlockEntityRenderDispatcherMixin ParticleEngineMixin ClientLevelMixin PauseScreenMixin; do
+            echo "== $c"; javap -v -p -cp "$jar" com.nestmc.nevtimasion.mixin.$c | grep -E "method=|target=|value=\[class|major version" | sed -E 's/^ +//' | head -8
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: Nevtimasion
@@ -37,4 +53,5 @@ jobs:
             Nevtimasion/build/libs/*.jar
             Nevtimasion/mc1.21.11/build/libs/*.jar
             Nevtimasion/mc1.21.1/build/libs/*.jar
+            Nevtimasion/mc1.20.1/build/libs/*.jar
             !Nevtimasion/build/libs/*-sources.jar
