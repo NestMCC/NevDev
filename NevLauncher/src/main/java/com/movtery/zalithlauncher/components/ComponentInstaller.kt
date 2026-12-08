@@ -141,6 +141,18 @@ object ComponentInstaller {
         _ready.value = areAllFinished()
     }
 
+    private var checkJob: Job? = null
+
+    /** Periksa lalu pasang yang kurang, seluruhnya di latar belakang (tidak menahan layar). */
+    @Synchronized
+    fun checkAndStart() {
+        if (checkJob?.isActive == true || job?.isActive == true) return
+        checkJob = scope.launch {
+            checkAll()
+            if (!areAllFinished()) start()
+        }
+    }
+
     /** Mulai memasang semua komponen yang belum selesai. Aman dipanggil berulang. */
     fun start() {
         if (job?.isActive == true || _items.isEmpty()) return

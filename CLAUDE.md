@@ -24,7 +24,7 @@ Repo: NestMCC/NevDev, branch kerja: `tema-cyber-desain` (fork Zalith Launcher 2,
 - Kontrol: layout default NestMC, kontrol mengikuti tema (`controlFollowTheme`, `LocalControlAccent`), **Liquid** (`controlLiquid`, `LayerController/.../utils/LiquidEffect.kt`: kaca putih bening, gelombang cairan saat ditekan, garis tepi berputar).
 - Backup dunia otomatis (`game/backup/WorldBackupManager.kt`; saat keluar + tiap 30 mnt; tab "Backup" di Kelola Versi; folder `versions/<instance>/backup-world/`).
 - Analisis crash: `game/crash/CrashAnalyzer.kt` (aturan offline) + `AiCrashClient.kt` (opsional, API key milik pengguna) + `ui/components/CrashAnalysisDialog.kt`.
-- Installer komponen di latar (`components/ComponentInstaller.kt`) dengan kartu progres di beranda hero; layar loading bermerek "NEV LAUNCHER" (`GameLoadingOverlay.kt`, `SplashScreen.kt`).
+- Installer komponen di latar (`components/ComponentInstaller.kt`) dengan kartu progres di beranda hero; layar loading game bermerek "NEV LAUNCHER" (`GameLoadingOverlay.kt`). Loading saat membuka aplikasi SENGAJA DIHAPUS (jangan dikembalikan): `SplashActivity` langsung ke beranda, komponen diperiksa di latar (`ComponentInstaller.checkAndStart()`).
 - `setting/SettingsGuard.kt`: cadangan pengaturan (MMKV) saat versi berubah + pemulihan bila kosong. Pengaturan baru harus lewat `AllSettings` dengan nilai bawaan agar update tidak mereset.
 - Startup game: cache verifikasi file (`VerifiedFileCache`), cache pemindaian mod (`ModScanCache`), log waktu per tahap `LaunchTiming` di `GameLaunchFlow.kt`.
 - Dialog pasang mod: kotak info dependensi otomatis + tombol hijau "+ INSTAL" (`_Download.Single.kt`).

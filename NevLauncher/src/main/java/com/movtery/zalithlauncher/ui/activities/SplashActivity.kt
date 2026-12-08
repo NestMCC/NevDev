@@ -159,7 +159,6 @@ class SplashActivity : BaseAppCompatActivity() {
             switchScreen(SplashOperation.Loading)
 
             withContext(Dispatchers.IO) {
-                checkAllTask()
                 val agreement = loadAvailableAgreement()
                 _availableAgreement.update { agreement }
             }
@@ -171,13 +170,20 @@ class SplashActivity : BaseAppCompatActivity() {
                 agreementConsentRequired ||
                 launcherMMKV().getInt(WELCOME_VERSION_KEY, 0) < WELCOME_VERSION_VALUE
             ) {
+                withContext(Dispatchers.IO) { checkAllTask() }
                 switchScreen(SplashOperation.Welcome)
                 // 曾同意过旧版的协议，发布对话框提醒
                 if (acceptedAgreementVersion != null && agreementConsentRequired) {
                     showAgreementUpdateDialog()
                 }
-            } else {
+            } else if (isImportIntent(intent) && !isLauncherIntent(intent)) {
+                //impor dari luar: komponen diperiksa dulu agar berkas impor tidak ikut terbersihkan
+                withContext(Dispatchers.IO) { checkAllTask() }
                 checkTasksToMain()
+            } else {
+                //buka biasa: langsung ke beranda, pemeriksaan komponen berjalan di latar
+                com.movtery.zalithlauncher.components.ComponentInstaller.checkAndStart()
+                swapToMain()
             }
         }
     }
