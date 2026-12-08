@@ -371,11 +371,6 @@ abstract class Launcher(
         args.addUnlessPresent("-XX:-UsePerfData", "UsePerfData")
         // Hindari SecureRandom menunggu entropi saat start
         args.addUnlessPresent("-Djava.security.egd=file:/dev/urandom", "-Djava.security.egd")
-
-        // Render Distance Smooth: tuning GC agar tidak stutter saat chunk banyak dimuat
-        if (AllSettings.smoothRenderDistance.getValue()) {
-            args.addSmoothRenderDistanceJvmArgs(cpuCores)
-        }
     }
 
     /** Tambahkan [arg] hanya jika belum ada argumen yang mengandung salah satu dari [markers] */
