@@ -91,6 +91,12 @@ public final class Config {
     public boolean noBiomeBlend = false;
     /** Buang hampir semua partikel. */
     public boolean minimalParticles = false;
+    /** Muat ulang chunk saat lag berkepanjangan. */
+    public boolean reloadChunks = false;
+    /** Jangan gambar mob bawah tanah yang terhalang. */
+    public boolean hiddenMobs = false;
+    /** Resolusi dunia dalam persen; 100 = mati. */
+    public int renderScale = 100;
     /** Angka FPS di kanan atas. */
     public boolean fpsBadge = false;
 
@@ -116,6 +122,9 @@ public final class Config {
         mobUpdates = low;
         dropHeavyParticles = low;
         weatherLight = low;
+        reloadChunks = any;
+        hiddenMobs = any;
+        renderScale = low ? 75 : 100;
         hideWeather = false;
         hideFarPlayers = false;
         hideArmorStands = false;
@@ -171,6 +180,7 @@ public final class Config {
         cullDistance = Math.max(16, Math.min(256, cullDistance));
         blockEntityDistance = Math.max(8, Math.min(128, blockEntityDistance));
         mobUpdateDistance = Math.max(16, Math.min(128, mobUpdateDistance));
+        renderScale = Math.max(40, Math.min(100, renderScale));
         itemCullDistance = Math.max(16, Math.min(256, itemCullDistance));
     }
 }

@@ -33,6 +33,8 @@ public final class Governor {
     private static float dropRate;
     private static float bucket;
     private static long belowSince;
+    private static long lagSince;
+    private static long lastReload = -3600L * SECOND;
     private static long aboveSince;
     private static long lastChange;
     private static long graceUntil;
@@ -83,7 +85,7 @@ public final class Governor {
         if (level != lastLevel) {
             lastLevel = level;
             FrameMonitor.reset();
-            graceUntil = now + 10 * SECOND; // beri waktu dunia selesai dimuat
+            graceUntil = now + 6 * SECOND; // beri waktu dunia selesai dimuat
             belowSince = 0;
             aboveSince = 0;
             if (stage > 0) {
@@ -110,13 +112,25 @@ public final class Governor {
         boolean lagging = fps < target;
         boolean smooth = fps >= smoothAt && FrameMonitor.lowFps() >= target * 0.7;
 
+        if (!lagging) {
+            lagSince = 0;
+        }
         if (lagging) {
             aboveSince = 0;
             if (belowSince == 0) {
                 belowSince = now;
             }
-            if (now - belowSince >= 2 * SECOND && now - lastChange >= 3 * SECOND && stage < cfg.maxStage) {
-                setStage(mc, stage + 1, now);
+            if (lagSince == 0) {
+                lagSince = now;
+            }
+            if (cfg.reloadChunks && now - lagSince >= 4 * SECOND && now - lastReload >= 60 * SECOND) {
+                reloadChunks(mc, now);
+                return;
+            }
+            if (now - belowSince >= SECOND && now - lastChange >= 2 * SECOND && stage < cfg.maxStage) {
+                // lag parah: naik dua tingkat sekaligus
+                int step = fps < target * 0.6 ? 2 : 1;
+                setStage(mc, Math.min(cfg.maxStage, stage + step), now);
             }
         } else if (smooth && stage > 0 && cfg.autoRestore) {
             belowSince = 0;
@@ -146,6 +160,20 @@ public final class Governor {
             BIOME_BLEND.restore(options);
             persistState();
         }
+    }
+
+    /** Bangun ulang semua chunk (seperti F3+A). Jeda setelahnya agar sendatannya tidak dihitung lag. */
+    public static void reloadChunks(Minecraft mc, long now) {
+        if (mc.level == null) {
+            return;
+        }
+        lastReload = now;
+        lagSince = 0;
+        belowSince = 0;
+        graceUntil = now + 6 * SECOND;
+        FrameMonitor.reset();
+        mc.levelExtractor.allChanged();
+        Nevtimasion.LOGGER.info("Nevtimasion reloaded chunks");
     }
 
     /** Terapkan ulang setelah pengaturan diubah dari layar Nevtimasion. */

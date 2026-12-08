@@ -56,6 +56,12 @@ public class NevtimasionScreen extends Screen {
                 toggle("Turunkan opsi video", () -> c.lowerOptions, v -> c.lowerOptions = v);
                 toggle("Turunkan jarak render", () -> c.lowerRenderDistance, v -> c.lowerRenderDistance = v);
                 cycle("Jarak render min", new int[]{2, 4, 6, 8, 10, 12}, () -> c.minRenderDistance, v -> c.minRenderDistance = v);
+                toggle("Muat ulang chunk", () -> c.reloadChunks, v -> c.reloadChunks = v);
+                place(Button.builder(Component.literal("Muat chunk sekarang"), b -> {
+                    if (this.minecraft != null) {
+                        Governor.reloadChunks(this.minecraft, System.nanoTime());
+                    }
+                }).bounds(0, 0, COL_W, 20).build());
             }
             case 1 -> {
                 toggle("Jarak render pendek", () -> c.shortRender, v -> c.shortRender = v);
@@ -68,6 +74,7 @@ public class NevtimasionScreen extends Screen {
                 toggle("Buang asap/ledakan", () -> c.dropHeavyParticles, v -> c.dropHeavyParticles = v);
                 toggle("Hujan ringan", () -> c.weatherLight, v -> c.weatherLight = v);
                 toggle("Tanpa cuaca", () -> c.hideWeather, v -> c.hideWeather = v);
+                cycle("Skala render %", new int[]{50, 60, 75, 90, 100}, () -> c.renderScale, v -> c.renderScale = v);
             }
             case 2 -> {
                 toggle("Mob/item jauh", () -> c.entityCulling, v -> c.entityCulling = v);
@@ -80,6 +87,7 @@ public class NevtimasionScreen extends Screen {
                 toggle("Panah/proyektil", () -> c.hideProjectiles, v -> c.hideProjectiles = v);
                 toggle("Block entity jauh", () -> c.hideBlockEntities, v -> c.hideBlockEntities = v);
                 toggle("Beacon & papan", () -> c.hideBeaconsSigns, v -> c.hideBeaconsSigns = v);
+                toggle("Mob tersembunyi", () -> c.hiddenMobs, v -> c.hiddenMobs = v);
             }
             case 3 -> {
                 toggle("Angka FPS", () -> c.fpsBadge, v -> c.fpsBadge = v);

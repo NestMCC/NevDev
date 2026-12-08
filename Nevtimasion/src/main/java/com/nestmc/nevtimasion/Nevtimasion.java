@@ -23,6 +23,7 @@ public class Nevtimasion implements ClientModInitializer {
         try {
             Governor.update(mc, now);
             CrowdCuller.update(mc, now);
+            HiddenMobs.update(mc, now);
             StaticFilter.tick(mc);
         } catch (RuntimeException e) {
             // satu kesalahan tidak boleh menjatuhkan game: matikan Nevtimasion untuk sesi ini

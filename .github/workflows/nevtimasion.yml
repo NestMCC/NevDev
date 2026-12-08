@@ -26,16 +26,6 @@ jobs:
           gradle-version: '9.8.0'
       - name: Build
         run: gradle build --no-daemon
-      - name: Dump signatures (diagnostik)
-        continue-on-error: true
-        run: |
-          j=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
-          echo "=== Tracy"; javap -c -p -cp "$j" com.mojang.blaze3d.TracyFrameCapture | grep -E "^  [a-zA-Z].*\(|invoke|getstatic|iconst|bipush" | head -60
-          echo "=== LRrender"; javap -c -p -cp "$j" net.minecraft.client.renderer.LevelRenderer | sed -n '/public void render(com.mojang.blaze3d.resource/,/      [0-9]*: return$/p' | grep -E "invoke|getfield|ldc" | head -90
-          echo "=== outline users"; javap -c -p -cp "$j" net.minecraft.client.renderer.LevelRenderer | grep -E "^  [a-z].*\(|entityOutlineTarget|copyDepthFrom|copyTextureToTexture" | grep -B2 -E "invoke|getfield" | head -30
-          echo "=== TracyPipe"; javap -c -p -cp "$j" net.minecraft.client.renderer.RenderPipelines | grep -B22 "putstatic.*TRACY_BLIT" | head -30
-          echo "=== SamplerCache"; javap -p -cp "$j" com.mojang.blaze3d.systems.SamplerCache | grep public
-          echo "=== GpuFormat"; javap -c -p -cp "$j" com.mojang.blaze3d.pipeline.MainTarget | grep -E "getstatic.*GpuFormat" | head -3
       - uses: actions/upload-artifact@v4
         with:
           name: Nevtimasion
