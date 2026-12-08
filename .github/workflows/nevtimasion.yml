@@ -31,8 +31,10 @@ jobs:
       - name: Cek isi jar 1.21.11
         run: |
           jar=$(ls mc1.21.11/build/libs/*.jar | grep -v sources | head -1)
-          unzip -l "$jar" | grep -E "fabric.mod.json|refmap|mixins.json|\.class" | awk '{print $4}'
-          unzip -p "$jar" '*refmap*.json' | head -c 2500; echo
+          # titik pasang harus sudah memakai nama intermediary (class_/method_)
+          for c in MinecraftMixin RenderTargetMixin GameRendererMixin HudMixin EntityRenderDispatcherMixin EntityRendererMixin BlockEntityRenderDispatcherMixin ParticleEngineMixin ClientLevelMixin PauseScreenMixin; do
+            echo "== $c"; javap -v -p -cp "$jar" com.nestmc.nevtimasion.mixin.$c | grep -E "method=|target=|value=\[class|value=class" | sed -E 's/^ +//' | head -8
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: Nevtimasion
