@@ -11,6 +11,8 @@
     "BlockEntityRenderDispatcherMixin",
     "HudMixin",
     "PauseScreenMixin",
+    "GameRendererMixin",
+    "RenderTargetMixin",
     "ClientLevelMixin"
   ],
   "injectors": {

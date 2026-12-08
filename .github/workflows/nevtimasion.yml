@@ -28,25 +28,11 @@ jobs:
         run: gradle build --no-daemon
       - name: Build 1.21.11
         run: gradle -p mc1.21.11 build --no-daemon
-      - name: Dump 1.21.11 (diagnostik)
-        if: always()
-        continue-on-error: true
+      - name: Cek isi jar 1.21.11
         run: |
-          j=$(find ~/.gradle/caches mc1.21.11/.gradle .gradle -name '*.jar' 2>/dev/null | grep -iE "minecraft.*(merged|client)" | grep -i "mojang\|official\|layered" | grep -v sources | head -1)
-          echo "JAR=$j"
-          p() { echo "=== $1"; javap -p -cp "$j" "$1" 2>&1 | grep -E "$2" | head -${3:-20}; }
-          p net.minecraft.client.Minecraft "RenderTarget"
-          p net.minecraft.client.renderer.GameRenderer "renderLevel"
-          p com.mojang.blaze3d.pipeline.TextureTarget "TextureTarget\("
-          p com.mojang.blaze3d.pipeline.RenderTarget "resize|destroyBuffers|getColorTextureView|public int"
-          p com.mojang.blaze3d.systems.CommandEncoder "createRenderPass"
-          p com.mojang.blaze3d.systems.RenderPass "bindTexture|draw\(|setPipeline"
-          p net.minecraft.client.renderer.RenderPipelines "TRACY_BLIT"
-          p com.mojang.blaze3d.systems.SamplerCache "getClampToEdge"
-          echo "=== renderLevel calls"; javap -c -p -cp "$j" net.minecraft.client.renderer.GameRenderer | grep -E "invoke.*LevelRenderer\.renderLevel" | head
-          echo "=== target users"; javap -c -p -cp "$j" net.minecraft.client.renderer.LevelRenderer | grep -E "getMainRenderTarget|mainRenderTarget" | head -5
-          echo "=== TracyDraw"; javap -c -p -cp "$j" com.mojang.blaze3d.TracyFrameCapture | grep -E "createRenderPass|bindDefaultUniforms|bindTexture|draw|iconst" | tail -14
-          for c in net.minecraft.client.gui.Gui:"void render\(" net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher:"submit" net.minecraft.client.renderer.entity.EntityRenderDispatcher:"shouldRender" net.minecraft.client.renderer.entity.EntityRenderer:"shouldShowName" net.minecraft.client.multiplayer.ClientLevel:"tickNonPassenger" net.minecraft.client.particle.ParticleEngine:"void add\(" net.minecraft.client.Minecraft:"runTick|void stop\(" net.minecraft.client.gui.screens.PauseScreen:"void init"; do p "${c%%:*}" "${c#*:}" 5; done
+          jar=$(ls mc1.21.11/build/libs/*.jar | grep -v sources | head -1)
+          unzip -l "$jar" | grep -E "fabric.mod.json|refmap|mixins.json|\.class" | awk '{print $4}'
+          unzip -p "$jar" '*refmap*.json' | head -c 2500; echo
       - uses: actions/upload-artifact@v4
         with:
           name: Nevtimasion

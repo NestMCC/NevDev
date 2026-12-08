@@ -29,7 +29,6 @@ def overrides = fileTree('src/main/java').files.collect {
 def syncShared = tasks.register('syncShared', Sync) {
     from('../src/main/java') {
         overrides.each { exclude it }
-        exclude '**/mixin/GameRendererMixin.java'
     }
     into sharedDir
 }
