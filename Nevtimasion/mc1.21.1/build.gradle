@@ -27,7 +27,7 @@ def sharedDir = layout.buildDirectory.dir('shared')
 def overrides = fileTree('src/main/java').files.collect {
     file('src/main/java').toPath().relativize(it.toPath()).toString()
 }
-def from12111 = ['Compat', 'HudOverlay', 'mixin/HudMixin'].collect { "com/nestmc/nevtimasion/${it}.java".toString() }
+def from12111 = ['Compat', 'HudOverlay', 'mixin/HudMixin', 'mixin/RenderTargetMixin'].collect { "com/nestmc/nevtimasion/${it}.java".toString() }
 def syncShared = tasks.register('syncShared', Sync) {
     from('../mc1.21.11/src/main/java') {
         include from12111
