@@ -81,42 +81,6 @@ object AllSettings : SettingsRegistry() {
     /**
      * 分辨率
      */
-    /** Resolusi adaptif: turunkan resolusi render otomatis saat FPS rendah terus-menerus */
-    val adaptiveResolution = boolSetting("adaptiveResolution", false)
-    val adaptiveTargetFps = intSetting("adaptiveTargetFps", 40, 20..120)
-    val adaptiveMinRatio = intSetting("adaptiveMinRatio", 60, 30..100)
-    val adaptiveAutoRestore = boolSetting("adaptiveAutoRestore", true)
-    /** Preset grafis tab Optimasi: 0 tidak ada, 1 Low-end, 2 Balanced, 3 Quality (ditulis ke options.txt tiap peluncuran) */
-    val optPreset = intSetting("optPreset", 0, 0..3)
-    //Modul yang dijalankan mod OptiFlow (config/optiflow.json ditulis saat peluncuran)
-    val optMobCrowds = boolSetting("optMobCrowds", true)
-    val optItemPiles = boolSetting("optItemPiles", true)
-    val optModParticles = boolSetting("optModParticles", true)
-    val optFarPlayers = boolSetting("optFarPlayers", false)
-    val optHeavyParticles = boolSetting("optHeavyParticles", false)
-    val optArmorStands = boolSetting("optArmorStands", false)
-    val optItemFrames = boolSetting("optItemFrames", false)
-    val optXpOrbs = boolSetting("optXpOrbs", false)
-    val optProjectiles = boolSetting("optProjectiles", false)
-    val optEntityCulling = boolSetting("optEntityCulling", false)
-    val optParticleLimit = boolSetting("optParticleLimit", false)
-    val optWeather = boolSetting("optWeather", false)
-    val optNametags = boolSetting("optNametags", false)
-    val optBlockEntities = boolSetting("optBlockEntities", false)
-    val optBeaconsSigns = boolSetting("optBeaconsSigns", false)
-    val optStatusPill = boolSetting("optStatusPill", false)
-    val optMobUpdates = boolSetting("optMobUpdates", false)
-    val optWeatherLight = boolSetting("optWeatherLight", false)
-    /** Render Scale: gambar dunia pada resolusi lebih rendah (memakai pengaturan resolusi launcher). */
-    val optRenderScale = boolSetting("optRenderScale", false)
-    val optRenderScalePercent = intSetting("optRenderScalePercent", 75, 40..100)
-    val optFpsGraph = boolSetting("optFpsGraph", false)
-    val optRenderDistance = boolSetting("optRenderDistance", false)
-    val optEntityDistance = boolSetting("optEntityDistance", false)
-    val optClouds = boolSetting("optClouds", false)
-    val optShadows = boolSetting("optShadows", false)
-    val optBiomeBlend = boolSetting("optBiomeBlend", false)
-    val optParticles = boolSetting("optParticles", false)
     val resolutionRatio = intSetting("resolutionRatio", 100, 25..300)
 
     /**
@@ -222,10 +186,9 @@ object AllSettings : SettingsRegistry() {
     val worldBackupMax = intSetting("worldBackupMax", 10, 0..100)
 
     /**
-     * Optimasi otomatis options.txt: isi opsi video ringan (awan, bayangan entity, jarak render)
-     * HANYA bila belum ada di options.txt; pilihan pemain tidak pernah ditimpa
+     * Pasang mod optimasi Nevtimasion otomatis pada instance Fabric 26.2
      */
-    val autoOptimizeOptions = boolSetting("autoOptimizeOptions", true)
+    val installNevtimasion = boolSetting("installNevtimasion", true)
 
     /**
      * 已禁用的原生库插件列表

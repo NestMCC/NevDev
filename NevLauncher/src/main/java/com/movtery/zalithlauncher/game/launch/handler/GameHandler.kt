@@ -112,122 +112,18 @@ class GameHandler(
                 set("key_key.streamPauseUnpause", "0")
             }
 
-            if (AllSettings.autoOptimizeOptions.getValue()) {
-                if (!containsKey("clouds")) set("clouds", "false")
-                if (!containsKey("renderClouds")) set("renderClouds", "false")
-                if (!containsKey("entityShadows")) set("entityShadows", "false")
-                if (!containsKey("renderDistance")) set("renderDistance", "6")
-                if (!containsKey("simulationDistance")) set("simulationDistance", "5")
-            }
-
-            //Modul tab "Optimasi" yang dijalankan mod OptiFlow: tulis config/optiflow.json
+            //Pemain yang dulu memakai tab Optimasi: kembalikan pengaturan video aslinya satu kali
             runCatching {
-                val cfgFile = java.io.File(version.getGameDir(), "config/optiflow.json")
-                cfgFile.parentFile?.mkdirs()
-                val gson = com.google.gson.GsonBuilder().setPrettyPrinting().create()
-                val obj = if (cfgFile.isFile) {
-                    com.google.gson.JsonParser.parseString(cfgFile.readText()).asJsonObject
-                } else com.google.gson.JsonObject()
-                obj.addProperty("hideCrowds", AllSettings.optMobCrowds.getValue() || AllSettings.optItemPiles.getValue())
-                obj.addProperty("thinParticles", AllSettings.optModParticles.getValue())
-                obj.addProperty("hideFarPlayers", AllSettings.optFarPlayers.getValue())
-                obj.addProperty("dropHeavyParticles", AllSettings.optHeavyParticles.getValue())
-                obj.addProperty("hideArmorStands", AllSettings.optArmorStands.getValue())
-                obj.addProperty("hideItemFrames", AllSettings.optItemFrames.getValue())
-                obj.addProperty("hideXpOrbs", AllSettings.optXpOrbs.getValue())
-                obj.addProperty("hideProjectiles", AllSettings.optProjectiles.getValue())
-                obj.addProperty("entityCulling", AllSettings.optEntityCulling.getValue())
-                obj.addProperty("particleLimit", AllSettings.optParticleLimit.getValue())
-                obj.addProperty("hideWeather", AllSettings.optWeather.getValue())
-                obj.addProperty("hideNametags", AllSettings.optNametags.getValue())
-                obj.addProperty("hideBlockEntities", AllSettings.optBlockEntities.getValue())
-                obj.addProperty("hideBeaconsSigns", AllSettings.optBeaconsSigns.getValue())
-                obj.addProperty("statusPill", AllSettings.optStatusPill.getValue())
-                obj.addProperty("mobUpdates", AllSettings.optMobUpdates.getValue())
-                obj.addProperty("weatherLight", AllSettings.optWeatherLight.getValue())
-                obj.addProperty("fpsGraph", AllSettings.optFpsGraph.getValue())
-                cfgFile.writeText(gson.toJson(obj))
-            }
-
-            //Pasang mod OptiFlow otomatis (Fabric 26.x) bila ada modul yang memakainya
-            runCatching {
-                val info = version.getVersionInfo()
-                val anyMod = listOf(
-                    AllSettings.optMobCrowds, AllSettings.optItemPiles, AllSettings.optModParticles,
-                    AllSettings.optFarPlayers, AllSettings.optHeavyParticles, AllSettings.optArmorStands,
-                    AllSettings.optItemFrames, AllSettings.optXpOrbs, AllSettings.optProjectiles,
-                    AllSettings.optEntityCulling, AllSettings.optParticleLimit, AllSettings.optWeather,
-                    AllSettings.optNametags, AllSettings.optBlockEntities, AllSettings.optBeaconsSigns,
-                    AllSettings.optStatusPill, AllSettings.optFpsGraph, AllSettings.optMobUpdates, AllSettings.optWeatherLight
-                ).any { it.getValue() }
-                if (info != null && anyMod &&
-                    info.hasLoader(com.movtery.zalithlauncher.game.addons.modloader.ModLoader.FABRIC) &&
-                    info.minecraftVersion.startsWith("26.")
-                ) {
-                    val modsDir = java.io.File(version.getGameDir(), "mods").apply { mkdirs() }
-                    val target = java.io.File(modsDir, "optiflow-nev.jar")
-                    //jangan pasang ganda bila pemain sudah punya OptiFlow sendiri
-                    val ownCopy = modsDir.listFiles()?.any {
-                        it.name.contains("optiflow", ignoreCase = true) && it.name != target.name
-                    } == true
-                    if (!ownCopy) {
-                        activity.assets.open("optiflow/optiflow.jar").use { input ->
-                            target.outputStream().use { out -> input.copyTo(out) }
-                        }
-                    }
-                }
-            }
-
-            //Preset/modul options.txt tab "Optimasi": pengaturan asli pemain disimpan lalu dikembalikan
-            //saat tidak ada lagi yang memaksa (Low-end atau modul options.txt).
-            run {
-                val keys = listOf(
-                    "graphicsMode", "fancyGraphics", "ao", "mipmapLevels", "renderDistance", "simulationDistance",
-                    "entityDistanceScaling", "particles", "clouds", "renderClouds", "entityShadows", "biomeBlendRadius"
-                )
                 val backup = java.io.File(version.getGameDir(), "config/nev-options-backup.json")
-                val forcing = AllSettings.optPreset.getValue() == 1 ||
-                    AllSettings.optRenderDistance.getValue() || AllSettings.optEntityDistance.getValue() ||
-                    AllSettings.optClouds.getValue() || AllSettings.optShadows.getValue() ||
-                    AllSettings.optBiomeBlend.getValue() || AllSettings.optParticles.getValue()
-                runCatching {
-                    if (forcing && !backup.exists()) {
-                        backup.parentFile?.mkdirs()
-                        val o = com.google.gson.JsonObject()
-                        keys.forEach { k -> get(k)?.let { v -> o.addProperty(k, v) } }
-                        backup.writeText(o.toString())
-                    } else if (!forcing && backup.exists()) {
-                        val o = com.google.gson.JsonParser.parseString(backup.readText()).asJsonObject
-                        o.entrySet().forEach { (k, v) -> set(k, v.asString) }
-                        backup.delete()
-                    }
+                if (backup.exists()) {
+                    val o = com.google.gson.JsonParser.parseString(backup.readText()).asJsonObject
+                    o.entrySet().forEach { (k, v) -> set(k, v.asString) }
+                    backup.delete()
                 }
             }
 
-            //Preset Low-end menulis pengaturan video Minecraft sungguhan
-            when (AllSettings.optPreset.getValue()) {
-                1 -> { //Low-end
-                    set("graphicsMode", "0"); set("fancyGraphics", "false"); set("ao", "false")
-                    set("mipmapLevels", "0"); set("renderDistance", "6"); set("simulationDistance", "5")
-                    set("entityDistanceScaling", "0.5"); set("particles", "2")
-                    set("clouds", "false"); set("renderClouds", "false")
-                    set("entityShadows", "false"); set("biomeBlendRadius", "0")
-                }
-            }
-
-            //Tab "Optimasi" di Menu Game: dipaksa saat peluncuran bila modulnya aktif
-            if (AllSettings.optRenderDistance.getValue()) {
-                set("renderDistance", "6")
-                set("simulationDistance", "5")
-            }
-            if (AllSettings.optEntityDistance.getValue()) set("entityDistanceScaling", "0.5")
-            if (AllSettings.optClouds.getValue()) {
-                set("clouds", "false")
-                set("renderClouds", "false")
-            }
-            if (AllSettings.optShadows.getValue()) set("entityShadows", "false")
-            if (AllSettings.optBiomeBlend.getValue()) set("biomeBlendRadius", "0")
-            if (AllSettings.optParticles.getValue()) set("particles", "2")
+            runCatching { installNevtimasion() }
+                .onFailure { com.movtery.zalithlauncher.utils.logging.Logger.warning("GameHandler", "Failed to install Nevtimasion", it) }
 
             set("overrideWidth", screenSize.width.toString())
             set("overrideHeight", screenSize.height.toString())
@@ -248,6 +144,33 @@ class GameHandler(
         }
 
         super.execute(surface, screenSize, scope)
+    }
+
+    /**
+     * Pasang mod Nevtimasion (bawaan APK) pada instance Fabric 26.2; di instance lain atau bila saklar
+     * dimatikan, salinan pasangan launcher dihapus. Mod buatan pemain sendiri tidak disentuh.
+     */
+    private fun installNevtimasion() {
+        val modsDir = java.io.File(version.getGameDir(), "mods")
+        //sisa OptiFlow yang dulu dipasang launcher
+        java.io.File(modsDir, "optiflow-nev.jar").delete()
+
+        val target = java.io.File(modsDir, "nevtimasion-nev.jar")
+        val info = version.getVersionInfo() ?: return
+        val supported = info.hasLoader(com.movtery.zalithlauncher.game.addons.modloader.ModLoader.FABRIC) &&
+                (info.minecraftVersion == "26.2" || info.minecraftVersion.startsWith("26.2."))
+        val ownCopy = modsDir.listFiles()?.any {
+            it.name.contains("nevtimasion", ignoreCase = true) && it.name != target.name
+        } == true
+
+        if (!AllSettings.installNevtimasion.getValue() || !supported || ownCopy) {
+            target.delete()
+            return
+        }
+        modsDir.mkdirs()
+        activity.assets.open("nevtimasion/nevtimasion.jar").use { input ->
+            target.outputStream().use { out -> input.copyTo(out) }
+        }
     }
 
     override fun onPause() {

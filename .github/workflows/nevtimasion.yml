@@ -1,0 +1,41 @@
+name: Build Nevtimasion
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'Nevtimasion/**'
+      - '.github/workflows/nevtimasion.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Nevtimasion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Build
+        run: gradle build --no-daemon
+      - name: Dump signatures (diagnostik)
+        continue-on-error: true
+        run: |
+          j=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
+          echo "=== PauseScreen"; javap -p -cp "$j" net.minecraft.client.gui.screens.PauseScreen 2>&1 | grep -E "init" | head -10
+          echo "=== ClientLevel"; javap -p -cp "$j" net.minecraft.client.multiplayer.ClientLevel 2>&1 | grep -E "tick|Tick" | head -20
+          echo "=== Level"; javap -p -cp "$j" net.minecraft.world.level.Level 2>&1 | grep -E "guardEntityTick|tickNonPassenger|setRainLevel|getRainLevel|rainLevel" | head -10
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nevtimasion
+          path: |
+            Nevtimasion/build/libs/*.jar
+            !Nevtimasion/build/libs/*-sources.jar

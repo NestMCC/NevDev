@@ -251,9 +251,9 @@ fun GameSettingsScreen(
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Single,
-                        unit = AllSettings.autoOptimizeOptions,
-                        title = stringResource(R.string.settings_game_auto_optimize_title),
-                        summary = stringResource(R.string.settings_game_auto_optimize_summary)
+                        unit = AllSettings.installNevtimasion,
+                        title = stringResource(R.string.settings_game_nevtimasion_title),
+                        summary = stringResource(R.string.settings_game_nevtimasion_summary)
                     )
                 }
             }
