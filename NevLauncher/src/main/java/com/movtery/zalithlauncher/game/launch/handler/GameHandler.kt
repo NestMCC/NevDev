@@ -147,7 +147,7 @@ class GameHandler(
     }
 
     /**
-     * Pasang mod Nevtimasion (bawaan APK) pada instance Fabric 26.2; di instance lain atau bila saklar
+     * Pasang mod Nevtimasion (bawaan APK) pada instance Fabric 26.2 atau 1.21.11; di instance lain atau bila saklar
      * dimatikan, salinan pasangan launcher dihapus. Mod buatan pemain sendiri tidak disentuh.
      */
     private fun installNevtimasion() {
@@ -157,18 +157,23 @@ class GameHandler(
 
         val target = java.io.File(modsDir, "nevtimasion-nev.jar")
         val info = version.getVersionInfo() ?: return
-        val supported = info.hasLoader(com.movtery.zalithlauncher.game.addons.modloader.ModLoader.FABRIC) &&
-                (info.minecraftVersion == "26.2" || info.minecraftVersion.startsWith("26.2."))
+        //satu jar per versi Minecraft; null = belum didukung
+        val asset = when {
+            !info.hasLoader(com.movtery.zalithlauncher.game.addons.modloader.ModLoader.FABRIC) -> null
+            info.minecraftVersion == "26.2" || info.minecraftVersion.startsWith("26.2.") -> "nevtimasion/nevtimasion.jar"
+            info.minecraftVersion == "1.21.11" -> "nevtimasion/nevtimasion-1.21.11.jar"
+            else -> null
+        }
         val ownCopy = modsDir.listFiles()?.any {
             it.name.contains("nevtimasion", ignoreCase = true) && it.name != target.name
         } == true
 
-        if (!AllSettings.installNevtimasion.getValue() || !supported || ownCopy) {
+        if (!AllSettings.installNevtimasion.getValue() || asset == null || ownCopy) {
             target.delete()
             return
         }
         modsDir.mkdirs()
-        activity.assets.open("nevtimasion/nevtimasion.jar").use { input ->
+        activity.assets.open(asset).use { input ->
             target.outputStream().use { out -> input.copyTo(out) }
         }
     }
