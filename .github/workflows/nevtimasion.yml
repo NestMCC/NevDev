@@ -31,19 +31,12 @@ jobs:
         run: |
           j=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
           p() { echo "=== $1"; javap -p -cp "$j" "$1" 2>&1 | grep -E "$2" | head -${3:-30}; }
-          p net.minecraft.client.renderer.LevelRenderer "allChanged|invalidate|reload|resetLevel|needsUpdate|void resize"
-          p net.minecraft.client.renderer.GameRenderer "renderLevel|extract|public void render|mainRenderTarget|RenderTarget|resize|LevelRenderer" 40
-          p net.minecraft.client.Minecraft "RenderTarget|levelRenderer|levelExtractor|reload" 20
-          p com.mojang.blaze3d.pipeline.RenderTarget "." 40
-          p com.mojang.blaze3d.pipeline.TextureTarget "." 20
-          p com.mojang.blaze3d.systems.CommandEncoder "copyTexture|blit|createRenderPass|present|clear" 20
-          p com.mojang.blaze3d.systems.RenderPass "." 20
-          p net.minecraft.client.renderer.RenderPipelines "BLIT|SCREEN" 10
-          p net.minecraft.world.entity.LivingEntity "hasLineOfSight" 5
-          unzip -l "$j" | grep -iE "LevelRenderer|LevelExtractor|ChunkSectionsToRender|BlitRender|ViewArea" | awk '{print $4}' | head -20
-          javap -c -p -cp "$j" net.minecraft.client.renderer.GameRenderer | grep -E "^  [a-zA-Z].*renderLevel|invoke.*(RenderTarget|LevelRenderer|blit)" | head -30
-          p com.mojang.blaze3d.pipeline.MainTarget "." 10
-          javap -c -p -cp "$j" com.mojang.blaze3d.pipeline.RenderTarget | grep -A25 -E "void blitAndBlendToTexture|void blitToScreen" | head -40
+          p net.minecraft.client.renderer.extract.LevelExtractor "allChanged|invalidate|reload|public void" 30
+          p net.minecraft.client.KeyboardHandler "Debug" 8
+          echo "=== F3A"; javap -c -p -cp "$j" net.minecraft.client.KeyboardHandler | grep -B3 -A3 -E "allChanged|invalidateCompiled|debug.reload_chunks" | head -30
+          echo "=== renderLevel"; javap -c -p -cp "$j" net.minecraft.client.renderer.GameRenderer | sed -n '/public void renderLevel(/,/areturn\|      [0-9]*: return/p' | grep -E "invoke|getfield|putfield" | head -70
+          echo "=== LevelRenderer.render targets"; javap -c -p -cp "$j" net.minecraft.client.renderer.LevelRenderer | grep -E "^  [a-z].*\(|mainRenderTarget|importExternal|RenderTarget.(width|height)" | grep -B1 -E "mainRenderTarget|importExternal|RenderTarget" | head -30
+          echo "=== mainRenderTarget users"; unzip -o -q "$j" 'net/minecraft/client/renderer/*' -d /tmp/mc; grep -rl "mainRenderTarget" /tmp/mc | head -30
       - uses: actions/upload-artifact@v4
         with:
           name: Nevtimasion
