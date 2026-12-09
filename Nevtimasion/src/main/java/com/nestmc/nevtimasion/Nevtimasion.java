@@ -20,6 +20,7 @@ public class Nevtimasion implements ClientModInitializer {
     public static void onFrame(Minecraft mc) {
         long now = System.nanoTime();
         FrameMonitor.record(now);
+        PlayTimer.update(mc, now);
         try {
             Governor.update(mc, now);
             CrowdCuller.update(mc, now);

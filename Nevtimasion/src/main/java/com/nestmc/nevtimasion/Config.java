@@ -97,6 +97,8 @@ public final class Config {
     public boolean hiddenMobs = false;
     /** Resolusi dunia dalam persen; 100 = mati. */
     public int renderScale = 100;
+    /** Timer waktu bermain di kanan atas. */
+    public boolean playTimer = false;
     /** Angka FPS di kanan atas. */
     public boolean fpsBadge = false;
 
