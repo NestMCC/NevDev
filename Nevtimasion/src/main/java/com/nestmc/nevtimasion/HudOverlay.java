@@ -51,7 +51,7 @@ public final class HudOverlay {
         }
 
         if (c.playTimer) {
-            String text = "Waktu: " + PlayTimer.text();
+            String text = PlayTimer.text();
             int x = w - font.width(text) - 10;
             int y2 = 6 + (c.statusPill ? 14 : 0) + (c.fpsBadge && FrameMonitor.hasData() ? 14 : 0);
             g.fill(x - 3, y2 - 2, w - 4, y2 + 10, 0x99000000);

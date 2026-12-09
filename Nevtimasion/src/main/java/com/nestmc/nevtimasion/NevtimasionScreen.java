@@ -93,7 +93,7 @@ public class NevtimasionScreen extends Screen {
                 toggle("Angka FPS", () -> c.fpsBadge, v -> c.fpsBadge = v);
                 toggle("Grafik FPS", () -> c.fpsGraph, v -> c.fpsGraph = v);
                 toggle("Waktu bermain", () -> c.playTimer, v -> c.playTimer = v);
-                place(Button.builder(Component.literal("Reset timer"), b -> PlayTimer.reset()).bounds(0, 0, COL_W, 20).build());
+                place(Button.builder(Component.literal("Reset timer dunia"), b -> PlayTimer.reset()).bounds(0, 0, COL_W, 20).build());
                 toggle("Pil status", () -> c.statusPill, v -> c.statusPill = v);
             }
             default -> {
