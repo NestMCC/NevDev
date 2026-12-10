@@ -819,6 +819,7 @@
     <!-- FPS display mode option in the in-game menu, showing the frame rate as a chart -->
     <string name="game_menu_option_fps_display_mode_chart">Chart</string>
     <!-- Switch in the in-game menu to show the memory usage overlay -->
+    <string name="game_menu_option_switch_play_timer">Play Timer</string>
     <string name="game_menu_option_switch_memory">Memory Display</string>
     <!-- Slider in the in-game menu for the opacity of the floating menu overlay -->
     <string name="game_menu_option_menu_ball_opacity">Menu Overlay Opacity</string>

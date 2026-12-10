@@ -184,6 +184,26 @@ private class GameViewModel(
     /** 鼠标触摸指针处理层占用指针列表 */
     var occupiedPointers = mutableSetOf<PointerId>()
 
+    private val startedAt = android.os.SystemClock.elapsedRealtime()
+    /** Waktu bermain sejak layar game dibuka, "0:12:34" */
+    var playTimeText by mutableStateOf("0:00:00")
+        private set
+    private var timerJob: Job? = null
+    fun startPlayTimer() {
+        if (timerJob?.isActive == true) return
+        timerJob = viewModelScope.launch {
+            while (true) {
+                val s = (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000
+                playTimeText = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)
+                delay(1000L.milliseconds)
+            }
+        }
+    }
+    fun stopPlayTimer() {
+        timerJob?.cancel()
+        timerJob = null
+    }
+
     /** 游戏内帧率状态 */
     var gameFps by mutableIntStateOf(0)
         private set
@@ -870,6 +890,14 @@ fun GameScreen(
                     }
                 }
 
+                val showTimer = AllSettings.showPlayTimer.state
+                DisposableEffect(showTimer) {
+                    if (showTimer) viewModel.startPlayTimer()
+                    onDispose {
+                        viewModel.stopPlayTimer()
+                    }
+                }
+
                 DraggableGameBall(
                     position = AllSettings.menuBallPos.state,
                     onPositionChanged = {
@@ -883,6 +911,7 @@ fun GameScreen(
                     fpsHistory = { viewModel.fpsHistory },
                     fpsMax = { viewModel.fpsMax },
                     fpsMin = { viewModel.fpsMin },
+                    playTime = { if (showTimer) viewModel.playTimeText else null },
                     showMemory = AllSettings.showMemory.state,
                     opened = viewModel.gameMenuState == MenuState.SHOW,
                     alpha = AllSettings.menuBallOpacity.state / 100f,

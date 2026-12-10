@@ -91,6 +91,7 @@ fun DraggableGameBall(
     fpsHistory: () -> List<Int>,
     fpsMax: () -> Int,
     fpsMin: () -> Int,
+    playTime: () -> String? = { null },
     showMemory: Boolean,
     opened: Boolean,
     alpha: Float = 1f,
@@ -114,6 +115,7 @@ fun DraggableGameBall(
             fpsHistory = fpsHistory,
             fpsMax = fpsMax,
             fpsMin = fpsMin,
+            playTime = playTime,
             showMemory = showMemory,
             opened = opened,
         )
@@ -127,9 +129,12 @@ private fun GameBallContent(
     fpsHistory: () -> List<Int>,
     fpsMax: () -> Int,
     fpsMin: () -> Int,
+    playTime: () -> String?,
     showMemory: Boolean,
     opened: Boolean,
 ) {
+    val timeText = playTime()
+    val showTimer = timeText != null
     val fps = gameFps()
     val history = fpsHistory()
     val fpsMaxValue = fpsMax()
@@ -152,7 +157,7 @@ private fun GameBallContent(
         verticalAlignment = Alignment.CenterVertically
     ) {
         //只有在没有任何信息可显示时，才显示菜单图标，保证悬浮球依旧可以点开菜单
-        val showIcon = !showFps && !showMemory
+        val showIcon = !showFps && !showMemory && !showTimer
 
         AnimatedVisibility(
             visible = showIcon
@@ -178,14 +183,16 @@ private fun GameBallContent(
                 .width(IntrinsicSize.Max)
         ) {
             CustomAnimatedVisibility(
-                visible = showFps || showMemory
+                visible = showFps || showMemory || showTimer
             ) {
                 Spacer(Modifier.height(4.dp))
             }
-            //帧率显示
+            //帧率 + timer: FPS di kiri, waktu bermain di kanannya
             CustomAnimatedVisibility(
-                visible = showFps
+                visible = showFps || showTimer
             ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (showFps) {
                 if (fpsDisplayMode == FpsDisplayMode.CHART) {
                     //帧率图表
                     FpsChart(
@@ -228,9 +235,19 @@ private fun GameBallContent(
                         )
                     }
                 }
+                    }
+                    if (timeText != null) {
+                        if (showFps) Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = timeText,
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
             CustomAnimatedVisibility(
-                visible = showFps && showMemory
+                visible = (showFps || showTimer) && showMemory
             ) {
                 Spacer(Modifier.height(4.dp))
             }
@@ -252,7 +269,7 @@ private fun GameBallContent(
                 )
             }
             CustomAnimatedVisibility(
-                visible = showFps || showMemory
+                visible = showFps || showMemory || showTimer
             ) {
                 Spacer(Modifier.height(4.dp))
             }

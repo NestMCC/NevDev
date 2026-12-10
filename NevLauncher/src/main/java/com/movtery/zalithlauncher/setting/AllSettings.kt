@@ -580,6 +580,11 @@ object AllSettings : SettingsRegistry() {
     val fpsDisplayMode = enumSetting("fpsDisplayMode", FpsDisplayMode.NUMBER)
 
     /**
+     * Tampilkan timer waktu bermain di bola menu game (di kanan FPS)
+     */
+    val showPlayTimer = boolSetting("showPlayTimer", false)
+
+    /**
      * 在游戏菜单悬浮窗上显示内存
      */
     val showMemory = boolSetting("showMemory", false)

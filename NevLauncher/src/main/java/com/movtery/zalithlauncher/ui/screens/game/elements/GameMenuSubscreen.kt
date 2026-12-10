@@ -418,6 +418,18 @@ private fun GameActionContent(
                 enabled = AllSettings.showMenuBall.state
             )
         }
+        //Timer waktu bermain
+        item {
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_switch_play_timer),
+                switch = AllSettings.showPlayTimer.state,
+                onSwitch = { AllSettings.showPlayTimer.save(it) },
+                color = color,
+                contentColor = contentColor,
+                enabled = AllSettings.showMenuBall.state
+            )
+        }
         //请求最高刷新率
         item {
             MenuSwitchButton(
