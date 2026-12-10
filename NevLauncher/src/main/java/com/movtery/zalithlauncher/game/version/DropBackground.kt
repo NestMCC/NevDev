@@ -12,6 +12,7 @@ object DropBackground {
 
     /** kunci -> versi pertama drop itu (skor = major*10000 + minor*100 + patch). */
     private val DROPS = mapOf(
+        "classic" to 0, //gambar umum untuk versi di bawah 1.13
         "update_aquatic" to 11300,
         "village_pillage" to 11400,
         "buzzy_bees" to 11500,
