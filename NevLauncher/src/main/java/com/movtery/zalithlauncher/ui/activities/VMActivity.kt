@@ -499,6 +499,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         if (!logFile.exists() && !logFile.createNewFile()) throw IOException("Failed to create a new log file")
         LoggerBridge.start(logFile.absolutePath)
 
+        //timer waktu bermain per dunia (dibaca dari log game)
+        com.movtery.zalithlauncher.game.playtime.WorldTimeTracker.startWatching(lifecycleScope, logFile)
+
         //cadangan world otomatis (saat keluar world & berkala)
         (vmViewModel.session.launcher as? GameLauncher)?.let { gl ->
             com.movtery.zalithlauncher.game.backup.WorldBackupManager.startWatching(lifecycleScope, gl.version, logFile)

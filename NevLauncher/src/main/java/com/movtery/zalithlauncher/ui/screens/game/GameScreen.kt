@@ -185,8 +185,8 @@ private class GameViewModel(
     var occupiedPointers = mutableSetOf<PointerId>()
 
     private val startedAt = android.os.SystemClock.elapsedRealtime()
-    /** Waktu bermain sejak layar game dibuka, "0:12:34" */
-    var playTimeText by mutableStateOf("0:00:00")
+    /** "Dunia 0:12:34 | Sesi 1:02:03": dunia dibaca dari log game, sesi sejak layar game dibuka */
+    var playTimeText by mutableStateOf("Dunia 0:00:00 | Sesi 0:00:00")
         private set
     private var timerJob: Job? = null
     fun startPlayTimer() {
@@ -194,7 +194,9 @@ private class GameViewModel(
         timerJob = viewModelScope.launch {
             while (true) {
                 val s = (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000
-                playTimeText = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)
+                val w = com.movtery.zalithlauncher.game.playtime.WorldTimeTracker.worldSeconds()
+                playTimeText = "Dunia %d:%02d:%02d | Sesi %d:%02d:%02d"
+                    .format(w / 3600, w / 60 % 60, w % 60, s / 3600, s / 60 % 60, s % 60)
                 delay(1000L.milliseconds)
             }
         }
