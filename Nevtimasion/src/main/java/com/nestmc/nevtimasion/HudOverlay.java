@@ -15,7 +15,7 @@ public final class HudOverlay {
 
     public static void draw(GuiGraphicsExtractor g) {
         Config c = Config.get();
-        if (!c.enabled || (!c.statusPill && !c.fpsGraph && !c.fpsBadge && !c.playTimer)) {
+        if (!c.enabled || (!c.statusPill && !c.fpsGraph && !c.fpsBadge)) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -48,14 +48,6 @@ public final class HudOverlay {
             int y = c.statusPill ? 20 : 6;
             g.fill(x - 3, y - 2, w - 4, y + 10, 0x99000000);
             g.text(font, text, x, y, 0xFFFFFFFF);
-        }
-
-        if (c.playTimer) {
-            String text = PlayTimer.text();
-            int x = w - font.width(text) - 10;
-            int y2 = 6 + (c.statusPill ? 14 : 0) + (c.fpsBadge && FrameMonitor.hasData() ? 14 : 0);
-            g.fill(x - 3, y2 - 2, w - 4, y2 + 10, 0x99000000);
-            g.text(font, text, x, y2, 0xFFFFFFFF);
         }
 
         if (c.fpsGraph) {
