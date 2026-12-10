@@ -244,6 +244,15 @@ class MainActivity : BaseAppCompatActivity() {
             backgroundViewModel.seedDefaultBackground(applicationContext)
         }
 
+        //latar mengikuti gambar game drop dari versi yang dipilih
+        lifecycleScope.launch {
+            kotlinx.coroutines.flow.combine(
+                VersionsManager.currentVersion,
+                androidx.compose.runtime.snapshotFlow { AllSettings.dropBackground.state }
+            ) { version, _ -> version?.getVersionInfo()?.minecraftVersion }
+                .collect { mc -> backgroundViewModel.applyDropBackground(applicationContext, mc) }
+        }
+
         //错误信息展示
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

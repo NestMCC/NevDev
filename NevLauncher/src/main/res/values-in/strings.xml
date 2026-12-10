@@ -1651,6 +1651,8 @@
     <string name="settings_display_hero_home_summary">Tampilan beranda penuh dengan judul versi besar dan tombol Main besar. Matikan untuk kembali ke beranda berisi kartu.</string>
 
     <string name="settings_launcher_background_scale_title">Ukuran latar belakang</string>
+    <string name="settings_launcher_drop_background_title">Latar mengikuti drop versi</string>
+    <string name="settings_launcher_drop_background_summary">Pakai gambar game drop dari versi yang dipilih sebagai latar launcher. Latar buatanmu dikembalikan saat ini dimatikan.</string>
     <string name="settings_launcher_background_scale_summary">Atur cara gambar/video latar mengisi layar.</string>
     <string name="settings_launcher_background_scale_stretch">Penuh (tidak terpotong)</string>
     <string name="settings_launcher_background_scale_fit">Pas (rasio asli)</string>

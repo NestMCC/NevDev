@@ -498,6 +498,8 @@ object AllSettings : SettingsRegistry() {
      */
     /** Latar bawaan (gambar Nether) sudah pernah disalin ke berkas latar launcher */
     val defaultBackgroundSeeded = boolSetting("defaultBackgroundSeeded", false)
+    /** Latar launcher mengikuti gambar game drop dari versi yang dipilih */
+    val dropBackground = boolSetting("dropBackground", true)
     val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 65, 20..100)
 
     /**

@@ -3261,6 +3261,8 @@
     <string name="settings_display_hero_home_summary">Full-bleed home with a large version title and a big Play button. Turn off to go back to the card-based home.</string>
 
     <string name="settings_launcher_background_scale_title">Background size</string>
+    <string name="settings_launcher_drop_background_title">Background follows version drop</string>
+    <string name="settings_launcher_drop_background_summary">Use the game drop artwork of the selected version as the launcher background. Your own background is restored when this is off.</string>
     <string name="settings_launcher_background_scale_summary">Choose how the background image/video fills the screen.</string>
     <string name="settings_launcher_background_scale_stretch">Full (not cropped)</string>
     <string name="settings_launcher_background_scale_fit">Fit (original ratio)</string>

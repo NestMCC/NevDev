@@ -247,6 +247,14 @@ fun LauncherSettingsScreen(
                             fineTuningControl = true
                         )
 
+                        SwitchSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            unit = AllSettings.dropBackground,
+                            title = stringResource(R.string.settings_launcher_drop_background_title),
+                            summary = stringResource(R.string.settings_launcher_drop_background_summary)
+                        )
+
                         ListSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Middle,

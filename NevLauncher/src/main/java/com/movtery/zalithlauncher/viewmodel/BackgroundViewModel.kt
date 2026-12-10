@@ -185,8 +185,51 @@ class BackgroundViewModel: ViewModel() {
         updateState()
     }
 
+    private val dropMarker get() = File(backgroundFile.parentFile, "drop_background.marker")
+    private val userBackup get() = File(backgroundFile.parentFile, "background_user.bak")
+
+    /**
+     * Pasang gambar game drop dari versi [minecraftVersion] sebagai latar. Latar pilihan pengguna dicadangkan
+     * dulu dan dikembalikan saat fitur dimatikan atau bila belum ada gambar drop.
+     */
+    suspend fun applyDropBackground(context: Context, minecraftVersion: String?) {
+        val changed = withContext(Dispatchers.IO) {
+            runCatching {
+                val marker = dropMarker
+                val asset = if (AllSettings.dropBackground.getValue()) {
+                    com.movtery.zalithlauncher.game.version.DropBackground.assetFor(context, minecraftVersion)
+                } else null
+                if (asset == null) {
+                    if (marker.exists()) {
+                        //kembalikan latar pengguna
+                        if (userBackup.exists()) {
+                            FileUtils.deleteQuietly(backgroundFile)
+                            userBackup.renameTo(backgroundFile)
+                        } else FileUtils.deleteQuietly(backgroundFile)
+                        marker.delete()
+                        return@runCatching true
+                    }
+                    return@runCatching false
+                }
+                if (marker.exists() && marker.readText() == asset) return@runCatching false
+                if (!marker.exists() && backgroundFile.exists()) {
+                    FileUtils.deleteQuietly(userBackup)
+                    backgroundFile.copyTo(userBackup, overwrite = true)
+                }
+                backgroundFile.parentFile?.mkdirs()
+                context.assets.open(asset).use { input ->
+                    backgroundFile.outputStream().use { output -> input.copyTo(output) }
+                }
+                marker.writeText(asset)
+                true
+            }.getOrDefault(false)
+        }
+        if (changed) updateState()
+    }
+
     suspend fun delete() {
         withContext(Dispatchers.IO) {
+            dropMarker.delete()
             FileUtils.deleteQuietly(backgroundFile)
             updateState()
         }
@@ -194,6 +237,9 @@ class BackgroundViewModel: ViewModel() {
 
     suspend fun import(context: Context, result: Uri) {
         withContext(Dispatchers.IO) {
+            //memilih latar sendiri = matikan latar otomatis per drop
+            dropMarker.delete()
+            AllSettings.dropBackground.save(false)
             FileUtils.deleteQuietly(backgroundFile)
             context.copyLocalFile(result, backgroundFile)
             if (!backgroundFile.isImageFile() && !backgroundFile.isVideoFile()) {
