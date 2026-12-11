@@ -78,6 +78,12 @@ class BackgroundViewModel: ViewModel() {
         private set
 
     /**
+     * Latar sedang berupa gambar game drop: ditampilkan memenuhi layar (crop, tanpa melar)
+     */
+    var isDrop by mutableStateOf(false)
+        private set
+
+    /**
      * 背景容器在屏幕坐标系中的区域，由背景捕获节点在布局时记录；
      * 玻璃模糊层依据它与自身位置对齐采样模糊位图
      */
@@ -123,6 +129,7 @@ class BackgroundViewModel: ViewModel() {
     }
 
     private suspend fun updateState() {
+        val isDrop0 = withContext(Dispatchers.IO) { dropMarker.exists() }
         val (isImage0, isVideo0) = withContext(Dispatchers.IO) {
             val isImage = backgroundFile.isImageFile()
             //如果文件是图片，则不检查是否为视频
@@ -131,6 +138,7 @@ class BackgroundViewModel: ViewModel() {
         }
         //更新状态
         withContext(Dispatchers.Main) {
+            isDrop = isDrop0
             isImage = isImage0
             isVideo = isVideo0
             isValid = backgroundFile.exists() && (isImage0 || isVideo0)

@@ -619,13 +619,16 @@ fun Background(
                             bitmap = blurred,
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = AllSettings.backgroundScale.state.contentScale
+                            contentScale = if (viewModel.isDrop) ContentScale.Crop
+                            else AllSettings.backgroundScale.state.contentScale
                         )
                     } else {
                         BackgroundImage(
                             modifier = Modifier.fillMaxSize(),
                             imageFile = viewModel.backgroundFile,
-                            refreshTrigger = viewModel.refreshTrigger
+                            refreshTrigger = viewModel.refreshTrigger,
+                            contentScale = if (viewModel.isDrop) ContentScale.Crop
+                            else AllSettings.backgroundScale.state.contentScale
                         )
                     }
                 }
@@ -638,6 +641,7 @@ fun Background(
 private fun BackgroundImage(
     refreshTrigger: Any,
     imageFile: File,
+    contentScale: ContentScale,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -688,6 +692,6 @@ private fun BackgroundImage(
         model = request,
         imageLoader = imageLoader,
         contentDescription = null,
-        contentScale = AllSettings.backgroundScale.state.contentScale
+        contentScale = contentScale
     )
 }
