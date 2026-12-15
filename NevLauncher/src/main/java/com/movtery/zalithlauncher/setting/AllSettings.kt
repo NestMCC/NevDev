@@ -500,6 +500,9 @@ object AllSettings : SettingsRegistry() {
     val defaultBackgroundSeeded = boolSetting("defaultBackgroundSeeded", false)
     /** Latar launcher mengikuti gambar game drop dari versi yang dipilih */
     val dropBackground = boolSetting("dropBackground", true)
+
+    /** Cara gambar drop disesuaikan dengan layar: seimbang (default), regang penuh, atau potong */
+    val dropBackgroundMode = enumSetting("dropBackgroundMode", com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.Smart)
     val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 65, 20..100)
 
     /**

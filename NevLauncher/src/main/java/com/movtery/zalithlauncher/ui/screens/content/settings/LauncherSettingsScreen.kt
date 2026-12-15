@@ -258,6 +258,17 @@ fun LauncherSettingsScreen(
                         ListSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Middle,
+                            unit = AllSettings.dropBackgroundMode,
+                            items = com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.entries,
+                            title = stringResource(R.string.settings_launcher_drop_mode_title),
+                            summary = stringResource(R.string.settings_launcher_drop_mode_summary),
+                            getItemText = { stringResource(it.textRes) },
+                            enabled = AllSettings.dropBackground.state
+                        )
+
+                        ListSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
                             unit = AllSettings.backgroundScale,
                             items = BackgroundScale.entries,
                             title = stringResource(R.string.settings_launcher_background_scale_title),

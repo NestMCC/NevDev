@@ -3263,6 +3263,11 @@
     <string name="settings_launcher_background_scale_title">Background size</string>
     <string name="settings_launcher_drop_background_title">Background follows version drop</string>
     <string name="settings_launcher_drop_background_summary">Use the game drop artwork of the selected version as the launcher background. Your own background is restored when this is off.</string>
+    <string name="settings_launcher_drop_mode_title">Drop background fit</string>
+    <string name="settings_launcher_drop_mode_summary">How the version drop artwork is fitted to your screen.</string>
+    <string name="settings_launcher_drop_mode_smart">Balanced (slightly stretched, little cropped)</string>
+    <string name="settings_launcher_drop_mode_stretch">Exact fit (nothing cropped, may stretch)</string>
+    <string name="settings_launcher_drop_mode_crop">Fill (edges cropped)</string>
     <string name="settings_launcher_background_scale_summary">Choose how the background image/video fills the screen.</string>
     <string name="settings_launcher_background_scale_stretch">Full (not cropped)</string>
     <string name="settings_launcher_background_scale_fit">Fit (original ratio)</string>

@@ -1653,6 +1653,11 @@
     <string name="settings_launcher_background_scale_title">Ukuran latar belakang</string>
     <string name="settings_launcher_drop_background_title">Latar mengikuti drop versi</string>
     <string name="settings_launcher_drop_background_summary">Pakai gambar game drop dari versi yang dipilih sebagai latar launcher. Latar buatanmu dikembalikan saat ini dimatikan.</string>
+    <string name="settings_launcher_drop_mode_title">Penyesuaian gambar drop</string>
+    <string name="settings_launcher_drop_mode_summary">Cara gambar drop versi disesuaikan dengan layar HP.</string>
+    <string name="settings_launcher_drop_mode_smart">Seimbang (diregang sedikit, terpotong sedikit)</string>
+    <string name="settings_launcher_drop_mode_stretch">Pas layar (tidak terpotong, bisa melar)</string>
+    <string name="settings_launcher_drop_mode_crop">Isi layar (tepi terpotong)</string>
     <string name="settings_launcher_background_scale_summary">Atur cara gambar/video latar mengisi layar.</string>
     <string name="settings_launcher_background_scale_stretch">Penuh (tidak terpotong)</string>
     <string name="settings_launcher_background_scale_fit">Pas (rasio asli)</string>

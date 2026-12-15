@@ -17,6 +17,12 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.runtime.produceState
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 
 import android.app.Activity
@@ -621,7 +627,7 @@ fun Background(
                             bitmap = blurred,
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = if (viewModel.isDrop) ContentScale.Fit
+                            contentScale = if (viewModel.isDrop) ContentScale.FillBounds
                             else AllSettings.backgroundScale.state.contentScale
                         )
                     } else {
@@ -630,7 +636,7 @@ fun Background(
                             imageFile = viewModel.backgroundFile,
                             refreshTrigger = viewModel.refreshTrigger,
                             contentScale = AllSettings.backgroundScale.state.contentScale,
-                            fitWithBlurFill = viewModel.isDrop
+                            dropMode = if (viewModel.isDrop) AllSettings.dropBackgroundMode.state else null
                         )
                     }
                 }
@@ -645,7 +651,7 @@ private fun BackgroundImage(
     imageFile: File,
     contentScale: ContentScale,
     modifier: Modifier = Modifier,
-    fitWithBlurFill: Boolean = false
+    dropMode: com.movtery.zalithlauncher.setting.enums.DropBackgroundMode? = null
 ) {
     val context = LocalContext.current
 
@@ -682,30 +688,58 @@ private fun BackgroundImage(
         }
     }
 
-    if (fitWithBlurFill) {
-        //gambar drop ditampilkan utuh (tidak terpotong) di layar mana pun; sisi yang kosong
-        //diisi versi gambar yang sama, diperbesar dan diburamkan
-        Box(modifier = modifier) {
+    if (dropMode != null) {
+        //gambar drop disesuaikan dengan ukuran layar (tanpa blur)
+        val aspect by produceState(16f / 9f, refreshTrigger) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    android.graphics.BitmapFactory.decodeFile(imageFile.absolutePath, o)
+                    if (o.outWidth > 0 && o.outHeight > 0) o.outWidth.toFloat() / o.outHeight else 16f / 9f
+                }.getOrDefault(16f / 9f)
+            }
+        }
+        BoxWithConstraints(modifier = modifier.clipToBounds()) {
+            val density = LocalDensity.current
+            val mw = constraints.maxWidth.toFloat()
+            val mh = constraints.maxHeight.toFloat()
+            val s = mw / mh
+            //ukuran gambar (px) dan geser (px) supaya menutup seluruh layar
+            var w = mw
+            var h = mh
+            var ox = 0f
+            var oy = 0f
+            when (dropMode) {
+                com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.Stretch -> Unit
+                com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.Crop -> {
+                    if (s >= aspect) { w = mw; h = mw / aspect } else { h = mh; w = mh * aspect }
+                    ox = -(w - mw) / 2f
+                    oy = -(h - mh) * 0.3f //potong lebih banyak di bawah, logo di atas aman
+                }
+                com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.Smart -> {
+                    val k = 1.12f
+                    if (s >= aspect) {
+                        //layar lebih lebar: regang mendatar maks. 12%, sisanya potong atas/bawah
+                        val a2 = aspect * minOf(s / aspect, k)
+                        w = mw; h = mw / a2
+                    } else {
+                        //layar lebih sempit: regang menegak maks. 12%, sisanya potong kiri/kanan
+                        val a2 = aspect / minOf(aspect / s, k)
+                        h = mh; w = mh * a2
+                    }
+                    ox = -(w - mw) / 2f
+                    oy = -(h - mh) * 0.3f
+                }
+            }
             AsyncImage(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .blur(32.dp),
+                    .align(Alignment.TopStart)
+                    .requiredSize(with(density) { w.toDp() }, with(density) { h.toDp() })
+                    .offset { IntOffset(ox.roundToInt(), oy.roundToInt()) },
                 model = request,
                 imageLoader = imageLoader,
                 contentDescription = null,
-                contentScale = ContentScale.Crop
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.35f))
-            )
-            AsyncImage(
-                modifier = Modifier.fillMaxSize(),
-                model = request,
-                imageLoader = imageLoader,
-                contentDescription = null,
-                contentScale = ContentScale.Fit
+                contentScale = ContentScale.FillBounds
             )
         }
         return
