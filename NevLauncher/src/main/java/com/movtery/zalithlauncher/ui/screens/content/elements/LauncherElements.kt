@@ -25,6 +25,7 @@ import android.os.Build
 import android.os.Parcelable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -619,7 +621,7 @@ fun Background(
                             bitmap = blurred,
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = if (viewModel.isDrop) ContentScale.Crop
+                            contentScale = if (viewModel.isDrop) ContentScale.Fit
                             else AllSettings.backgroundScale.state.contentScale
                         )
                     } else {
@@ -627,8 +629,8 @@ fun Background(
                             modifier = Modifier.fillMaxSize(),
                             imageFile = viewModel.backgroundFile,
                             refreshTrigger = viewModel.refreshTrigger,
-                            contentScale = if (viewModel.isDrop) ContentScale.Crop
-                            else AllSettings.backgroundScale.state.contentScale
+                            contentScale = AllSettings.backgroundScale.state.contentScale,
+                            fitWithBlurFill = viewModel.isDrop
                         )
                     }
                 }
@@ -642,7 +644,8 @@ private fun BackgroundImage(
     refreshTrigger: Any,
     imageFile: File,
     contentScale: ContentScale,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fitWithBlurFill: Boolean = false
 ) {
     val context = LocalContext.current
 
@@ -677,6 +680,35 @@ private fun BackgroundImage(
                 frameTick.intValue++
             }
         }
+    }
+
+    if (fitWithBlurFill) {
+        //gambar drop ditampilkan utuh (tidak terpotong) di layar mana pun; sisi yang kosong
+        //diisi versi gambar yang sama, diperbesar dan diburamkan
+        Box(modifier = modifier) {
+            AsyncImage(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur(32.dp),
+                model = request,
+                imageLoader = imageLoader,
+                contentDescription = null,
+                contentScale = ContentScale.Crop
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.35f))
+            )
+            AsyncImage(
+                modifier = Modifier.fillMaxSize(),
+                model = request,
+                imageLoader = imageLoader,
+                contentDescription = null,
+                contentScale = ContentScale.Fit
+            )
+        }
+        return
     }
 
     AsyncImage(
