@@ -32,6 +32,7 @@ import android.os.Parcelable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -641,6 +642,20 @@ fun Background(
                     }
                 }
             }
+        }
+        if (AllSettings.launcherGradient.state) {
+            //latar bergradasi: warna tema (primer -> tersier); tipis bila ada gambar latar
+            val cs = MaterialTheme.colorScheme
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(if (viewModel.isValid) 0.55f else 1f)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(cs.primaryContainer, cs.tertiaryContainer, cs.surface)
+                        )
+                    )
+            )
         }
     }
 }

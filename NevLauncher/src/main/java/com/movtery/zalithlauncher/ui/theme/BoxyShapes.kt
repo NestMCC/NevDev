@@ -34,7 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape as BaseRoundedCorner
 
 /** true bila tema desain aktif adalah Nev (klasik): bukan Cryogenic/Futuristik, Cyber, Liquid, maupun Hero. */
 @Composable
-fun isNevDesign(): Boolean = AllSettings.launcherDesignStyle.state == DesignStyleType.NEV
+fun isNevDesign(): Boolean = false
 
 /** Radius kartu daftar: persegi panjang (kecil) pada tema Nev, [default] pada tema lain. */
 @Composable
@@ -42,17 +42,27 @@ fun nevRectRadius(default: androidx.compose.ui.unit.Dp, rect: androidx.compose.u
     if (isNevDesign()) rect else default
 
 /** Apakah bentuk kotak berlengkung tipis sedang aktif. */
-fun isBoxy(): Boolean =
-    AllSettings.launcherDesignStyle.state == DesignStyleType.HERO
+fun isBoxy(): Boolean = true
 
-/** Radius pada tema Hero selalu 0 (kotak murni); tema lain memakai ukuran aslinya. */
-fun boxyRadius(size: Dp): Dp =
-    if (!isBoxy() || size <= 0.dp) size else 0.dp
+/** Radius mengikuti bentuk yang dipilih: bundar = ukuran asli, agak bundar = sebagian, full kotak = 0. */
+fun boxyRadius(size: Dp): Dp {
+    if (size <= 0.dp) return size
+    return when (AllSettings.launcherShape.state) {
+        LauncherShape.Round -> size
+        LauncherShape.Semi -> (size * 0.45f).coerceAtMost(10.dp)
+        LauncherShape.Square -> 0.dp
+    }
+}
+
+private fun percentOf(percent: Int): Int = when (AllSettings.launcherShape.state) {
+    LauncherShape.Round -> percent
+    LauncherShape.Semi -> (percent * 0.35f).toInt()
+    LauncherShape.Square -> 0
+}
 
 fun RoundedCornerShape(size: Dp): BaseRoundedCornerShape = BaseRoundedCornerShape(boxyRadius(size))
 
-fun RoundedCornerShape(percent: Int): BaseRoundedCornerShape =
-    if (isBoxy()) BaseRoundedCornerShape(0.dp) else BaseRoundedCornerShape(percent)
+fun RoundedCornerShape(percent: Int): BaseRoundedCornerShape = BaseRoundedCornerShape(percentOf(percent))
 
 fun RoundedCornerShape(
     topStart: Dp,
@@ -66,18 +76,32 @@ fun RoundedCornerShape(
     bottomStart = boxyRadius(bottomStart)
 )
 
-/** Bentuk Material (Surface, tombol, dialog) untuk mode kotak berlengkung tipis. */
-val BoxyShapes = Shapes(
-    extraSmall = BaseRoundedCornerShape(0.dp),
-    small = BaseRoundedCornerShape(0.dp),
-    medium = BaseRoundedCornerShape(0.dp),
-    large = BaseRoundedCornerShape(0.dp),
-    extraLarge = BaseRoundedCornerShape(0.dp)
-)
+/** Bentuk Material (Surface, tombol, dialog) mengikuti bentuk yang dipilih. */
+fun boxyShapes(): Shapes = when (AllSettings.launcherShape.state) {
+    LauncherShape.Round -> Shapes()
+    LauncherShape.Semi -> Shapes(
+        extraSmall = BaseRoundedCornerShape(3.dp),
+        small = BaseRoundedCornerShape(5.dp),
+        medium = BaseRoundedCornerShape(7.dp),
+        large = BaseRoundedCornerShape(9.dp),
+        extraLarge = BaseRoundedCornerShape(10.dp)
+    )
+    LauncherShape.Square -> Shapes(
+        extraSmall = BaseRoundedCornerShape(0.dp),
+        small = BaseRoundedCornerShape(0.dp),
+        medium = BaseRoundedCornerShape(0.dp),
+        large = BaseRoundedCornerShape(0.dp),
+        extraLarge = BaseRoundedCornerShape(0.dp)
+    )
+}
 
-/** Pengganti CircleShape: tetap bulat di gaya lain, jadi kotak berlengkung tipis di mode hero. */
+/** Pengganti CircleShape: bulat penuh, agak bundar, atau kotak sesuai bentuk yang dipilih. */
 val CircleShape: BaseRoundedCornerShape
-    get() = if (isBoxy()) BaseRoundedCornerShape(0.dp) else androidx.compose.foundation.shape.CircleShape
+    get() = when (AllSettings.launcherShape.state) {
+        LauncherShape.Round -> androidx.compose.foundation.shape.CircleShape
+        LauncherShape.Semi -> BaseRoundedCornerShape(28)
+        LauncherShape.Square -> BaseRoundedCornerShape(0.dp)
+    }
 
 /** Garis tepi untuk permukaan (Surface) di gaya kotak; null di gaya lain. */
 @androidx.compose.runtime.Composable

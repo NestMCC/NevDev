@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.movtery.zalithlauncher.R
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Shape
@@ -53,6 +54,13 @@ enum class DesignStyleType {
 
     /** Gaya Hero: layar penuh dengan judul versi besar dan tombol Main besar; bentuk dan warna seperti Nev. */
     HERO
+}
+
+/** Bentuk sudut seluruh launcher. */
+enum class LauncherShape(val textRes: Int) {
+    Round(R.string.settings_display_shape_round),
+    Semi(R.string.settings_display_shape_semi),
+    Square(R.string.settings_display_shape_square)
 }
 
 /** Sisi layar tempat menu navigasi utama diletakkan. */

@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.PaletteStyle
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
@@ -72,7 +73,53 @@ val seedThemes: List<SeedTheme> = listOf(
     SeedTheme(ColorThemeType.SEED_BERRY, R.string.theme_seed_berry, Color(0xFF8E24AA), PaletteStyle.TonalSpot),
 )
 
-fun seedThemeOf(type: ColorThemeType): SeedTheme? = seedThemes.firstOrNull { it.type == type }
+/** 7 warna utama pemilih tema. */
+enum class AccentHue(val nameRes: Int, val base: Long) {
+    RED(R.string.theme_hue_red, 0xFFE53935),
+    ORANGE(R.string.theme_hue_orange, 0xFFFB8C00),
+    YELLOW(R.string.theme_hue_yellow, 0xFFFDD835),
+    GREEN(R.string.theme_hue_green, 0xFF43A047),
+    BLUE(R.string.theme_hue_blue, 0xFF1E88E5),
+    INDIGO(R.string.theme_hue_indigo, 0xFF3F51B5),
+    VIOLET(R.string.theme_hue_violet, 0xFF8E24AA)
+}
+
+/** Warna turunan dari tiap warna utama. */
+enum class AccentTone(val nameRes: Int, val style: PaletteStyle) {
+    SOFT(R.string.theme_tone_soft, PaletteStyle.Neutral),
+    LIGHT(R.string.theme_tone_light, PaletteStyle.TonalSpot),
+    BASE(R.string.theme_tone_base, PaletteStyle.Vibrant),
+    DEEP(R.string.theme_tone_deep, PaletteStyle.Fidelity)
+}
+
+private fun accentSeed(hue: AccentHue, tone: AccentTone): Color {
+    val hsl = FloatArray(3)
+    androidx.core.graphics.ColorUtils.colorToHSL(Color(hue.base).toArgb(), hsl)
+    return when (tone) {
+        AccentTone.SOFT -> hsl.also { it[1] = 0.55f; it[2] = 0.82f }
+        AccentTone.LIGHT -> hsl.also { it[2] = 0.62f }
+        AccentTone.BASE -> hsl
+        AccentTone.DEEP -> hsl.also { it[2] = 0.30f }
+    }.let { Color(androidx.core.graphics.ColorUtils.HSLToColor(it)) }
+}
+
+/** Jenis tema untuk kombinasi warna utama + turunan. */
+fun accentTypeOf(hue: AccentHue, tone: AccentTone): ColorThemeType =
+    ColorThemeType.valueOf("ACC_${hue.name}_${tone.name}")
+
+/** Kebalikan [accentTypeOf]; null bila [type] bukan tema warna utama. */
+fun accentOf(type: ColorThemeType): Pair<AccentHue, AccentTone>? {
+    val parts = type.name.split("_")
+    if (parts.size != 3 || parts[0] != "ACC") return null
+    return AccentHue.valueOf(parts[1]) to AccentTone.valueOf(parts[2])
+}
+
+private val accentThemes: List<SeedTheme> = AccentHue.entries.flatMap { h ->
+    AccentTone.entries.map { t -> SeedTheme(accentTypeOf(h, t), h.nameRes, accentSeed(h, t), t.style) }
+}
+
+fun seedThemeOf(type: ColorThemeType): SeedTheme? =
+    seedThemes.firstOrNull { it.type == type } ?: accentThemes.firstOrNull { it.type == type }
 
 /** Warna contoh yang ditampilkan di pemilih tema. */
 fun themeSwatchColor(type: ColorThemeType): Color = when (type) {

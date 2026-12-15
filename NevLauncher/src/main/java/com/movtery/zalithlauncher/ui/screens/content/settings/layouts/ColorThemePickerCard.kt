@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings.layouts
 
-import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -50,48 +49,22 @@ import com.movtery.zalithlauncher.ui.components.TitleAndSummary
 import com.movtery.zalithlauncher.ui.theme.CircleShape
 import com.movtery.zalithlauncher.ui.theme.ColorThemeType
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
-import com.movtery.zalithlauncher.ui.theme.seedThemeOf
+import com.movtery.zalithlauncher.ui.theme.AccentHue
+import com.movtery.zalithlauncher.ui.theme.AccentTone
+import com.movtery.zalithlauncher.ui.theme.accentOf
+import com.movtery.zalithlauncher.ui.theme.accentTypeOf
 import com.movtery.zalithlauncher.ui.theme.themeSwatchColor
-
-/** Urutan tampil: tema bawaan dulu, lalu tema tambahan, "Kustom" di akhir. */
-private val builtInOrder = listOf(
-    ColorThemeType.DYNAMIC,
-    ColorThemeType.EMBERMIRE,
-    ColorThemeType.VELVET_ROSE,
-    ColorThemeType.MISTWAVE,
-    ColorThemeType.GLACIER,
-    ColorThemeType.VERDANTFIELD,
-    ColorThemeType.URBAN_ASH,
-    ColorThemeType.VERDANT_DAWN,
-    ColorThemeType.NEV_LAVA,
-    ColorThemeType.CRYOGENIC,
-    ColorThemeType.CYBER,
-    ColorThemeType.LIQUID,
-    ColorThemeType.HERO
-)
 
 @Composable
 private fun themeLabel(type: ColorThemeType): String = when (type) {
-    ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
-    ColorThemeType.EMBERMIRE -> stringResource(R.string.theme_color_embermire)
-    ColorThemeType.VELVET_ROSE -> stringResource(R.string.theme_color_velvet_rose)
-    ColorThemeType.MISTWAVE -> stringResource(R.string.theme_color_mistwave)
-    ColorThemeType.GLACIER -> stringResource(R.string.theme_color_glacier)
-    ColorThemeType.VERDANTFIELD -> stringResource(R.string.theme_color_verdant_field)
-    ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
-    ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
-    ColorThemeType.NEV_LAVA -> stringResource(R.string.theme_color_nev_lava)
-    ColorThemeType.CRYOGENIC -> stringResource(R.string.theme_color_cryogenic)
-    ColorThemeType.CYBER -> stringResource(R.string.theme_color_cyber)
-    ColorThemeType.LIQUID -> stringResource(R.string.theme_color_liquid)
     ColorThemeType.HERO -> stringResource(R.string.theme_color_hero)
     ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
-    else -> seedThemeOf(type)?.let { stringResource(it.nameRes) } ?: type.name
+    else -> accentOf(type)?.first?.let { stringResource(it.nameRes) } ?: type.name
 }
 
 /**
- * Pemilih tema warna berupa deretan chip dengan titik warna contoh.
- * Menggantikan daftar radio agar puluhan tema tetap mudah dilihat dan dipilih.
+ * Pemilih tema warna: Hero (hitam putih) atau 7 warna utama, lalu turunan warna.
+ * Gradasi diatur lewat saklar terpisah.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -101,9 +74,8 @@ fun ColorThemePickerCard(
     modifier: Modifier = Modifier
 ) {
     val selected = AllSettings.launcherColorTheme.state
-    val order = builtInOrder +
-            com.movtery.zalithlauncher.ui.theme.seedThemes.map { it.type } +
-            ColorThemeType.CUSTOM
+    val accent = accentOf(selected)
+    val tone = accent?.second ?: AccentTone.BASE
 
     SettingsCard(modifier = modifier, position = position) {
         Column(
@@ -116,23 +88,65 @@ fun ColorThemePickerCard(
                 title = stringResource(R.string.settings_launcher_color_theme_title),
                 summary = stringResource(R.string.settings_launcher_color_theme_summary)
             )
+            Text(
+                text = stringResource(R.string.theme_color_pick_hue),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                order.forEach { type ->
-                    val enabled = type != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ThemeChip(
+                    type = ColorThemeType.HERO,
+                    label = themeLabel(ColorThemeType.HERO),
+                    selected = selected == ColorThemeType.HERO,
+                    enabled = true,
+                    onClick = { AllSettings.launcherColorTheme.save(ColorThemeType.HERO) }
+                )
+                AccentHue.entries.forEach { hue ->
+                    val type = accentTypeOf(hue, tone)
                     ThemeChip(
                         type = type,
-                        label = themeLabel(type),
-                        selected = selected == type,
-                        enabled = enabled,
-                        onClick = {
-                            AllSettings.launcherColorTheme.save(type)
-                            if (type == ColorThemeType.CUSTOM) onCustomClick()
-                        }
+                        label = stringResource(hue.nameRes),
+                        selected = accent?.first == hue,
+                        enabled = true,
+                        onClick = { AllSettings.launcherColorTheme.save(type) }
                     )
+                }
+                ThemeChip(
+                    type = ColorThemeType.CUSTOM,
+                    label = themeLabel(ColorThemeType.CUSTOM),
+                    selected = selected == ColorThemeType.CUSTOM,
+                    enabled = true,
+                    onClick = {
+                        AllSettings.launcherColorTheme.save(ColorThemeType.CUSTOM)
+                        onCustomClick()
+                    }
+                )
+            }
+            if (accent != null) {
+                Text(
+                    text = stringResource(R.string.theme_color_pick_tone),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AccentTone.entries.forEach { t ->
+                        val type = accentTypeOf(accent.first, t)
+                        ThemeChip(
+                            type = type,
+                            label = stringResource(t.nameRes),
+                            selected = tone == t,
+                            enabled = true,
+                            onClick = { AllSettings.launcherColorTheme.save(type) }
+                        )
+                    }
                 }
             }
         }

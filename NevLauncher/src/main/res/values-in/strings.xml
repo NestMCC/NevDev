@@ -1806,4 +1806,24 @@
     <string name="multirt_install_internal">Pasang Java %1$d (Internal)</string>
     <string name="settings_game_nevtimasion_title">Pasang mod Nevtimasion otomatis</string>
     <string name="settings_game_nevtimasion_summary">Mod optimasi FPS untuk Fabric 26.2, 1.21.11, 1.21.1, dan 1.20.1. Atur di dalam game lewat tombol Nevtimasion di menu jeda.</string>
+    <string name="theme_hue_red">Merah</string>
+    <string name="theme_hue_orange">Oranye</string>
+    <string name="theme_hue_yellow">Kuning</string>
+    <string name="theme_hue_green">Hijau</string>
+    <string name="theme_hue_blue">Biru</string>
+    <string name="theme_hue_indigo">Nila</string>
+    <string name="theme_hue_violet">Ungu</string>
+    <string name="theme_tone_soft">Pastel</string>
+    <string name="theme_tone_light">Terang</string>
+    <string name="theme_tone_base">Normal</string>
+    <string name="theme_tone_deep">Gelap</string>
+    <string name="theme_color_pick_hue">Warna utama</string>
+    <string name="theme_color_pick_tone">Turunan warna</string>
+    <string name="settings_display_shape_title">Bentuk layout</string>
+    <string name="settings_display_shape_summary">Bentuk sudut seluruh launcher.</string>
+    <string name="settings_display_shape_round">Bundar</string>
+    <string name="settings_display_shape_semi">Agak bundar</string>
+    <string name="settings_display_shape_square">Full kotak</string>
+    <string name="settings_launcher_gradient_title">Latar bergradasi</string>
+    <string name="settings_launcher_gradient_summary">Beri latar launcher gradasi dari warna tema. Mati = satu warna polos tanpa gradasi.</string>
 </resources>

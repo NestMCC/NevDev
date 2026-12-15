@@ -172,6 +172,14 @@ fun LauncherSettingsScreen(
                         onCustomClick = { customColorOperation = CustomColorOperation.Dialog }
                     )
 
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.launcherGradient,
+                        title = stringResource(R.string.settings_launcher_gradient_title),
+                        summary = stringResource(R.string.settings_launcher_gradient_summary)
+                    )
+
                     ListSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,

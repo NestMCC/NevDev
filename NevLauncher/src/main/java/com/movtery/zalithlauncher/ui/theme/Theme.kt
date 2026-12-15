@@ -904,18 +904,18 @@ fun NevLauncherTheme(
 ) {
     val colorTheme = AllSettings.launcherColorTheme.state
     //Liquid Glass sekarang tema warna: gaya kaca bening berlaku di atas gaya desain apa pun
-    val nevStyle = nevStyleFor(AllSettings.launcherDesignStyle.state).let {
+    val nevStyle = nevStyleFor(DesignStyleType.HERO).let {
         if (colorTheme == ColorThemeType.LIQUID) it.copy(liquid = true) else it
     }
-    //migrasi: saklar Liquid Glass / gaya Liquid lama -> tema warna Liquid Glass
+    //hanya tema/gaya Hero yang tersisa: pengaturan lama dimigrasikan ke Hero
     LaunchedEffect(Unit) {
-        if (AllSettings.launcherLiquidGlass.state ||
-            AllSettings.launcherDesignStyle.state == DesignStyleType.LIQUID) {
-            AllSettings.launcherColorTheme.save(ColorThemeType.LIQUID)
-            AllSettings.launcherLiquidGlass.save(false)
-            if (AllSettings.launcherDesignStyle.state == DesignStyleType.LIQUID) {
-                AllSettings.launcherDesignStyle.save(DesignStyleType.NEV)
-            }
+        if (AllSettings.launcherDesignStyle.state != DesignStyleType.HERO) {
+            AllSettings.launcherDesignStyle.save(DesignStyleType.HERO)
+        }
+        if (AllSettings.launcherLiquidGlass.state) AllSettings.launcherLiquidGlass.save(false)
+        val ct = AllSettings.launcherColorTheme.state
+        if (ct != ColorThemeType.HERO && ct != ColorThemeType.CUSTOM && accentOf(ct) == null) {
+            AllSettings.launcherColorTheme.save(ColorThemeType.HERO)
         }
     }
     val customColorInt = AllSettings.launcherCustomColor.state
@@ -1025,7 +1025,7 @@ fun NevLauncherTheme(
         MaterialExpressiveTheme(
             colorScheme = currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
-            shapes = if (nevStyle.cyber) CyberShapes else if (isBoxy()) BoxyShapes else Shapes(),
+            shapes = if (nevStyle.cyber) CyberShapes else boxyShapes(),
             typography = if (nevStyle.cyber) CyberTypography else AppTypography,
             content = content
         )

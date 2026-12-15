@@ -132,75 +132,15 @@ fun DisplaySettingsScreen(
                         .fillMaxWidth()
                         .animated(ctx)
                 ) {
-                    SettingsCard(
+                    ListSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Top
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(all = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            TitleAndSummary(
-                                title = stringResource(R.string.settings_display_design_theme_title),
-                                summary = stringResource(R.string.settings_display_design_theme_summary)
-                            )
-
-                            val selectedType = AllSettings.launcherColorTheme.state
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                designThemes.filter { !com.movtery.zalithlauncher.LiteMode.enabled || it.type == ColorThemeType.NEV_LAVA }.forEach { theme ->
-                                    DesignThemeCard(
-                                        modifier = Modifier.weight(1f),
-                                        theme = theme,
-                                        selected = selectedType == theme.type &&
-                                            ((AllSettings.launcherDesignStyle.state == DesignStyleType.HERO) ==
-                                                (theme.style == DesignStyleType.HERO)),
-                                        onClick = {
-                                            AllSettings.launcherColorTheme.save(theme.type)
-                                            val ownStyle = theme.style
-                                            if (ownStyle != null) {
-                                                //tema dengan gaya sendiri (Cyber): pasang gaya + tata letaknya
-                                                AllSettings.launcherDesignStyle.save(ownStyle)
-                                            } else if (theme.type == ColorThemeType.LIQUID) {
-                                                //Liquid Glass berlaku di atas gaya desain yang sedang dipakai: gaya tidak diubah
-                                            } else if (AllSettings.launcherDesignStyle.state == DesignStyleType.CYBER ||
-                                                AllSettings.launcherDesignStyle.state == DesignStyleType.LIQUID ||
-                                                AllSettings.launcherDesignStyle.state == DesignStyleType.CRYOGENIC ||
-                                                AllSettings.launcherDesignStyle.state == DesignStyleType.HERO) {
-                                                //pindah dari Cyber/Liquid ke tema lain: kembali ke gaya klasik
-                                                AllSettings.launcherDesignStyle.save(DesignStyleType.NEV)
-                                            }
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (!com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
-                        EnumSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = AllSettings.launcherDesignStyle,
-                            title = stringResource(R.string.settings_display_style_title),
-                            summary = stringResource(R.string.settings_display_style_summary),
-                            entries = DesignStyleType.entries.filter { it != DesignStyleType.LIQUID },
-                            getRadioEnable = { true },
-                            getRadioText = { type ->
-                                when (type) {
-                                    DesignStyleType.NEV -> stringResource(R.string.settings_display_style_nev)
-                                    DesignStyleType.CRYOGENIC -> stringResource(R.string.settings_display_style_cryogenic)
-                                    DesignStyleType.CYBER -> stringResource(R.string.settings_display_style_cyber)
-                                    DesignStyleType.LIQUID -> stringResource(R.string.settings_display_style_liquid)
-                                    DesignStyleType.HERO -> stringResource(R.string.theme_color_hero)
-                                }
-                            }
-                        )
-                    }
+                        position = CardPosition.Top,
+                        unit = AllSettings.launcherShape,
+                        items = com.movtery.zalithlauncher.ui.theme.LauncherShape.entries,
+                        title = stringResource(R.string.settings_display_shape_title),
+                        summary = stringResource(R.string.settings_display_shape_summary),
+                        getItemText = { stringResource(it.textRes) }
+                    )
 
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -217,24 +157,6 @@ fun DisplaySettingsScreen(
                         title = stringResource(R.string.settings_display_control_liquid_title),
                         summary = stringResource(R.string.settings_display_control_liquid_summary)
                     )
-
-                    if (!com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
-                        EnumSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = AllSettings.launcherNavRailSide,
-                            title = stringResource(R.string.settings_display_nav_side_title),
-                            summary = stringResource(R.string.settings_display_nav_side_summary),
-                            entries = NavRailSide.entries,
-                            getRadioEnable = { true },
-                            getRadioText = { side ->
-                                when (side) {
-                                    NavRailSide.START -> stringResource(R.string.settings_display_nav_side_start)
-                                    NavRailSide.END -> stringResource(R.string.settings_display_nav_side_end)
-                                }
-                            }
-                        )
-                    }
 
                     ListSettingsCard(
                         modifier = Modifier.fillMaxWidth(),

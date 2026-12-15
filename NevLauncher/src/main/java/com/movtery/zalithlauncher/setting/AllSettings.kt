@@ -413,7 +413,7 @@ object AllSettings : SettingsRegistry() {
      */
     val launcherColorTheme = enumSetting(
         "launcherColorTheme",
-        ColorThemeType.NEV_LAVA
+        ColorThemeType.HERO
     )
 
     /**
@@ -421,8 +421,14 @@ object AllSettings : SettingsRegistry() {
      */
     val launcherDesignStyle = enumSetting(
         "launcherDesignStyle",
-        DesignStyleType.NEV
+        DesignStyleType.HERO
     )
+
+    /** Bentuk sudut launcher: bundar, agak bundar, atau full kotak (bawaan) */
+    val launcherShape = enumSetting("launcherShape", com.movtery.zalithlauncher.ui.theme.LauncherShape.Square)
+
+    /** Latar launcher bergradasi (true) atau satu warna tanpa gradasi (false) */
+    val launcherGradient = boolSetting("launcherGradient", false)
 
     /**
      * Sisi tempat menu navigasi utama (rail) diletakkan
