@@ -9,7 +9,7 @@ Repo: NestMCC/NevDev, branch kerja: `tema-cyber-desain` (fork Zalith Launcher 2,
   `gh run view <id> --log-failed | grep -E "e: file:|Unresolved|Location:"`, perbaiki, push.
 - Kesalahan build yang sering: import hilang (`getValue/setValue`, `animateFloat`), opt-in `ExperimentalMaterial3ExpressiveApi`, parameter komposabel yang tidak ada (cek signature dulu).
 - Akhir commit: trailer `Co-Authored-By: Claude ...` dan `Claude-Session: ...` sesuai sesi.
-- Versi sekarang 6.0.0 (kode 600000) di `NevLauncher/gradle.properties`. Naikkan saat diminta.
+- Versi sekarang 7.0.0 (kode 700000) di `NevLauncher/gradle.properties`. Naikkan saat diminta.
 - CI `Build CI` bawaan hanya arm64; arsitektur lain/Lite lewat Run workflow (`arches` JSON, `lite=true`). Rilis ada di repo `NestMCC/Nev-Launcher`; `index.html` situs memakai rilis terbaru dinamis + `DL_BASE`.
 - Balas pemilik: akhiri dengan pengingat ketik "update CLAUDE.md" sebelum menutup chat.
 - JANGAN hapus fitur lama saat memodifikasi; cek dulu dengan grep. Nama menu (Beranda, Server, File, dll) jangan diganti.
