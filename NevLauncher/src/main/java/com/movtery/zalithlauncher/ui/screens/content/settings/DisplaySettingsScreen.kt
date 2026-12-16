@@ -152,20 +152,12 @@ fun DisplaySettingsScreen(
 
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
+                        position = CardPosition.Bottom,
                         unit = AllSettings.controlLiquid,
                         title = stringResource(R.string.settings_display_control_liquid_title),
                         summary = stringResource(R.string.settings_display_control_liquid_summary)
                     )
 
-                    ListSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
-                        unit = AllSettings.launcherDarkMode,
-                        items = DarkMode.entries,
-                        title = stringResource(R.string.settings_launcher_dark_mode_title),
-                        getItemText = { stringResource(it.textRes) }
-                    )
                 }
             }
         }

@@ -427,8 +427,6 @@ object AllSettings : SettingsRegistry() {
     /** Bentuk sudut launcher: bundar, agak bundar, atau full kotak (bawaan) */
     val launcherShape = enumSetting("launcherShape", com.movtery.zalithlauncher.ui.theme.LauncherShape.Square)
 
-    /** Latar launcher bergradasi (true) atau satu warna tanpa gradasi (false) */
-    val launcherGradient = boolSetting("launcherGradient", false)
 
     /**
      * Sisi tempat menu navigasi utama (rail) diletakkan
@@ -507,8 +505,6 @@ object AllSettings : SettingsRegistry() {
     /** Latar launcher mengikuti gambar game drop dari versi yang dipilih */
     val dropBackground = boolSetting("dropBackground", true)
 
-    /** Cara gambar drop disesuaikan dengan layar: seimbang (default), regang penuh, atau potong */
-    val dropBackgroundMode = enumSetting("dropBackgroundMode", com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.Smart)
     val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 65, 20..100)
 
     /**

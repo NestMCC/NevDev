@@ -172,14 +172,6 @@ fun LauncherSettingsScreen(
                         onCustomClick = { customColorOperation = CustomColorOperation.Dialog }
                     )
 
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
-                        unit = AllSettings.launcherGradient,
-                        title = stringResource(R.string.settings_launcher_gradient_title),
-                        summary = stringResource(R.string.settings_launcher_gradient_summary)
-                    )
-
                     ListSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,
@@ -253,25 +245,6 @@ fun LauncherSettingsScreen(
                             suffix = "%",
                             enabled = backgroundViewModel.isValid,
                             fineTuningControl = true
-                        )
-
-                        SwitchSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = AllSettings.dropBackground,
-                            title = stringResource(R.string.settings_launcher_drop_background_title),
-                            summary = stringResource(R.string.settings_launcher_drop_background_summary)
-                        )
-
-                        ListSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = AllSettings.dropBackgroundMode,
-                            items = com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.entries,
-                            title = stringResource(R.string.settings_launcher_drop_mode_title),
-                            summary = stringResource(R.string.settings_launcher_drop_mode_summary),
-                            getItemText = { stringResource(it.textRes) },
-                            enabled = AllSettings.dropBackground.state
                         )
 
                         ListSettingsCard(

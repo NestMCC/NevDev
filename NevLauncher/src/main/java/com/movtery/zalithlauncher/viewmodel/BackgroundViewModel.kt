@@ -238,6 +238,8 @@ class BackgroundViewModel: ViewModel() {
     suspend fun delete() {
         withContext(Dispatchers.IO) {
             dropMarker.delete()
+            //hapus latar sendiri = kembali mengikuti gambar game drop
+            AllSettings.dropBackground.save(true)
             FileUtils.deleteQuietly(backgroundFile)
             updateState()
         }

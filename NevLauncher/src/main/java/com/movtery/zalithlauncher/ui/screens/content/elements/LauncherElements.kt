@@ -637,25 +637,11 @@ fun Background(
                             imageFile = viewModel.backgroundFile,
                             refreshTrigger = viewModel.refreshTrigger,
                             contentScale = AllSettings.backgroundScale.state.contentScale,
-                            dropMode = if (viewModel.isDrop) AllSettings.dropBackgroundMode.state else null
+                            dropMode = if (viewModel.isDrop) com.movtery.zalithlauncher.setting.enums.DropBackgroundMode.Stretch else null
                         )
                     }
                 }
             }
-        }
-        if (AllSettings.launcherGradient.state) {
-            //latar bergradasi: warna tema (primer -> tersier); tipis bila ada gambar latar
-            val cs = MaterialTheme.colorScheme
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(if (viewModel.isValid) 0.55f else 1f)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(cs.primaryContainer, cs.tertiaryContainer, cs.surface)
-                        )
-                    )
-            )
         }
     }
 }
