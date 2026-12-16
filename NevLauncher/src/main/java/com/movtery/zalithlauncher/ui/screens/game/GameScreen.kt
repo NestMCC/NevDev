@@ -19,6 +19,8 @@
 package com.movtery.zalithlauncher.ui.screens.game
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.produceState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
@@ -686,6 +688,38 @@ fun GameScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         val screenSize = rememberBoxSize()
+
+        //Latar gambar game drop versi ini selama menunggu logo Mojang (di bawah kartu dan kontrol)
+        val dropImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, version) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (!AllSettings.dropBackground.getValue()) return@runCatching null
+                    val asset = com.movtery.zalithlauncher.game.version.DropBackground
+                        .assetFor(context, version.getVersionInfo()?.minecraftVersion) ?: return@runCatching null
+                    context.assets.open(asset).use { android.graphics.BitmapFactory.decodeStream(it) }
+                        ?.asImageBitmap()
+                }.getOrNull()
+            }
+        }
+        dropImage?.let { img ->
+            AnimatedVisibility(
+                visible = showGameInfo,
+                enter = fadeIn(),
+                exit = fadeOut(animationSpec = tween(durationMillis = 120)),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Image(
+                        bitmap = img,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        alignment = androidx.compose.ui.BiasAlignment(0f, -0.4f)
+                    )
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+                }
+            }
+        }
 
         //Kartu loading digambar paling bawah, di bawah tombol kontrol
         GameInfoBox(
