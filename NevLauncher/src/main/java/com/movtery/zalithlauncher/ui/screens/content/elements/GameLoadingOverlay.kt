@@ -1,6 +1,19 @@
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
 import androidx.compose.animation.core.animateFloatAsState
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.movtery.zalithlauncher.game.version.DropBackground
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.setting.AllSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -84,6 +97,33 @@ fun GameLoadingOverlay(
                 .fillMaxSize()
                 .background(nevLoadingBackground(accent))
         ) {
+            //gambar game drop dari versi yang sedang dijalankan (bila fitur latar drop aktif)
+            val context = LocalContext.current
+            val dropImage by produceState<ImageBitmap?>(null) {
+                value = withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (!AllSettings.dropBackground.getValue()) return@runCatching null
+                        val mc = VersionsManager.currentVersion.value?.getVersionInfo()?.minecraftVersion
+                        val asset = DropBackground.assetFor(context, mc) ?: return@runCatching null
+                        context.assets.open(asset).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+                    }.getOrNull()
+                }
+            }
+            dropImage?.let { img ->
+                Image(
+                    bitmap = img,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    alignment = BiasAlignment(0f, -0.4f) //logo di bagian atas gambar tetap terlihat
+                )
+                //peredam agar wordmark dan bar progres tetap terbaca
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.45f))
+                )
+            }
             NevWordmark(modifier = Modifier.align(Alignment.Center), accent = accent)
 
             //bar progres + teks di bawah
