@@ -51,6 +51,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
+import com.movtery.zalithlauncher.game.record.RecordPhase
+import com.movtery.zalithlauncher.game.record.RecordingService
+import com.movtery.zalithlauncher.game.record.RecordingState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -135,6 +147,18 @@ private fun GameBallContent(
 ) {
     val timeText = playTime()
     val showTimer = timeText != null
+
+    //indikator rekaman layar: titik merah berkedip + durasi, tepat di kiri timer
+    val recSnapshot by RecordingState.snapshot.collectAsState()
+    val recording = recSnapshot.isActive
+    var recNow by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
+    LaunchedEffect(recSnapshot.phase) {
+        while (recSnapshot.phase == RecordPhase.RECORDING) {
+            recNow = android.os.SystemClock.elapsedRealtime()
+            kotlinx.coroutines.delay(500L)
+        }
+        recNow = android.os.SystemClock.elapsedRealtime()
+    }
     val fps = gameFps()
     val history = fpsHistory()
     val fpsMaxValue = fpsMax()
@@ -157,7 +181,7 @@ private fun GameBallContent(
         verticalAlignment = Alignment.CenterVertically
     ) {
         //只有在没有任何信息可显示时，才显示菜单图标，保证悬浮球依旧可以点开菜单
-        val showIcon = !showFps && !showMemory && !showTimer
+        val showIcon = !showFps && !showMemory && !showTimer && !recording
 
         AnimatedVisibility(
             visible = showIcon
@@ -189,7 +213,7 @@ private fun GameBallContent(
             }
             //帧率 + timer: FPS di kiri, waktu bermain di kanannya
             CustomAnimatedVisibility(
-                visible = showFps || showTimer
+                visible = showFps || showTimer || recording
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (showFps) {
@@ -236,8 +260,35 @@ private fun GameBallContent(
                     }
                 }
                     }
-                    if (timeText != null) {
+                    if (recording) {
                         if (showFps) Spacer(Modifier.width(10.dp))
+                        val blink = rememberInfiniteTransition(label = "recBlink")
+                        val dotAlpha by blink.animateFloat(
+                            initialValue = 1f,
+                            targetValue = 0.25f,
+                            animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
+                            label = "recDot"
+                        )
+                        val paused = recSnapshot.phase == RecordPhase.PAUSED
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(
+                                    color = (if (paused) Color(0xFFFFB300) else Color(0xFFE53935))
+                                        .copy(alpha = if (paused || recSnapshot.phase != RecordPhase.RECORDING) 1f else dotAlpha),
+                                    shape = CircleShape
+                                )
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "REC " + RecordingService.formatDuration(recSnapshot.elapsedMs(recNow)),
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.Bold,
+                            color = if (paused) Color(0xFFFFB300) else Color(0xFFE53935)
+                        )
+                    }
+                    if (timeText != null) {
+                        if (showFps || recording) Spacer(Modifier.width(10.dp))
                         Text(
                             text = timeText,
                             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
@@ -247,7 +298,7 @@ private fun GameBallContent(
                 }
             }
             CustomAnimatedVisibility(
-                visible = (showFps || showTimer) && showMemory
+                visible = (showFps || showTimer || recording) && showMemory
             ) {
                 Spacer(Modifier.height(4.dp))
             }
