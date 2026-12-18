@@ -142,7 +142,7 @@
     <string name="theme_color_urban_ash">Urban Ash</string>
     <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_verdant_dawn">Silent Forest Dawn</string>
-    <string name="theme_color_nev_lava">Nev Lava</string>
+    <string name="theme_color_nev_lava">Default</string>
     <string name="theme_color_cryogenic">Futuristic</string>
     <string name="settings_tab_display">Display</string>
     <string name="settings_display_design_theme_title">Design Theme</string>

@@ -904,18 +904,17 @@ fun NevLauncherTheme(
 ) {
     val colorTheme = AllSettings.launcherColorTheme.state
     //Liquid Glass sekarang tema warna: gaya kaca bening berlaku di atas gaya desain apa pun
-    val nevStyle = nevStyleFor(DesignStyleType.HERO).let {
+    val nevStyle = nevStyleFor(AllSettings.launcherDesignStyle.state).let {
         if (colorTheme == ColorThemeType.LIQUID) it.copy(liquid = true) else it
     }
-    //hanya tema/gaya Hero yang tersisa: pengaturan lama dimigrasikan ke Hero
+    //gaya Liquid lama sudah tidak ada: kembali ke gaya Default
     LaunchedEffect(Unit) {
-        if (AllSettings.launcherDesignStyle.state != DesignStyleType.HERO) {
-            AllSettings.launcherDesignStyle.save(DesignStyleType.HERO)
+        if (AllSettings.launcherDesignStyle.state == DesignStyleType.LIQUID) {
+            AllSettings.launcherDesignStyle.save(DesignStyleType.NEV)
         }
         if (AllSettings.launcherLiquidGlass.state) AllSettings.launcherLiquidGlass.save(false)
-        val ct = AllSettings.launcherColorTheme.state
-        if (ct != ColorThemeType.HERO && ct != ColorThemeType.CUSTOM && accentOf(ct) == null) {
-            AllSettings.launcherColorTheme.save(ColorThemeType.HERO)
+        if (AllSettings.launcherColorTheme.state == ColorThemeType.LIQUID) {
+            AllSettings.launcherColorTheme.save(ColorThemeType.NEV_LAVA)
         }
     }
     val customColorInt = AllSettings.launcherCustomColor.state

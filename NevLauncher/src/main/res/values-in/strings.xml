@@ -121,7 +121,7 @@
     <string name="download_game_addon_recommended">Direkomendasikan %s</string>
     <string name="download_game_addon_not_installable">Tidak dapat dipasang secara otomatis</string>
     <string name="theme_color_verdant_dawn">Hutan Fajar yang Hening</string>
-    <string name="theme_color_nev_lava">Nev Lava</string>
+    <string name="theme_color_nev_lava">Default</string>
     <string name="theme_color_cryogenic">Futuristik</string>
     <string name="settings_tab_display">Tampilan</string>
     <string name="settings_display_design_theme_title">Tema Desain</string>
@@ -130,7 +130,7 @@
     <string name="settings_display_theme_cryogenic_desc">Emas di atas navy, panel kaca bulat.</string>
     <string name="settings_display_style_title">Gaya Desain</string>
     <string name="settings_display_style_summary">Mengubah bentuk dan nuansa panel, tab, dan tombol, terpisah dari warna.</string>
-    <string name="settings_display_style_nev">Klasik (sudut bulat)</string>
+    <string name="settings_display_style_nev">Default (sudut bulat)</string>
     <string name="settings_display_style_cryogenic">Futuristik (kaca emas, pil bulat)</string>
     <string name="settings_display_nav_side_title">Posisi Menu</string>
     <string name="settings_display_nav_side_summary">Letak menu navigasi utama (File, Server, Unduh, Pengaturan, dst.).</string>
