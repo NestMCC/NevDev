@@ -1515,10 +1515,10 @@ private fun FuturisticRail(
             }
         }
 
-        //panel menu
+        //panel menu: tinggi mengikuti isi menu (bingkai berhenti tepat di bawah item terakhir); bila layar pendek tetap bisa digulir
         Column(
             modifier = Modifier
-                .weight(1f)
+                .weight(1f, fill = false)
                 .fillMaxWidth()
                 .background(NevRed.Panel.glassAlpha(0.6f), panelShape)
                 .border(panelBorder, panelShape)
