@@ -133,26 +133,25 @@ fun DisplaySettingsScreen(
                         .animated(ctx)
                 ) {
                     //kartu tema desain (Default/Futuristik/Cyber/Hero) DIHAPUS atas permintaan pemilik
-                    if (!com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
-                        EnumSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Top,
-                            unit = AllSettings.launcherDesignStyle,
-                            title = stringResource(R.string.settings_display_style_title),
-                            summary = stringResource(R.string.settings_display_style_summary),
-                            entries = DesignStyleType.entries.filter { it != DesignStyleType.LIQUID },
-                            getRadioEnable = { true },
-                            getRadioText = { type ->
-                                when (type) {
-                                    DesignStyleType.NEV -> stringResource(R.string.settings_display_style_nev)
-                                    DesignStyleType.CRYOGENIC -> stringResource(R.string.settings_display_style_cryogenic)
-                                    DesignStyleType.CYBER -> stringResource(R.string.settings_display_style_cyber)
-                                    DesignStyleType.LIQUID -> stringResource(R.string.settings_display_style_liquid)
-                                    DesignStyleType.HERO -> stringResource(R.string.theme_color_hero)
-                                }
+                    //kartu gaya desain selalu tampil (termasuk saat Futuristik aktif)
+                    EnumSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top,
+                        unit = AllSettings.launcherDesignStyle,
+                        title = stringResource(R.string.settings_display_style_title),
+                        summary = stringResource(R.string.settings_display_style_summary),
+                        entries = DesignStyleType.entries.filter { it != DesignStyleType.LIQUID },
+                        getRadioEnable = { true },
+                        getRadioText = { type ->
+                            when (type) {
+                                DesignStyleType.NEV -> stringResource(R.string.settings_display_style_nev)
+                                DesignStyleType.CRYOGENIC -> stringResource(R.string.settings_display_style_cryogenic)
+                                DesignStyleType.CYBER -> stringResource(R.string.settings_display_style_cyber)
+                                DesignStyleType.LIQUID -> stringResource(R.string.settings_display_style_liquid)
+                                DesignStyleType.HERO -> stringResource(R.string.theme_color_hero)
                             }
-                        )
-                    }
+                        }
+                    )
 
                     //bentuk layout (bundar / agak bundar / full kotak) berlaku untuk gaya Hero
                     if (AllSettings.launcherDesignStyle.state == DesignStyleType.HERO) {
