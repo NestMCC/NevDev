@@ -293,7 +293,7 @@ private fun ServerHubContent(
                 ) {
                     items(visible, key = { it.id }) { server ->
                         val isFavorite = normalizeAddress(server.address) in favoriteIds
-                        val onToggle = {
+                        val onToggle: () -> Unit = {
                             if (isFavorite) {
                                 ServerCardManager.removeCard(server.address)
                             } else {
