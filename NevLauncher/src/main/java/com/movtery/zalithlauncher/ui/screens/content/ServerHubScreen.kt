@@ -285,28 +285,30 @@ private fun ServerHubContent(
             } else {
                 LazyVerticalGrid(
                     modifier = Modifier.fillMaxSize(),
-                    columns = GridCells.Adaptive(minSize = 250.dp),
+                    //Hero: kartu panjang satu kolom (baris penuh); gaya lain tetap grid
+                    columns = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 250.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
                     items(visible, key = { it.id }) { server ->
                         val isFavorite = normalizeAddress(server.address) in favoriteIds
-                        ServerHubCard(
-                            server = server,
-                            isFavorite = isFavorite,
-                            onToggleFavorite = {
-                                if (isFavorite) {
-                                    ServerCardManager.removeCard(server.address)
-                                } else {
-                                    ServerCardManager.addCard(server.name, server.address, server.iconBytes)
-                                }
-                            },
-                            onPlay = { onQuickPlay(null, server.address) },
-                            onRemove = if (server.source == HubSource.CUSTOM && server.id.startsWith("custom:")) {
+                        val onToggle = {
+                            if (isFavorite) {
+                                ServerCardManager.removeCard(server.address)
+                            } else {
+                                ServerCardManager.addCard(server.name, server.address, server.iconBytes)
+                            }
+                        }
+                        val onRemoveCustom: (() -> Unit)? =
+                            if (server.source == HubSource.CUSTOM && server.id.startsWith("custom:")) {
                                 { ServerHubRepository.removeCustom(server.address) }
                             } else null
-                        )
+                        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+                            ServerHubWideCard(server, isFavorite, onToggle, { onQuickPlay(null, server.address) }, onRemoveCustom)
+                        } else {
+                            ServerHubCard(server, isFavorite, onToggle, { onQuickPlay(null, server.address) }, onRemoveCustom)
+                        }
                     }
                 }
             }
@@ -369,6 +371,133 @@ private fun <T> FilterDropdown(
                         onSelect(value)
                         expanded = false
                     }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServerHubWideCard(
+    server: HubServer,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onPlay: () -> Unit,
+    onRemove: (() -> Unit)?
+) {
+    val context = LocalContext.current
+    BackgroundCard(
+        modifier = Modifier.fillMaxWidth(),
+        influencedByBackground = false,
+        shape = RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(22.dp, 20.dp)),
+        border = NevCardBorder
+    ) {
+        //Kartu panjang (Hero): ikon | nama + status + alamat + chip | favorit, hapus, main
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ServerIcon(server)
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
+                        text = server.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(
+                                when (server.online) {
+                                    true -> GreenOnline
+                                    false -> RedOffline
+                                    null -> GreyUnknown
+                                }
+                            )
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = when (server.online) {
+                            true -> stringResource(R.string.server_hub_status_online)
+                            false -> stringResource(R.string.server_hub_status_offline)
+                            null -> stringResource(R.string.server_hub_status_unknown)
+                        } + if (server.online == true && server.maxPlayers > 0) {
+                            "  ·  ${server.players}/${server.maxPlayers}"
+                        } else "",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("server", server.address))
+                            Toast.makeText(context, R.string.generic_copied, Toast.LENGTH_SHORT).show()
+                        },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
+                        text = server.address,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Icon(
+                        modifier = Modifier.padding(start = 6.dp).size(14.dp),
+                        painter = painterResource(R.drawable.ic_content_copy_filled),
+                        contentDescription = stringResource(R.string.generic_copy),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                val chips = buildList {
+                    server.edition?.let { add(it) }
+                    server.version?.takeIf { it.isNotBlank() }?.let { add(it.take(16)) }
+                    addAll(server.tags.take(3))
+                }
+                if (chips.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        chips.take(4).forEach { Chip(it) }
+                    }
+                }
+            }
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    painter = painterResource(
+                        if (isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_outlined
+                    ),
+                    contentDescription = stringResource(R.string.server_hub_filter_favorite),
+                    tint = if (isFavorite) RedOffline else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (onRemove != null) {
+                IconButton(onClick = onRemove) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_delete_outlined),
+                        contentDescription = stringResource(R.string.generic_delete)
+                    )
+                }
+            }
+            NevGradientButton(onClick = onPlay) {
+                Icon(
+                    modifier = Modifier.size(16.dp),
+                    painter = painterResource(R.drawable.ic_play_arrow_filled),
+                    contentDescription = null
+                )
+                Text(
+                    text = stringResource(R.string.server_hub_play),
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
