@@ -3425,6 +3425,7 @@
     <string name="theme_tone_light">Light</string>
     <string name="theme_tone_base">Normal</string>
     <string name="theme_tone_deep">Deep</string>
+    <string name="theme_tone_solid">Solid</string>
     <string name="theme_color_pick_hue">Main color</string>
     <string name="theme_color_pick_tone">Shade</string>
     <string name="settings_display_shape_title">Layout shape</string>

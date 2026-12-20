@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -881,6 +882,30 @@ private fun customLight(
     )
 }
 
+/** Skema gelap solid rata untuk warna utama [base]: semua permukaan satu warna, tanpa gradasi. */
+private fun solidDark(base: Color): ColorScheme {
+    val bg = androidx.compose.ui.graphics.lerp(Color.Black, base, 0.16f)
+    fun step(f: Float) = androidx.compose.ui.graphics.lerp(bg, base, f)
+    val onBase = if (base.luminance() > 0.5f) Color.Black else Color.White
+    return darkColorScheme(
+        primary = base, onPrimary = onBase,
+        primaryContainer = step(0.30f), onPrimaryContainer = Color.White,
+        secondary = base, onSecondary = onBase,
+        secondaryContainer = step(0.22f), onSecondaryContainer = Color.White,
+        tertiary = base, onTertiary = onBase,
+        tertiaryContainer = step(0.22f), onTertiaryContainer = Color.White,
+        background = bg, onBackground = Color.White,
+        surface = bg, onSurface = Color.White,
+        surfaceVariant = step(0.10f), onSurfaceVariant = Color.White.copy(alpha = 0.75f),
+        surfaceTint = base,
+        surfaceDim = bg, surfaceBright = step(0.12f),
+        surfaceContainerLowest = bg, surfaceContainerLow = step(0.04f),
+        surfaceContainer = step(0.07f), surfaceContainerHigh = step(0.10f),
+        surfaceContainerHighest = step(0.13f),
+        outline = base.copy(alpha = 0.7f), outlineVariant = step(0.35f),
+    )
+}
+
 private fun customDark(
     color: Color,
     style: PaletteStyle,
@@ -946,7 +971,9 @@ fun NevLauncherTheme(
                     color = customColor,
                     style = customPaletteStyle
                 )
-                else -> seedThemeOf(colorTheme)?.let { customDark(it.seed, it.style) } ?: embermireDark
+                else -> if (accentOf(colorTheme)?.second == AccentTone.SOLID) {
+                    solidDark(Color(accentOf(colorTheme)!!.first.base))
+                } else seedThemeOf(colorTheme)?.let { customDark(it.seed, it.style) } ?: embermireDark
             }
 
             else -> when (colorTheme) {
@@ -1016,6 +1043,8 @@ fun NevLauncherTheme(
         LocalFestivals provides festivals,
         LocalDensity provides scaledDensity,
         LocalNevStyle provides nevStyle,
+        //warna Polos: kartu rata tanpa gradasi
+        LocalNevGradientCards provides (accentOf(colorTheme)?.second != AccentTone.SOLID),
         com.movtery.layer_controller.utils.LocalControlAccent provides
             (if (AllSettings.controlFollowTheme.state) currentDisplayScheme.primary else null),
         com.movtery.layer_controller.utils.LocalControlLiquid provides liquidOn,

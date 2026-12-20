@@ -89,7 +89,9 @@ enum class AccentTone(val nameRes: Int, val style: PaletteStyle) {
     SOFT(R.string.theme_tone_soft, PaletteStyle.Neutral),
     LIGHT(R.string.theme_tone_light, PaletteStyle.TonalSpot),
     BASE(R.string.theme_tone_base, PaletteStyle.Vibrant),
-    DEEP(R.string.theme_tone_deep, PaletteStyle.Fidelity)
+    DEEP(R.string.theme_tone_deep, PaletteStyle.Fidelity),
+    /** Warna solid rata: latar, kartu, dan tombol satu warna tanpa gradasi. */
+    SOLID(R.string.theme_tone_solid, PaletteStyle.Monochrome)
 }
 
 private fun accentSeed(hue: AccentHue, tone: AccentTone): Color {
@@ -100,6 +102,7 @@ private fun accentSeed(hue: AccentHue, tone: AccentTone): Color {
         AccentTone.LIGHT -> hsl.also { it[2] = 0.62f }
         AccentTone.BASE -> hsl
         AccentTone.DEEP -> hsl.also { it[2] = 0.30f }
+        AccentTone.SOLID -> hsl
     }.let { Color(androidx.core.graphics.ColorUtils.HSLToColor(it)) }
 }
 
