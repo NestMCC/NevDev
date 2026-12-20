@@ -132,51 +132,11 @@ fun DisplaySettingsScreen(
                         .fillMaxWidth()
                         .animated(ctx)
                 ) {
-                    SettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Top
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(all = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            TitleAndSummary(
-                                title = stringResource(R.string.settings_display_design_theme_title),
-                                summary = stringResource(R.string.settings_display_design_theme_summary)
-                            )
-
-                            val selectedType = AllSettings.launcherColorTheme.state
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                designThemes
-                                    .filter { it.type != ColorThemeType.LIQUID }
-                                    .filter { !com.movtery.zalithlauncher.LiteMode.enabled || it.type == ColorThemeType.NEV_LAVA }
-                                    .forEach { theme ->
-                                        DesignThemeCard(
-                                            modifier = Modifier.weight(1f),
-                                            theme = theme,
-                                            selected = selectedType == theme.type &&
-                                                ((AllSettings.launcherDesignStyle.state == DesignStyleType.HERO) ==
-                                                    (theme.style == DesignStyleType.HERO)),
-                                            onClick = {
-                                                AllSettings.launcherColorTheme.save(theme.type)
-                                                //pasang gaya + tata letak milik tema; tema tanpa gaya sendiri = gaya Default
-                                                AllSettings.launcherDesignStyle.save(theme.style ?: DesignStyleType.NEV)
-                                            }
-                                        )
-                                    }
-                            }
-                        }
-                    }
-
+                    //kartu tema desain (Default/Futuristik/Cyber/Hero) DIHAPUS atas permintaan pemilik
                     if (!com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
                         EnumSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
+                            position = CardPosition.Top,
                             unit = AllSettings.launcherDesignStyle,
                             title = stringResource(R.string.settings_display_style_title),
                             summary = stringResource(R.string.settings_display_style_summary),
