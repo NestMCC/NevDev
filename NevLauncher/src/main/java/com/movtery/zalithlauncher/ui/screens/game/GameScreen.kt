@@ -1097,14 +1097,8 @@ private fun GameInfoBox(
                     }
                 }
 
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(CircleShape),
-                    color = accent,
-                    trackColor = Color.White.copy(alpha = 0.08f)
-                )
+                //bar mengikuti gaya desain (Futuristik / Cyber / bawaan)
+                com.movtery.zalithlauncher.ui.screens.game.elements.GameLoadingBar(accent = accent)
 
                 Text(
                     text = stringResource(R.string.game_loading),
