@@ -713,8 +713,7 @@ fun GameScreen(
                         bitmap = img,
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                        alignment = androidx.compose.ui.BiasAlignment(0f, -0.4f)
+                        contentScale = ContentScale.FillBounds //sama seperti beranda: pas layar, tidak terpotong
                     )
                     Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
                 }

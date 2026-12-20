@@ -114,8 +114,7 @@ fun GameLoadingOverlay(
                     bitmap = img,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    alignment = BiasAlignment(0f, -0.4f) //logo di bagian atas gambar tetap terlihat
+                    contentScale = ContentScale.FillBounds //sama seperti beranda: pas layar, tidak terpotong
                 )
                 //peredam agar wordmark dan bar progres tetap terbaca
                 Box(
