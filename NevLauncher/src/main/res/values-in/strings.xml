@@ -1839,4 +1839,14 @@
     <string name="account_skin_source_bad_value">Skin Value tidak berisi tekstur SKIN</string>
     <string name="account_skin_source_empty">Isi Direct Link, Texture URL, atau Skin Value</string>
     <string name="account_skin_source_bad_url">Tautan skin harus diawali http:// atau https://</string>
+    <string name="skin_info_title">Info skin</string>
+    <string name="skin_info_fetch">Ambil info skin</string>
+    <string name="skin_info_direct_link">Direct Link</string>
+    <string name="skin_info_value">Skin Value</string>
+    <string name="skin_info_signature">Skin Signature</string>
+    <string name="skin_info_texture_url">Texture URL</string>
+    <string name="skin_info_mineskin_key">API key MineSkin</string>
+    <string name="skin_info_mineskin_hint">Akun offline: skin diunggah ke mineskin.org dengan API key milikmu untuk mendapat value bertanda tangan.</string>
+    <string name="skin_info_need_key">Isi API key MineSkin dulu</string>
+    <string name="skin_info_need_skin">Akun ini belum punya file skin sendiri</string>
 </resources>
