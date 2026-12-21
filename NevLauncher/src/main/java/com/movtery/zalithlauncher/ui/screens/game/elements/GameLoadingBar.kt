@@ -31,7 +31,7 @@ import com.movtery.zalithlauncher.ui.theme.isBoxy
  * Bar progres loading game yang mengikuti gaya desain:
  * Futuristik = kapsul bergradasi warna aksen launcher dengan bola bercahaya,
  * Cyber = bar bersegmen berbingkai sudut terpotong,
- * Hero = bar kotak berbingkai tipis dengan isi gradasi cyan,
+ * Hero = bar kotak berbingkai tipis dengan isi gradasi warna aksen launcher,
  * lainnya = bar linear bawaan.
  */
 @Composable
@@ -40,7 +40,7 @@ fun GameLoadingBar(accent: Color, modifier: Modifier = Modifier) {
     when {
         style.futuristic -> FuturisticLoadingBar(accent, modifier)
         style.cyber -> CyberLoadingBar(modifier)
-        isBoxy() -> HeroLoadingBar(modifier)
+        isBoxy() -> HeroLoadingBar(accent, modifier)
         else -> LinearProgressIndicator(
             modifier = modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
             color = accent,
@@ -131,7 +131,7 @@ private fun CyberLoadingBar(modifier: Modifier) {
 }
 
 @Composable
-private fun HeroLoadingBar(modifier: Modifier) {
+private fun HeroLoadingBar(accent: Color, modifier: Modifier) {
     val t = rememberInfiniteTransition(label = "heroBar")
     val p by t.animateFloat(
         initialValue = 0.05f, targetValue = 1f,
@@ -139,7 +139,7 @@ private fun HeroLoadingBar(modifier: Modifier) {
         label = "heroP"
     )
     Canvas(modifier = modifier.fillMaxWidth().height(24.dp)) {
-        val line = Color(0xFF1EB8FF)
+        val line = accent
         val sw = 1.5.dp.toPx()
         //trek gelap + bingkai tipis (kotak)
         drawRect(Color(0xFF05050F), Offset.Zero, size)
@@ -150,7 +150,7 @@ private fun HeroLoadingBar(modifier: Modifier) {
         val fillW = maxW * p
         drawRect(
             Brush.horizontalGradient(
-                listOf(Color(0xFF0A9BE0), Color(0xFF22E5FF)),
+                listOf(lerp(Color.Black, accent, 0.65f), lerp(accent, Color.White, 0.15f)),
                 startX = inset, endX = inset + maxW
             ),
             Offset(inset, inset), Size(fillW, size.height - inset * 2)
