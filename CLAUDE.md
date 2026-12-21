@@ -32,6 +32,7 @@ Repo: NestMCC/NevDev, branch kerja: `tema-cyber-desain` (fork Zalith Launcher 2,
 - Installer komponen di latar (`components/ComponentInstaller.kt`) dengan kartu progres di beranda hero; layar loading game bermerek "NEV LAUNCHER" (`GameLoadingOverlay.kt`). Loading saat membuka aplikasi SENGAJA DIHAPUS (jangan dikembalikan): `SplashActivity` langsung ke beranda, komponen diperiksa di latar (`ComponentInstaller.checkAndStart()`).
 - `setting/SettingsGuard.kt`: cadangan pengaturan (MMKV) saat versi berubah + pemulihan bila kosong. Pengaturan baru harus lewat `AllSettings` dengan nilai bawaan agar update tidak mereset.
 - Startup game: cache verifikasi file (`VerifiedFileCache`), cache pemindaian mod (`ModScanCache`), log waktu per tahap `LaunchTiming` di `GameLaunchFlow.kt`.
+- Lemari Pakaian (`ChangeSkinDialog` di `AccountElements.kt`): tombol "Impor skin dari sumber" (`SkinSourceDialog`; intent `OnSkinSource` di `AccountManageViewModel`): Direct Link (URL PNG), Texture URL/hash textures.minecraft.net, Skin Value (Base64 properti textures, deteksi model slim) + Skin Signature opsional (hanya diperiksa format Base64; server offline menandatangani dengan kuncinya sendiri).
 - Dialog pasang mod: kotak info dependensi otomatis + tombol hijau "+ INSTAL" (`_Download.Single.kt`).
 - Donasi "Dukung Nev Launcher", akun Ely.by, folder data di beranda penyimpanan, kredit NestMC, teks "Nev Launcher" (pakai spasi).
 

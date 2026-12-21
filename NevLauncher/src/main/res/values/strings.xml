@@ -3435,4 +3435,16 @@
     <string name="settings_display_shape_square">Full square</string>
     <string name="settings_launcher_gradient_title">Gradient background</string>
     <string name="settings_launcher_gradient_summary">Tint the launcher background with a gradient of the theme color. Off = single flat color.</string>
+    <string name="account_skin_source_title">Import skin from source</string>
+    <string name="account_skin_source_summary">Fill in one source. Priority: Direct Link, then Texture URL, then Skin Value.</string>
+    <string name="account_skin_source_direct">Direct Link (PNG image URL)</string>
+    <string name="account_skin_source_texture">Texture URL / texture hash</string>
+    <string name="account_skin_source_value">Skin Value (Base64 textures property)</string>
+    <string name="account_skin_source_signature">Skin Signature (optional)</string>
+    <string name="account_skin_source_signature_hint">The signature is only format-checked: the offline server signs skins with its own key.</string>
+    <string name="account_skin_source_import">Import</string>
+    <string name="account_skin_source_bad_signature">Skin Signature is not valid Base64</string>
+    <string name="account_skin_source_bad_value">Skin Value does not contain a SKIN texture</string>
+    <string name="account_skin_source_empty">Fill in a Direct Link, Texture URL, or Skin Value</string>
+    <string name="account_skin_source_bad_url">The skin link must start with http:// or https://</string>
 </resources>

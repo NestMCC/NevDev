@@ -113,6 +113,13 @@ sealed interface AccountManageIntent {
     data class UpdatePendingCapeData(val capeState: ChangeCape) :
         AccountManageIntent
     data class OnSkinPicked(val uri: Uri) : AccountManageIntent
+    /** Impor skin dari tautan langsung / texture URL / skin value (+ signature opsional) */
+    data class OnSkinSource(
+        val directLink: String,
+        val textureUrl: String,
+        val skinValue: String,
+        val skinSignature: String
+    ) : AccountManageIntent
     data object ResetAccountSkinDialogState : AccountManageIntent
 
 
@@ -353,6 +360,7 @@ class AccountManageViewModel @AssistedInject constructor(
             }
 
             is AccountManageIntent.OnSkinPicked -> onSkinPicked(intent)
+            is AccountManageIntent.OnSkinSource -> onSkinSource(intent)
             is AccountManageIntent.ResetAccountSkinDialogState -> {
                 _accountSkinDialogState.update { AccountSkinDialogState() }
             }
@@ -436,6 +444,90 @@ class AccountManageViewModel @AssistedInject constructor(
                 it.copy(importingSkin = false)
             }
         }
+    }
+
+    /**
+     * Impor skin dari sumber teks: tautan langsung, texture URL, atau skin value (JSON textures Mojang, Base64).
+     * Skin signature hanya diperiksa formatnya (Base64): server offline menandatangani skin dengan kuncinya sendiri,
+     * dan tanda tangan Mojang tidak bisa dipakai untuk memuat gambar skin.
+     */
+    private fun onSkinSource(intent: AccountManageIntent.OnSkinSource) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _accountSkinDialogState.update { it.copy(importingSkin = true) }
+
+            val cacheFile = File(PathManager.DIR_IMAGE_CACHE, "skin_pick_${UUID.randomUUID()}")
+
+            runCatching {
+                val (url, slimHint) = resolveSkinSource(intent)
+                cacheFile.parentFile?.mkdirs()
+                com.movtery.zalithlauncher.utils.network.downloadFile(url = url, outputFile = cacheFile)
+                validateSkinFile(cacheFile) to slimHint
+            }.onSuccess { (skinType, slimHint) ->
+                val data = when (skinType) {
+                    SkinType.DualLayer -> {
+                        val slim = slimHint ?: cacheFile.isSlimModel()
+                        ChangeSkin.SkinModel.Model(if (slim) SkinModelType.ALEX else SkinModelType.STEVE)
+                    }
+                    SkinType.Classic -> ChangeSkin.SkinModel.Rejected
+                    SkinType.Invalid -> {
+                        emitError(
+                            androidText(R.string.generic_warning),
+                            androidText(R.string.account_change_skin_invalid)
+                        )
+                        _accountSkinDialogState.update { it.copy(importingSkin = false) }
+                        return@onSuccess
+                    }
+                }
+                _accountSkinDialogState.update {
+                    it.copy(pendingSkinData = ChangeSkin.ChangeSkinData(cacheFile = cacheFile, data = data))
+                }
+            }.onFailure { th ->
+                emitError(
+                    androidText(R.string.account_change_skin_failed_to_import),
+                    androidText(th.getMessageOrToString())
+                )
+            }
+
+            _accountSkinDialogState.update { it.copy(importingSkin = false) }
+        }
+    }
+
+    /** @return pasangan (URL gambar skin, petunjuk model slim atau null bila tidak diketahui) */
+    private fun resolveSkinSource(i: AccountManageIntent.OnSkinSource): Pair<String, Boolean?> {
+        val noSpace = Regex("\\s")
+        val direct = i.directLink.trim()
+        val texture = i.textureUrl.trim()
+        val value = i.skinValue.trim()
+        val signature = i.skinSignature.replace(noSpace, "")
+
+        if (signature.isNotEmpty()) {
+            val ok = runCatching { android.util.Base64.decode(signature, android.util.Base64.DEFAULT) }
+                .getOrNull()?.isNotEmpty() == true
+            if (!ok) error(context.getString(R.string.account_skin_source_bad_signature))
+        }
+
+        var slim: Boolean? = null
+        val url = when {
+            direct.isNotEmpty() -> direct
+            texture.isNotEmpty() -> {
+                //hash saja (64 hex) = texture di textures.minecraft.net
+                if (Regex("[0-9a-fA-F]{32,64}").matches(texture)) "https://textures.minecraft.net/texture/$texture" else texture
+            }
+            value.isNotEmpty() -> {
+                val json = if (value.startsWith("{")) value else
+                    com.movtery.zalithlauncher.utils.string.decodeBase64(value.replace(noSpace, ""))
+                val root = com.movtery.zalithlauncher.utils.GSON.fromJson(json, com.google.gson.JsonObject::class.java)
+                val skin = root?.getAsJsonObject("textures")?.getAsJsonObject("SKIN")
+                    ?: error(context.getString(R.string.account_skin_source_bad_value))
+                slim = skin.getAsJsonObject("metadata")?.get("model")?.asString == "slim"
+                skin.get("url").asString
+            }
+            else -> error(context.getString(R.string.account_skin_source_empty))
+        }
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            error(context.getString(R.string.account_skin_source_bad_url))
+        }
+        return url to slim
     }
 
     /** 内部方法：发送错误通知 */

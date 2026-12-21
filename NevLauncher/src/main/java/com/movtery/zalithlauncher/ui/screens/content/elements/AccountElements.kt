@@ -1487,9 +1487,11 @@ fun ChangeSkinDialog(
     onResetSkin: () -> Unit,
     onApplySkin: (File, SkinModelType) -> Unit,
     onApplyCape: (PlayerProfile.Cape) -> Unit,
-    onFetchCapes: () -> Unit
+    onFetchCapes: () -> Unit,
+    onSkinFromSource: (directLink: String, textureUrl: String, skinValue: String, skinSignature: String) -> Unit = { _, _, _, _ -> }
 ) {
     var showCapeSelector by remember { mutableStateOf(false) }
+    var showSkinSource by remember { mutableStateOf(false) }
 
     var isFetchingCapes by remember { mutableStateOf(false) }
 
@@ -1750,6 +1752,21 @@ fun ChangeSkinDialog(
                                 }
                             }
 
+                            //impor skin dari Direct Link / Texture URL / Skin Value / Skin Signature
+                            SkinActionRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                title = stringResource(R.string.account_skin_source_title),
+                                icon = {
+                                    Icon(
+                                        modifier = Modifier.size(22.dp),
+                                        painter = painterResource(R.drawable.ic_link),
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = { showSkinSource = true },
+                                enabled = !isImportingSkin
+                            )
+
                             //akun offline: impor cape PNG ke perpustakaan cape
                             if (account.isLocalAccount()) {
                                 SkinActionRow(
@@ -1883,6 +1900,16 @@ fun ChangeSkinDialog(
         }
     }
 
+    if (showSkinSource) {
+        SkinSourceDialog(
+            onDismiss = { showSkinSource = false },
+            onImport = { direct, texture, value, signature ->
+                showSkinSource = false
+                onSkinFromSource(direct, texture, value, signature)
+            }
+        )
+    }
+
     if (showCapeSelector) {
         //若当前未更改披风，则使用使用中的披风
         val cape = if (capeState is ChangeCape.ChangeCapeData) {
@@ -1916,6 +1943,106 @@ fun ChangeSkinDialog(
                 showCapeSelector = false
             }
         )
+    }
+}
+
+@Composable
+private fun SkinSourceDialog(
+    onDismiss: () -> Unit,
+    onImport: (directLink: String, textureUrl: String, skinValue: String, skinSignature: String) -> Unit
+) {
+    var direct by remember { mutableStateOf("") }
+    var texture by remember { mutableStateOf("") }
+    var value by remember { mutableStateOf("") }
+    var signature by remember { mutableStateOf("") }
+    val canImport = direct.isNotBlank() || texture.isNotBlank() || value.isNotBlank()
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        NevGradientSurface(
+            modifier = Modifier
+                .padding(all = 16.dp)
+                .fillMaxWidth(0.7f)
+                .heightIn(max = rememberDialogMaxHeight()),
+            shape = nevShape(22.dp),
+            color = NevRed.PanelDeep,
+            contentColor = NevRed.OnPanel,
+            border = NevCardBorder,
+            shadowElevation = 6.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.account_skin_source_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.account_skin_source_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = NevRed.Muted
+                )
+                OwnOutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = direct,
+                    onValueChange = { direct = it },
+                    label = { Text(stringResource(R.string.account_skin_source_direct)) },
+                    singleLine = true
+                )
+                OwnOutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = texture,
+                    onValueChange = { texture = it },
+                    label = { Text(stringResource(R.string.account_skin_source_texture)) },
+                    singleLine = true
+                )
+                OwnOutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = value,
+                    onValueChange = { value = it },
+                    label = { Text(stringResource(R.string.account_skin_source_value)) },
+                    maxLines = 4
+                )
+                OwnOutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = signature,
+                    onValueChange = { signature = it },
+                    label = { Text(stringResource(R.string.account_skin_source_signature)) },
+                    supportingText = { Text(stringResource(R.string.account_skin_source_signature_hint)) },
+                    maxLines = 4
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    com.movtery.zalithlauncher.ui.theme.OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, NevRed.GradientStart.copy(alpha = 0.7f)),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                            contentColor = NevRed.GradientStart
+                        ),
+                        onClick = onDismiss
+                    ) {
+                        Text(text = stringResource(R.string.generic_cancel), fontWeight = FontWeight.SemiBold)
+                    }
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50),
+                        enabled = canImport,
+                        onClick = { onImport(direct, texture, value, signature) }
+                    ) {
+                        Text(text = stringResource(R.string.account_skin_source_import))
+                    }
+                }
+            }
+        }
     }
 }
 

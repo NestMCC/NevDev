@@ -1827,4 +1827,16 @@
     <string name="settings_display_shape_square">Full kotak</string>
     <string name="settings_launcher_gradient_title">Latar bergradasi</string>
     <string name="settings_launcher_gradient_summary">Beri latar launcher gradasi dari warna tema. Mati = satu warna polos tanpa gradasi.</string>
+    <string name="account_skin_source_title">Impor skin dari sumber</string>
+    <string name="account_skin_source_summary">Isi salah satu sumber. Prioritas: Direct Link, lalu Texture URL, lalu Skin Value.</string>
+    <string name="account_skin_source_direct">Direct Link (URL gambar PNG)</string>
+    <string name="account_skin_source_texture">Texture URL / hash tekstur</string>
+    <string name="account_skin_source_value">Skin Value (properti textures Base64)</string>
+    <string name="account_skin_source_signature">Skin Signature (opsional)</string>
+    <string name="account_skin_source_signature_hint">Signature hanya diperiksa formatnya: server offline menandatangani skin dengan kuncinya sendiri.</string>
+    <string name="account_skin_source_import">Impor</string>
+    <string name="account_skin_source_bad_signature">Skin Signature bukan Base64 yang valid</string>
+    <string name="account_skin_source_bad_value">Skin Value tidak berisi tekstur SKIN</string>
+    <string name="account_skin_source_empty">Isi Direct Link, Texture URL, atau Skin Value</string>
+    <string name="account_skin_source_bad_url">Tautan skin harus diawali http:// atau https://</string>
 </resources>

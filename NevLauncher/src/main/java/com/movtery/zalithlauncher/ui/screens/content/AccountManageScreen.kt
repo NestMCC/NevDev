@@ -871,6 +871,11 @@ private fun AccountSkinOperation(
                         AccountManageIntent.OnSkinPicked(uri)
                     )
                 },
+                onSkinFromSource = { direct, texture, value, signature ->
+                    actions.onIntent(
+                        AccountManageIntent.OnSkinSource(direct, texture, value, signature)
+                    )
+                },
                 onDismissRequest = {
                     actions.onIntent(AccountManageIntent.ResetAccountSkinDialogState)
                     actions.onIntent(AccountManageIntent.UpdateAccountSkinOp(AccountSkinOperation.None))
