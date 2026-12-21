@@ -25,11 +25,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.ui.theme.CircleShape
 import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
+import com.movtery.zalithlauncher.ui.theme.isBoxy
 
 /**
  * Bar progres loading game yang mengikuti gaya desain:
  * Futuristik = kapsul bergradasi warna aksen launcher dengan bola bercahaya,
  * Cyber = bar bersegmen berbingkai sudut terpotong,
+ * Hero = bar kotak berbingkai tipis dengan isi gradasi cyan,
  * lainnya = bar linear bawaan.
  */
 @Composable
@@ -38,6 +40,7 @@ fun GameLoadingBar(accent: Color, modifier: Modifier = Modifier) {
     when {
         style.futuristic -> FuturisticLoadingBar(accent, modifier)
         style.cyber -> CyberLoadingBar(modifier)
+        isBoxy() -> HeroLoadingBar(modifier)
         else -> LinearProgressIndicator(
             modifier = modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
             color = accent,
@@ -124,5 +127,33 @@ private fun CyberLoadingBar(modifier: Modifier) {
                 Offset(padIn + i * (segW + gap), padIn), Size(segW, segH)
             )
         }
+    }
+}
+
+@Composable
+private fun HeroLoadingBar(modifier: Modifier) {
+    val t = rememberInfiniteTransition(label = "heroBar")
+    val p by t.animateFloat(
+        initialValue = 0.05f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart),
+        label = "heroP"
+    )
+    Canvas(modifier = modifier.fillMaxWidth().height(24.dp)) {
+        val line = Color(0xFF1EB8FF)
+        val sw = 1.5.dp.toPx()
+        //trek gelap + bingkai tipis (kotak)
+        drawRect(Color(0xFF05050F), Offset.Zero, size)
+        drawRect(line, Offset(sw / 2, sw / 2), Size(size.width - sw, size.height - sw), style = Stroke(sw))
+        //isi gradasi cyan
+        val inset = 3.dp.toPx()
+        val maxW = size.width - inset * 2
+        val fillW = maxW * p
+        drawRect(
+            Brush.horizontalGradient(
+                listOf(Color(0xFF0A9BE0), Color(0xFF22E5FF)),
+                startX = inset, endX = inset + maxW
+            ),
+            Offset(inset, inset), Size(fillW, size.height - inset * 2)
+        )
     }
 }
