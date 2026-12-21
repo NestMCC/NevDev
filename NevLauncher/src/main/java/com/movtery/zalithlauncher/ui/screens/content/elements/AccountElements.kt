@@ -32,6 +32,7 @@ import com.movtery.zalithlauncher.ui.theme.NevRed
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
 import androidx.compose.material3.MenuDefaults
 import android.content.ClipData
+import com.movtery.zalithlauncher.setting.AllSettings
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
