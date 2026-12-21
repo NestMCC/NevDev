@@ -906,35 +906,6 @@ private fun solidDark(base: Color): ColorScheme {
     )
 }
 
-/**
- * Skema gelap "Hero aksen": permukaan abu-grafit netral (tidak ikut rona) dan warna aksen hanya dipakai
- * untuk tombol utama, pilihan terpilih, serta garis sorot, seperti tampilan Cubiq (hijau di atas abu gelap).
- */
-private fun heroAccentDark(accent: Color): ColorScheme {
-    fun mix(f: Float) = androidx.compose.ui.graphics.lerp(Color(0xFF121212), accent, f)
-    val onAccent = if (accent.luminance() > 0.5f) Color.Black else Color.White
-    val soft = androidx.compose.ui.graphics.lerp(accent, Color.White, 0.55f)
-    return darkColorScheme(
-        primary = accent, onPrimary = onAccent,
-        primaryContainer = mix(0.24f), onPrimaryContainer = soft,
-        secondary = accent, onSecondary = onAccent,
-        secondaryContainer = mix(0.18f), onSecondaryContainer = soft,
-        tertiary = accent, onTertiary = onAccent,
-        tertiaryContainer = mix(0.18f), onTertiaryContainer = soft,
-        background = Color(0xFF121212), onBackground = Color(0xFFE8E8E8),
-        surface = Color(0xFF181818), onSurface = Color(0xFFE8E8E8),
-        surfaceVariant = Color(0xFF2A2A2D), onSurfaceVariant = Color(0xFFA0A0A6),
-        surfaceTint = accent,
-        outline = Color(0xFF55555B), outlineVariant = Color(0xFF3A3A3F),
-        scrim = Color.Black,
-        inverseSurface = Color(0xFFE8E8E8), inverseOnSurface = Color(0xFF121212), inversePrimary = accent,
-        surfaceDim = Color(0xFF0E0E0E), surfaceBright = Color(0xFF3A3A3F),
-        surfaceContainerLowest = Color(0xFF0E0E0E), surfaceContainerLow = Color(0xFF1A1A1B),
-        surfaceContainer = Color(0xFF202022), surfaceContainerHigh = Color(0xFF2A2A2D),
-        surfaceContainerHighest = Color(0xFF3A3A3F),
-    )
-}
-
 private fun customDark(
     color: Color,
     style: PaletteStyle,
@@ -977,8 +948,7 @@ fun NevLauncherTheme(
 
     val context = LocalContext.current
 
-    val designStyleForScheme = AllSettings.launcherDesignStyle.state
-    val targetColorScheme = remember(darkTheme, colorTheme, customColor, customPaletteStyle, designStyleForScheme) {
+    val targetColorScheme = remember(darkTheme, colorTheme, customColor, customPaletteStyle) {
         when {
             colorTheme == ColorThemeType.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -1003,9 +973,6 @@ fun NevLauncherTheme(
                 )
                 else -> if (accentOf(colorTheme)?.second == AccentTone.SOLID) {
                     solidDark(Color(accentOf(colorTheme)!!.first.base))
-                } else if (designStyleForScheme == DesignStyleType.HERO && accentOf(colorTheme) != null) {
-                    //Hero + 7 warna: abu-grafit netral dengan aksen warna (tampilan ala Cubiq)
-                    heroAccentDark(seedThemeOf(colorTheme)?.seed ?: Color(0xFF4CAF2A))
                 } else seedThemeOf(colorTheme)?.let { customDark(it.seed, it.style) } ?: embermireDark
             }
 

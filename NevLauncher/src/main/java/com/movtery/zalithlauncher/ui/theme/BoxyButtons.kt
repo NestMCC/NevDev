@@ -9,10 +9,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
@@ -32,27 +28,6 @@ private fun glassButtonColors(colors: ButtonColors): ButtonColors =
         contentColor = androidx.compose.ui.graphics.Color.White
     ) else colors
 
-/**
- * Gaya Hero (kotak murni): tepi timbul ala Minecraft di tombol isi/tonal/garis:
- * sisi atas-kiri terang, bawah-kanan gelap. Hanya saat bentuk Full kotak (agar tidak keluar dari sudut bulat).
- */
-@Composable
-private fun Modifier.heroBevel(): Modifier {
-    val on = isBoxy() && !LocalNevStyle.current.liquid &&
-        com.movtery.zalithlauncher.setting.AllSettings.launcherShape.state == LauncherShape.Square
-    if (!on) return this
-    return drawWithContent {
-        drawContent()
-        val t = 2.dp.toPx()
-        val light = Color.White.copy(alpha = 0.16f)
-        val dark = Color.Black.copy(alpha = 0.38f)
-        drawRect(light, Offset.Zero, Size(size.width, t))
-        drawRect(light, Offset.Zero, Size(t, size.height))
-        drawRect(dark, Offset(0f, size.height - t), Size(size.width, t))
-        drawRect(dark, Offset(size.width - t, 0f), Size(t, size.height))
-    }
-}
-
 @Composable
 fun Button(
     onClick: () -> Unit,
@@ -69,7 +44,7 @@ fun Button(
     val src = rememberButtonSource(interactionSource)
     androidx.compose.material3.Button(
     onClick = onClick,
-    modifier = modifier.heroBevel().liquidButton(src, shape),
+    modifier = modifier.liquidButton(src, shape),
     enabled = enabled,
     shape = resolveButtonShape(shape),
     colors = glassButtonColors(colors),
@@ -97,7 +72,7 @@ fun FilledTonalButton(
     val src = rememberButtonSource(interactionSource)
     androidx.compose.material3.FilledTonalButton(
     onClick = onClick,
-    modifier = modifier.heroBevel().liquidButton(src, shape),
+    modifier = modifier.liquidButton(src, shape),
     enabled = enabled,
     shape = resolveButtonShape(shape),
     colors = glassButtonColors(colors),
@@ -125,7 +100,7 @@ fun OutlinedButton(
     val src = rememberButtonSource(interactionSource)
     androidx.compose.material3.OutlinedButton(
     onClick = onClick,
-    modifier = modifier.heroBevel().liquidButton(src, shape),
+    modifier = modifier.liquidButton(src, shape),
     enabled = enabled,
     shape = resolveButtonShape(shape),
     colors = colors,
@@ -153,7 +128,7 @@ fun TextButton(
     val src = rememberButtonSource(interactionSource)
     androidx.compose.material3.TextButton(
     onClick = onClick,
-    modifier = modifier.heroBevel().liquidButton(src, shape),
+    modifier = modifier.liquidButton(src, shape),
     enabled = enabled,
     shape = resolveButtonShape(shape),
     colors = colors,
