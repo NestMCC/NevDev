@@ -143,7 +143,6 @@ object AllSettings : SettingsRegistry() {
      * 版本自定义信息
      */
     /** API key MineSkin milik pengguna (untuk panel info skin akun offline di Lemari Pakaian) */
-    val mineSkinApiKey = stringSetting("mineSkinApiKey", "")
     val versionCustomInfo = stringSetting("versionCustomInfo", "${BuildKeys.LAUNCHER_IDENTIFIER}[zl_version]")
 
     /**

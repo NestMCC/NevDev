@@ -3447,14 +3447,4 @@
     <string name="account_skin_source_bad_value">Skin Value does not contain a SKIN texture</string>
     <string name="account_skin_source_empty">Fill in a Direct Link, Texture URL, or Skin Value</string>
     <string name="account_skin_source_bad_url">The skin link must start with http:// or https://</string>
-    <string name="skin_info_title">Skin info</string>
-    <string name="skin_info_fetch">Get skin info</string>
-    <string name="skin_info_direct_link">Direct Link</string>
-    <string name="skin_info_value">Skin Value</string>
-    <string name="skin_info_signature">Skin Signature</string>
-    <string name="skin_info_texture_url">Texture URL</string>
-    <string name="skin_info_mineskin_key">MineSkin API key</string>
-    <string name="skin_info_mineskin_hint">Offline accounts: the skin is uploaded to mineskin.org with your own API key to get a signed value.</string>
-    <string name="skin_info_need_key">Fill in your MineSkin API key first</string>
-    <string name="skin_info_need_skin">This account has no custom skin file yet</string>
 </resources>

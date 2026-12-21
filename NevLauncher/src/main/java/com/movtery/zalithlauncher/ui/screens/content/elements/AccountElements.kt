@@ -151,8 +151,6 @@ import com.movtery.zalithlauncher.game.account.isSkinChangeAllowed
 import com.movtery.zalithlauncher.game.account.wardrobe.CapeLibrary
 import com.movtery.zalithlauncher.game.account.wardrobe.EmptyCape
 import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
-import com.movtery.zalithlauncher.game.account.wardrobe.SkinInfo
-import com.movtery.zalithlauncher.game.account.wardrobe.SkinInfoFetcher
 import com.movtery.zalithlauncher.game.account.wardrobe.capeLocalRes
 import com.movtery.zalithlauncher.game.account.wardrobe.toArmModel
 import com.movtery.zalithlauncher.game.account.yggdrasil.PlayerProfile
@@ -1820,11 +1818,6 @@ fun ChangeSkinDialog(
                                 )
                             }
 
-                            //info skin (Direct Link, Skin Value, Skin Signature, Texture URL) + tombol salin
-                            if (account.isMicrosoftAccount() || account.isLocalAccount()) {
-                                SkinInfoPanel(account = account)
-                            }
-
                             //离线账号重置皮肤
                             if (account.isLocalAccount() && account.hasSkinFile && skinState != ChangeSkin.ResetSkin) {
                                 SkinActionRow(
@@ -1954,109 +1947,6 @@ fun ChangeSkinDialog(
             }
         )
     }
-}
-
-@Composable
-private fun SkinInfoPanel(account: Account) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var info by remember { mutableStateOf<SkinInfo?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var apiKey by remember { mutableStateOf(AllSettings.mineSkinApiKey.state) }
-    val isMicrosoft = account.isMicrosoftAccount()
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.skin_info_title),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold
-        )
-        if (!isMicrosoft) {
-            OwnOutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = apiKey,
-                onValueChange = { apiKey = it },
-                label = { Text(stringResource(R.string.skin_info_mineskin_key)) },
-                supportingText = { Text(stringResource(R.string.skin_info_mineskin_hint)) },
-                singleLine = true
-            )
-        }
-        SkinActionRow(
-            modifier = Modifier.fillMaxWidth(),
-            title = stringResource(R.string.skin_info_fetch),
-            icon = {
-                if (loading) {
-                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(
-                        modifier = Modifier.size(22.dp),
-                        painter = painterResource(R.drawable.ic_link),
-                        contentDescription = null
-                    )
-                }
-            },
-            enabled = !loading,
-            onClick = {
-                error = null
-                loading = true
-                scope.launch {
-                    runCatching {
-                        if (isMicrosoft) {
-                            SkinInfoFetcher.fromMojang(account.profileId)
-                        } else {
-                            val key = apiKey.trim()
-                            require(key.isNotEmpty()) { context.getString(R.string.skin_info_need_key) }
-                            val file = account.getSkinFile()
-                            require(file.exists()) { context.getString(R.string.skin_info_need_skin) }
-                            AllSettings.mineSkinApiKey.save(key)
-                            SkinInfoFetcher.fromMineSkin(file, account.skinModelType == SkinModelType.ALEX, key)
-                        }
-                    }.onSuccess { info = it }
-                        .onFailure { error = it.message ?: it.toString() }
-                    loading = false
-                }
-            }
-        )
-        error?.let {
-            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        }
-        info?.let { data ->
-            SkinInfoField(stringResource(R.string.skin_info_direct_link), data.directLink)
-            SkinInfoField(stringResource(R.string.skin_info_value), data.skinValue)
-            SkinInfoField(stringResource(R.string.skin_info_signature), data.skinSignature)
-            SkinInfoField(stringResource(R.string.skin_info_texture_url), data.textureUrl)
-        }
-    }
-}
-
-@Composable
-private fun SkinInfoField(label: String, text: String) {
-    val context = LocalContext.current
-    OwnOutlinedTextField(
-        modifier = Modifier.fillMaxWidth(),
-        value = text,
-        onValueChange = {},
-        readOnly = true,
-        singleLine = true,
-        label = { Text(label) },
-        trailingIcon = {
-            IconButton(onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-                Toast.makeText(context, R.string.generic_copied, Toast.LENGTH_SHORT).show()
-            }) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.ic_content_copy_filled),
-                    contentDescription = stringResource(R.string.generic_copy)
-                )
-            }
-        }
-    )
 }
 
 @Composable
