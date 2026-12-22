@@ -101,7 +101,7 @@ val NevClassicStyle = NevStyle(
     cardBorderWidth = 1.5.dp,
     glowRadiusScale = 1f,
     glowIntensityScale = 1f,
-    cardAlpha = 0.8f,
+    cardAlpha = 1f,
     cutCorners = false,
     floatingRail = false
 )
@@ -112,7 +112,7 @@ val NevCryogenicStyle = NevStyle(
     cardBorderWidth = 1.dp,
     glowRadiusScale = 1.1f,
     glowIntensityScale = 0.9f,
-    cardAlpha = 0.65f,
+    cardAlpha = 0.62f,
     cutCorners = false,
     floatingRail = false,
     futuristic = true
@@ -124,7 +124,7 @@ val NevCyberStyle = NevStyle(
     cardBorderWidth = 1.dp,
     glowRadiusScale = 1.8f,
     glowIntensityScale = 1.4f,
-    cardAlpha = 0.3f,
+    cardAlpha = 0.88f,
     cutCorners = true,
     floatingRail = false,
     cyber = true,
@@ -146,7 +146,7 @@ val NevLiquidStyle = NevStyle(
 fun nevStyleFor(type: DesignStyleType): NevStyle = when (type) {
     DesignStyleType.LIQUID -> NevClassicStyle
     DesignStyleType.NEV -> NevClassicStyle
-    DesignStyleType.HERO -> NevClassicStyle.copy(cardAlpha = 1f)
+    DesignStyleType.HERO -> NevClassicStyle
     DesignStyleType.CRYOGENIC -> NevCryogenicStyle
     DesignStyleType.CYBER -> NevCyberStyle
 }
