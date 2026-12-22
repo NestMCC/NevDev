@@ -1,11 +1,11 @@
 # Nev Launcher — catatan proyek untuk Claude
 
 Pemilik mengembangkan semuanya dari HP: **tidak ada build lokal**. Semua build lewat GitHub Actions.
-Repo: NestMCC/NevDev, branch kerja: `tema-cyber-desain` (fork Zalith Launcher 2, basis PojavLauncher). Bahasa pemilik: Indonesia (gaya santai).
+Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalith Launcher 2, basis PojavLauncher). Bahasa pemilik: Indonesia (gaya santai).
 
 ## Alur kerja
-- Ubah kode -> commit -> `git push origin tema-cyber-desain` -> CI build.
-- Pemilik bilang "Build gagal": `gh run list --branch tema-cyber-desain --limit 1`, lalu
+- Ubah kode -> commit -> `git push origin nev` -> CI build.
+- Pemilik bilang "Build gagal": `gh run list --branch nev --limit 1`, lalu
   `gh run view <id> --log-failed | grep -E "e: file:|Unresolved|Location:"`, perbaiki, push.
 - Kesalahan build yang sering: import hilang (`getValue/setValue`, `animateFloat`), opt-in `ExperimentalMaterial3ExpressiveApi`, parameter komposabel yang tidak ada (cek signature dulu).
 - Akhir commit: trailer `Co-Authored-By: Claude ...` dan `Claude-Session: ...` sesuai sesi.
