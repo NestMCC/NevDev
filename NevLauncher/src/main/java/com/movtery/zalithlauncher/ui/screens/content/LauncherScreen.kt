@@ -1873,7 +1873,7 @@ private fun FuturisticHome(
                                 text = stringResource(R.string.fut_see_all) + "  \u203A",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = primary,
+                                color = Color.White,
                                 maxLines = 1
                             )
                         }

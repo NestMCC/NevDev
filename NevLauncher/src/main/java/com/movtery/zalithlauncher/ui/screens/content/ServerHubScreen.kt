@@ -234,8 +234,8 @@ private fun ServerHubContent(
                     color = if (favoritesOnly) NevRed.OutlineBright else NevRed.Outline
                 ),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (favoritesOnly) NevRed.OutlineBright.copy(alpha = 0.18f) else Color.Transparent,
-                    contentColor = NevRed.OnPanel
+                    containerColor = if (favoritesOnly) Color(0xFF1C1C1C) else Color.Black,
+                    contentColor = Color.White
                 )
             ) {
                 Text(stringResource(R.string.server_hub_favorites, cards.size), maxLines = 1)
@@ -244,7 +244,7 @@ private fun ServerHubContent(
                 onClick = { showAdd = true },
                 shape = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, NevRed.Outline),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = NevRed.GradientEnd),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.Black, contentColor = Color.White),
                 contentPadding = PaddingValues(horizontal = 12.dp)
             ) {
                 Icon(
@@ -349,7 +349,7 @@ private fun <T> FilterDropdown(
             onClick = { expanded = true },
             shape = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, NevRed.Outline),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = NevRed.OnPanel)
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.Black, contentColor = Color.White)
         ) {
             Text(text = label, maxLines = 1)
             Icon(
