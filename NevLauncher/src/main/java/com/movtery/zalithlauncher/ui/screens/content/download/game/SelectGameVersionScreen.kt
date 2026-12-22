@@ -1691,7 +1691,7 @@ private fun HeroLoaderPicker(
     onDownload: (com.movtery.zalithlauncher.game.addons.modloader.ModLoader?) -> Unit
 ) {
     val supports = rememberLoaderVerSupports(gameVersion)
-    val green = Color(0xFF10B981)
+    val green = Color.White
     val options = remember(supports) {
         buildList {
             add(null)
@@ -1707,50 +1707,53 @@ private fun HeroLoaderPicker(
         mutableStateOf<com.movtery.zalithlauncher.game.addons.modloader.ModLoader?>(null)
     }
 
-    androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    //baris loader + tombol Unduh sejajar (tombol di kanan, sejajar tinggi chip)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        options.forEach { loader ->
-            val isSelected = loader == selected
-            val label = loader?.displayName ?: stringResource(R.string.versions_manage_category_vanilla)
-            Box(
-                modifier = Modifier
-                    .clickable { selected = loader }
-                    .background(if (isSelected) green.copy(alpha = 0.2f) else Color.Transparent)
-                    .border(1.dp, if (isSelected) green else NevRed.Outline)
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                )
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            options.forEach { loader ->
+                val isSelected = loader == selected
+                val label = loader?.displayName ?: stringResource(R.string.versions_manage_category_vanilla)
+                Box(
+                    modifier = Modifier
+                        .clickable { selected = loader }
+                        .background(if (isSelected) green.copy(alpha = 0.2f) else Color.Transparent)
+                        .border(1.dp, if (isSelected) green else NevRed.Outline)
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
             }
         }
-    }
 
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.CenterEnd
-    ) {
         Row(
             modifier = Modifier
                 .clickable { onDownload(selected) }
                 .background(green)
-                .padding(horizontal = 18.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
                 modifier = Modifier.size(18.dp),
                 painter = painterResource(R.drawable.ic_download_2_filled),
-                tint = Color.White,
+                tint = Color.Black,
                 contentDescription = null
             )
             Text(
                 text = stringResource(R.string.generic_download).uppercase(),
-                color = Color.White,
+                color = Color.Black,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold
             )

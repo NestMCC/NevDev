@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
@@ -188,7 +189,9 @@ private fun TabMenu(
             .height(IntrinsicSize.Min)
             .padding(top = 8.dp)
             .animated(ctx, from = AnimatedDirection.Top)
-            .horizontalScroll(scrollState),
+            .border(1.dp, com.movtery.zalithlauncher.ui.theme.NevRed.Outline)
+            .horizontalScroll(scrollState)
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Spacer(modifier = Modifier.width(12.dp))

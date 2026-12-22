@@ -39,7 +39,7 @@ import com.movtery.zalithlauncher.ui.theme.NevRed
 
 /**
  * Baris daftar khusus tema Hero (kotak, polos tanpa gradasi): ubin ikon bergaris, judul + "by penulis",
- * deskripsi satu baris, chip kecil bergaris, dan tombol hijau "+ INSTAL" di kanan.
+ * deskripsi satu baris, chip kecil bergaris, dan tombol putih "+ INSTAL" di kanan.
  * Seluruh baris bisa diklik.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -177,17 +177,17 @@ fun HeroListRow(
                     )
                 }
             } else {
-                //tombol hijau "+ INSTAL" (seluruh baris yang menangani klik)
+                //tombol putih "+ INSTAL" (seluruh baris yang menangani klik)
                 Box(
                     modifier = Modifier
-                        .background(Color(0xFF10B981), RoundedCornerShape(0.dp))
+                        .background(Color.White, RoundedCornerShape(0.dp))
                         .then(if (onActionClick != null) Modifier.clickable(onClick = onActionClick) else Modifier)
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = if (plusPrefix) "+ ${actionText.uppercase()}" else actionText.uppercase(),
-                        color = Color.White,
+                        color = Color.Black,
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
