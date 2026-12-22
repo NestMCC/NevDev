@@ -471,12 +471,13 @@ val NevCardFill: Brush
         //warna dasar pilihan pengguna: polos, tanpa gradasi
         Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
     } else if (accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.DEEP) {
-        //gradasi baru: campuran warna gelap dan terang dari warna yang sama (mis. merah gelap -> merah terang)
+        //gradasi Gelap-Terang: seperti gradasi hitam-putih Hero, atas terang memudar ke hampir hitam (vertikal), tapi bernuansa warna pilihan
         val base = Color(accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)!!.first.base)
-        Brush.linearGradient(
-            listOf(
-                androidx.compose.ui.graphics.lerp(Color.Black, base, 0.42f),
-                androidx.compose.ui.graphics.lerp(base, Color.White, 0.28f)
+        Brush.verticalGradient(
+            colorStops = arrayOf(
+                0f to androidx.compose.ui.graphics.lerp(Color.Black, base, 0.52f),
+                0.55f to androidx.compose.ui.graphics.lerp(Color.Black, base, 0.07f),
+                1f to androidx.compose.ui.graphics.lerp(Color.Black, base, 0.04f)
             )
         )
     } else if (LocalNevStyle.current.liquid) {
