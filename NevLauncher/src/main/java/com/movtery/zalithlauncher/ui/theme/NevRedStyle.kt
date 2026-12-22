@@ -76,10 +76,11 @@ object NevRed {
         @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
     val Gradient: Brush
-        @Composable get() = Brush.horizontalGradient(listOf(GradientStart, GradientEnd))
+        //polos: tombol, tab, dan menu satu warna (tanpa gradasi) di semua warna tema
+        @Composable get() = Brush.horizontalGradient(listOf(GradientStart, GradientStart))
 
     val GradientDiagonal: Brush
-        @Composable get() = Brush.linearGradient(listOf(GradientStart, GradientEnd))
+        @Composable get() = Brush.linearGradient(listOf(GradientStart, GradientStart))
 
     val PanelBrush: Brush
         @Composable get() = if (isNevGradient()) NevCardFill else if (isBoxy()) NevRed.solid(PanelDeep) else Brush.verticalGradient(listOf(Panel, PanelDeep))
