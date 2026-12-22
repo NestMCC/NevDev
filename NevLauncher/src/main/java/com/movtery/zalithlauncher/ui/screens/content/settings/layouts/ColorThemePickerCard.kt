@@ -51,6 +51,7 @@ import com.movtery.zalithlauncher.ui.theme.ColorThemeType
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
 import com.movtery.zalithlauncher.ui.theme.AccentHue
 import com.movtery.zalithlauncher.ui.theme.AccentTone
+import com.movtery.zalithlauncher.ui.theme.pickerEntries
 import com.movtery.zalithlauncher.ui.theme.accentOf
 import com.movtery.zalithlauncher.ui.theme.accentTypeOf
 import com.movtery.zalithlauncher.ui.theme.themeSwatchColor
@@ -75,7 +76,7 @@ fun ColorThemePickerCard(
 ) {
     val selected = AllSettings.launcherColorTheme.state
     val accent = accentOf(selected)
-    val tone = accent?.second ?: AccentTone.BASE
+    val tone = accent?.second?.takeIf { it in AccentTone.pickerEntries } ?: AccentTone.DEEP
 
     SettingsCard(modifier = modifier, position = position) {
         Column(
@@ -137,7 +138,7 @@ fun ColorThemePickerCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    AccentTone.entries.forEach { t ->
+                    AccentTone.pickerEntries.forEach { t ->
                         val type = accentTypeOf(accent.first, t)
                         ThemeChip(
                             type = type,

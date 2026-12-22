@@ -91,8 +91,14 @@ enum class AccentTone(val nameRes: Int, val style: PaletteStyle) {
     BASE(R.string.theme_tone_base, PaletteStyle.Vibrant),
     DEEP(R.string.theme_tone_deep, PaletteStyle.Fidelity),
     /** Warna solid rata: latar, kartu, dan tombol satu warna tanpa gradasi. */
-    SOLID(R.string.theme_tone_solid, PaletteStyle.Monochrome)
+    SOLID(R.string.theme_tone_solid, PaletteStyle.Monochrome);
+
+    companion object
 }
+
+/** Pilihan turunan yang tampil di pemilih: gradasi Gelap, gradasi Terang, dan Polos (solid). SOFT/BASE lama disembunyikan. */
+val AccentTone.Companion.pickerEntries: List<AccentTone>
+    get() = listOf(AccentTone.DEEP, AccentTone.LIGHT, AccentTone.SOLID)
 
 private fun accentSeed(hue: AccentHue, tone: AccentTone): Color {
     val hsl = FloatArray(3)

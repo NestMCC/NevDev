@@ -1814,9 +1814,9 @@
     <string name="theme_hue_indigo">Nila</string>
     <string name="theme_hue_violet">Ungu</string>
     <string name="theme_tone_soft">Pastel</string>
-    <string name="theme_tone_light">Terang</string>
+    <string name="theme_tone_light">Gradasi Terang</string>
     <string name="theme_tone_base">Normal</string>
-    <string name="theme_tone_deep">Gelap</string>
+    <string name="theme_tone_deep">Gradasi Gelap</string>
     <string name="theme_tone_solid">Polos</string>
     <string name="theme_color_pick_hue">Warna utama</string>
     <string name="theme_color_pick_tone">Turunan warna</string>
