@@ -1839,4 +1839,9 @@
     <string name="account_skin_source_bad_value">Skin Value tidak berisi tekstur SKIN</string>
     <string name="account_skin_source_empty">Isi Direct Link, Texture URL, atau Skin Value</string>
     <string name="account_skin_source_bad_url">Tautan skin harus diawali http:// atau https://</string>
+    <string name="settings_launcher_panel_color_title">Warna dasar panel</string>
+    <string name="settings_launcher_panel_color_summary">Warna solid panel dan kartu (bawaan: mengikuti tema)</string>
+    <string name="settings_launcher_border_color_title">Warna garis tepi panel</string>
+    <string name="settings_launcher_border_color_summary">Warna garis tepi panel dan kartu (bawaan: mengikuti tema)</string>
+    <string name="settings_launcher_panel_color_reset">Atur ulang warna panel</string>
 </resources>

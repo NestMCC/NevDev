@@ -3447,4 +3447,9 @@
     <string name="account_skin_source_bad_value">Skin Value does not contain a SKIN texture</string>
     <string name="account_skin_source_empty">Fill in a Direct Link, Texture URL, or Skin Value</string>
     <string name="account_skin_source_bad_url">The skin link must start with http:// or https://</string>
+    <string name="settings_launcher_panel_color_title">Panel base color</string>
+    <string name="settings_launcher_panel_color_summary">Solid color for panels and cards (default: follows the theme)</string>
+    <string name="settings_launcher_border_color_title">Panel border color</string>
+    <string name="settings_launcher_border_color_summary">Border line color for panels and cards (default: follows the theme)</string>
+    <string name="settings_launcher_panel_color_reset">Reset panel colors</string>
 </resources>

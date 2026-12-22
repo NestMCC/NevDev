@@ -55,7 +55,7 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 /** Menerapkan opasitas panel dari gaya desain aktif (kaca pada gaya Cryogenic). */
 @Composable
 private fun Color.styledAlpha(): Color =
-    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) this else copy(alpha = alpha * LocalNevStyle.current.cardAlpha)
+    if (com.movtery.zalithlauncher.ui.theme.isBoxy() || AllSettings.launcherPanelColor.state != 0) this else copy(alpha = alpha * LocalNevStyle.current.cardAlpha)
 
 @Composable
 private fun flatCardElevation() = CardDefaults.cardElevation(

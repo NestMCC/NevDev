@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import com.movtery.zalithlauncher.ui.components.ColorPickerDialog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -171,6 +172,37 @@ fun LauncherSettingsScreen(
                         position = CardPosition.Top,
                         onCustomClick = { customColorOperation = CustomColorOperation.Dialog }
                     )
+
+                    var panelColorTarget by remember { mutableStateOf<PanelColorTarget?>(null) }
+                    PanelColorDialog(
+                        target = panelColorTarget,
+                        onDismiss = { panelColorTarget = null }
+                    )
+                    PanelColorCard(
+                        position = CardPosition.Middle,
+                        title = stringResource(R.string.settings_launcher_panel_color_title),
+                        summary = stringResource(R.string.settings_launcher_panel_color_summary),
+                        colorInt = AllSettings.launcherPanelColor.state,
+                        onClick = { panelColorTarget = PanelColorTarget.Panel }
+                    )
+                    PanelColorCard(
+                        position = CardPosition.Middle,
+                        title = stringResource(R.string.settings_launcher_border_color_title),
+                        summary = stringResource(R.string.settings_launcher_border_color_summary),
+                        colorInt = AllSettings.launcherBorderColor.state,
+                        onClick = { panelColorTarget = PanelColorTarget.Border }
+                    )
+                    if (AllSettings.launcherPanelColor.state != 0 || AllSettings.launcherBorderColor.state != 0) {
+                        SettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            title = stringResource(R.string.settings_launcher_panel_color_reset),
+                            onClick = {
+                                AllSettings.launcherPanelColor.save(0)
+                                AllSettings.launcherBorderColor.save(0)
+                            }
+                        )
+                    }
 
                     ListSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -833,4 +865,59 @@ private fun BackgroundOperation(
             }
         }
     }
+}
+private enum class PanelColorTarget { Panel, Border }
+
+@Composable
+private fun PanelColorCard(
+    position: CardPosition,
+    title: String,
+    summary: String,
+    colorInt: Int,
+    onClick: () -> Unit
+) {
+    SettingsCard(
+        modifier = Modifier.fillMaxWidth(),
+        position = position,
+        title = title,
+        summary = if (colorInt == 0) summary else Color(colorInt).toHex(),
+        onClick = onClick,
+        trailingIcon = {
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .background(
+                        if (colorInt == 0) MaterialTheme.colorScheme.surfaceVariant else Color(colorInt),
+                        MaterialTheme.shapes.small
+                    )
+            )
+        }
+    )
+}
+
+/** Dialog pemilih warna solid untuk warna dasar panel atau garis tepi. */
+@Composable
+private fun PanelColorDialog(target: PanelColorTarget?, onDismiss: () -> Unit) {
+    if (target == null) return
+    val unit = if (target == PanelColorTarget.Panel) AllSettings.launcherPanelColor else AllSettings.launcherBorderColor
+    val initial = remember(target) {
+        unit.getValue().takeIf { it != 0 }?.let { Color(it) } ?: Color(0xFF1A1A1E)
+    }
+    val controller = rememberColorPickerController(initialColor = initial)
+    val current by remember(controller) { controller.color }
+    //pratinjau langsung
+    LaunchedEffect(current) { unit.updateState(current.toArgb()) }
+    val original = remember(target) { unit.getValue() }
+    ColorPickerDialog(
+        colorController = controller,
+        showAlpha = false,
+        onCancel = {
+            unit.updateState(original)
+            onDismiss()
+        },
+        onConfirm = { color ->
+            unit.save(color.toArgb())
+            onDismiss()
+        }
+    )
 }

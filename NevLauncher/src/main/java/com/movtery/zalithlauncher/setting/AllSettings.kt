@@ -442,6 +442,12 @@ object AllSettings : SettingsRegistry() {
      */
     val launcherCustomColor = intSetting("launcherCustomColor", Color.Blue.toArgb())
 
+    /** Warna dasar panel/kartu (solid). 0 = pakai warna tema. */
+    val launcherPanelColor = intSetting("launcherPanelColor", 0)
+
+    /** Warna garis tepi panel/kartu. 0 = pakai warna tema. */
+    val launcherBorderColor = intSetting("launcherBorderColor", 0)
+
     /**
      * 自定义颜色配色风格
      */

@@ -42,7 +42,10 @@ fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 @Composable
 fun cardColor(
     influencedByBackground: Boolean = true
-): Color = if (LocalNevStyle.current.liquid) {
+): Color = if (com.movtery.zalithlauncher.setting.AllSettings.launcherPanelColor.state != 0) {
+    //warna dasar panel pilihan pengguna (solid)
+    Color(com.movtery.zalithlauncher.setting.AllSettings.launcherPanelColor.state)
+} else if (LocalNevStyle.current.liquid) {
     //gaya Liquid: kartu kaca tembus pandang
     NevRed.PanelDeep
 } else if (isBoxy()) {
