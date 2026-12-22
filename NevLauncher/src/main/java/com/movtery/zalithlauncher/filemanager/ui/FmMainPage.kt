@@ -200,7 +200,7 @@ fun FmMainPage(
             }
         },
         snackbarHost = { SnackbarHost(snackHost) },
-        containerColor = fmBackgroundColor(),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentColor = fmOnBackgroundColor(),
     ) { inner ->
         if (isLandscape) {

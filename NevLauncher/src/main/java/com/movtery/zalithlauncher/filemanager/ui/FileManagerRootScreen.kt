@@ -21,6 +21,18 @@ package com.movtery.zalithlauncher.filemanager.ui
 import com.movtery.zalithlauncher.ui.theme.cyberBackdrop
 import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import androidx.compose.ui.graphics.Color
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.movtery.zalithlauncher.game.version.DropBackground
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.setting.AllSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
@@ -167,6 +179,7 @@ fun FileManagerRootScreen(
                         color = Color.Transparent,
                         contentColor = fmOnBackgroundColor(),
                     ) {
+                        FmDropBackdrop()
                         if (backStack.isNotEmpty()) {
                             NavDisplay(
                                 modifier = Modifier.fillMaxSize(),
@@ -332,5 +345,31 @@ private fun InitBox(
                 Text(text = text)
             }
         }
+    }
+}
+
+/** Latar gambar game drop (sama seperti beranda) di belakang pengelola file, dengan peredam gelap agar teks terbaca. */
+@Composable
+private fun FmDropBackdrop() {
+    val context = LocalContext.current
+    val dropOn = AllSettings.dropBackground.state
+    val img by produceState<ImageBitmap?>(null, dropOn) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                if (!dropOn) return@runCatching null
+                val mc = VersionsManager.currentVersion.value?.getVersionInfo()?.minecraftVersion
+                val asset = DropBackground.assetFor(context, mc) ?: return@runCatching null
+                context.assets.open(asset).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    img?.let {
+        Image(
+            bitmap = it,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.FillBounds
+        )
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
     }
 }

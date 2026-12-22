@@ -419,7 +419,7 @@ fun FmEditorScreen(
                         }
                     }
                 },
-                containerColor = fmBackgroundColor(),
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 contentColor = fmOnBackgroundColor(),
                 topBar = editorTopBar,
                 snackbarHost = {
