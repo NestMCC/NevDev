@@ -180,7 +180,8 @@ class BackgroundViewModel: ViewModel() {
     suspend fun seedDefaultBackground(context: Context) {
         withContext(Dispatchers.IO) {
             if (AllSettings.defaultBackgroundSeeded.state) return@withContext
-            if (!backgroundFile.exists()) {
+            //latar Nether bawaan tidak dipasang lagi: tanpa versi/latar, launcher hitam polos
+            if (false && !backgroundFile.exists()) {
                 runCatching {
                     backgroundFile.parentFile?.mkdirs()
                     context.resources.openRawResource(R.raw.img_default_background).use { input ->
@@ -207,6 +208,17 @@ class BackgroundViewModel: ViewModel() {
                 val asset = if (AllSettings.dropBackground.getValue()) {
                     com.movtery.zalithlauncher.game.version.DropBackground.assetFor(context, minecraftVersion)
                 } else null
+                if (asset == null && minecraftVersion.isNullOrBlank() && AllSettings.dropBackground.getValue()) {
+                    //belum ada versi / latar direset: hitam, tanpa latar
+                    var removed = false
+                    if (marker.exists()) {
+                        FileUtils.deleteQuietly(backgroundFile)
+                        FileUtils.deleteQuietly(userBackup)
+                        marker.delete()
+                        removed = true
+                    }
+                    return@runCatching removed
+                }
                 if (asset == null) {
                     if (marker.exists()) {
                         //kembalikan latar pengguna

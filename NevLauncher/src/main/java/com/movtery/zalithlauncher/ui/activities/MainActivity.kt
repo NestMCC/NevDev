@@ -246,11 +246,21 @@ class MainActivity : BaseAppCompatActivity() {
 
         //latar mengikuti gambar game drop dari versi yang dipilih
         lifecycleScope.launch {
+            //"belum ada versi" baru dianggap sah setelah daftar versi selesai dimuat sekali (agar tidak berkedip hitam saat start)
+            var sawRefreshing = false
+            var listLoaded = false
             kotlinx.coroutines.flow.combine(
                 VersionsManager.currentVersion,
+                VersionsManager.isRefreshing,
                 androidx.compose.runtime.snapshotFlow { AllSettings.dropBackground.state }
-            ) { version, _ -> version?.getVersionInfo()?.minecraftVersion }
-                .collect { mc -> backgroundViewModel.applyDropBackground(applicationContext, mc) }
+            ) { version, refreshing, _ ->
+                if (refreshing) sawRefreshing = true else if (sawRefreshing) listLoaded = true
+                version?.getVersionInfo()?.minecraftVersion
+            }
+                .collect { mc ->
+                    if (mc.isNullOrBlank() && !listLoaded) return@collect
+                    backgroundViewModel.applyDropBackground(applicationContext, mc)
+                }
         }
 
         //错误信息展示

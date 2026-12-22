@@ -53,6 +53,8 @@ object DropBackground {
      * Versi tak dikenal (snapshot dsb.) memakai drop terbaru yang punya gambar.
      */
     fun assetFor(context: Context, minecraftVersion: String?): String? {
+        //belum ada versi yang dipilih (belum membuat versi): tanpa gambar, latar hitam
+        if (minecraftVersion.isNullOrBlank()) return null
         val files = runCatching { context.assets.list(DIR) }.getOrNull().orEmpty()
         val available = files.mapNotNull { f ->
             val ext = f.substringAfterLast('.', "").lowercase()
