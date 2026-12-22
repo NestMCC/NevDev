@@ -357,7 +357,8 @@ private fun FmDropBackdrop() {
         value = withContext(Dispatchers.IO) {
             runCatching {
                 if (!dropOn) return@runCatching null
-                val mc = VersionsManager.currentVersion.value?.getVersionInfo()?.minecraftVersion
+                val mc = AllSettings.currentMinecraftVersion.getValue().ifBlank { null }
+                    ?: VersionsManager.currentVersion.value?.getVersionInfo()?.minecraftVersion
                 val asset = DropBackground.assetFor(context, mc) ?: return@runCatching null
                 context.assets.open(asset).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
             }.getOrNull()

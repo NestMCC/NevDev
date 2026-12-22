@@ -512,6 +512,9 @@ object AllSettings : SettingsRegistry() {
     /** Latar launcher mengikuti gambar game drop dari versi yang dipilih */
     val dropBackground = boolSetting("dropBackground", true)
 
+    /** Versi Minecraft dari versi yang sedang dipilih (ditulis proses utama, dibaca proses Pengelola File yang terpisah). */
+    val currentMinecraftVersion = stringSetting("currentMinecraftVersion", "")
+
     val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 65, 20..100)
 
     /**

@@ -215,6 +215,12 @@ object VersionsManager {
         }
 
         _currentVersion.update { version }
+        //simpan versi Minecraft agar proses lain (Pengelola File) bisa memilih gambar game drop yang sama
+        runCatching {
+            com.movtery.zalithlauncher.setting.AllSettings.currentMinecraftVersion.save(
+                version?.getVersionInfo()?.minecraftVersion.orEmpty()
+            )
+        }
     }
 
     private fun List<Version>.getVersion(name: String?): Version? {
