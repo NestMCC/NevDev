@@ -96,9 +96,9 @@ enum class AccentTone(val nameRes: Int, val style: PaletteStyle) {
     companion object
 }
 
-/** Pilihan turunan yang tampil di pemilih: gradasi Gelap, gradasi Terang, dan Polos (solid). SOFT/BASE lama disembunyikan. */
+/** Pilihan turunan yang tampil di pemilih: gradasi Gelap-Terang (DEEP) dan Polos (solid). SOFT/LIGHT/BASE lama disembunyikan. */
 val AccentTone.Companion.pickerEntries: List<AccentTone>
-    get() = listOf(AccentTone.DEEP, AccentTone.LIGHT, AccentTone.SOLID)
+    get() = listOf(AccentTone.DEEP, AccentTone.SOLID)
 
 private fun accentSeed(hue: AccentHue, tone: AccentTone): Color {
     val hsl = FloatArray(3)
@@ -107,7 +107,7 @@ private fun accentSeed(hue: AccentHue, tone: AccentTone): Color {
         AccentTone.SOFT -> hsl.also { it[1] = 0.55f; it[2] = 0.82f }
         AccentTone.LIGHT -> hsl.also { it[2] = 0.62f }
         AccentTone.BASE -> hsl
-        AccentTone.DEEP -> hsl.also { it[2] = 0.30f }
+        AccentTone.DEEP -> hsl
         AccentTone.SOLID -> hsl
     }.let { Color(androidx.core.graphics.ColorUtils.HSLToColor(it)) }
 }

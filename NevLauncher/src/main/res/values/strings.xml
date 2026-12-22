@@ -3424,7 +3424,7 @@
     <string name="theme_tone_soft">Soft</string>
     <string name="theme_tone_light">Light gradient</string>
     <string name="theme_tone_base">Normal</string>
-    <string name="theme_tone_deep">Dark gradient</string>
+    <string name="theme_tone_deep">Dark-light gradient</string>
     <string name="theme_tone_solid">Solid</string>
     <string name="theme_color_pick_hue">Main color</string>
     <string name="theme_color_pick_tone">Shade</string>

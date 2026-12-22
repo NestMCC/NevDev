@@ -470,23 +470,12 @@ val NevCardFill: Brush
         //warna dasar pilihan pengguna: polos, tanpa gradasi
         Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
     } else if (accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.DEEP) {
-        //gradasi Gelap: aksen pekat di atas, memudar ke hampir hitam
-        val p = MaterialTheme.colorScheme.primary
-        Brush.verticalGradient(
+        //gradasi baru: campuran warna gelap dan terang dari warna yang sama (mis. merah gelap -> merah terang)
+        val base = Color(accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)!!.first.base)
+        Brush.linearGradient(
             listOf(
-                androidx.compose.ui.graphics.lerp(Color.Black, p, 0.55f),
-                androidx.compose.ui.graphics.lerp(Color.Black, p, 0.20f),
-                Color(0xFF0B0B0D)
-            )
-        )
-    } else if (accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.LIGHT) {
-        //gradasi Terang: aksen cerah di atas, turun ke aksen gelap
-        val p = MaterialTheme.colorScheme.primary
-        Brush.verticalGradient(
-            listOf(
-                androidx.compose.ui.graphics.lerp(p, Color.White, 0.30f),
-                androidx.compose.ui.graphics.lerp(Color.Black, p, 0.50f),
-                androidx.compose.ui.graphics.lerp(Color.Black, p, 0.16f)
+                androidx.compose.ui.graphics.lerp(Color.Black, base, 0.42f),
+                androidx.compose.ui.graphics.lerp(base, Color.White, 0.28f)
             )
         )
     } else if (LocalNevStyle.current.liquid) {
