@@ -443,7 +443,8 @@ private fun EntryList(
             val gap = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else 2.dp
             val minColumnSize = 280.dp
             // 与 GridCells.Adaptive 相同的列数公式，保证条目方位与实际网格一致
-            val columns = floor(
+            //Cyber: daftar berkas satu kolom, tersusun ke bawah (seperti usulan); gaya lain tetap grid adaptif
+            val columns = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 1 else floor(
                 (maxWidth - 24.dp + gap).value / (minColumnSize + gap).value
             ).toInt().coerceAtLeast(1)
             LazyVerticalGrid(
