@@ -1850,4 +1850,8 @@
     <string name="fm_browse_external_short">Telusuri</string>
     <string name="sort_by_short">Urutkan</string>
     <string name="fm_show_hidden_short">Tersembunyi</string>
+    <string name="game_menu_section_actions">Aksi</string>
+    <string name="game_menu_section_overlay">Overlay</string>
+    <string name="game_menu_section_info">Info di layar</string>
+    <string name="game_menu_section_screen">Layar</string>
 </resources>

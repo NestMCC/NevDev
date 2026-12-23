@@ -23,6 +23,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -210,14 +211,65 @@ fun EditorMenu(
     saveAndExit: () -> Unit,
     onExit: () -> Unit
 ) {
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     CenterMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
+        shape = if (cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 20.dp, bottomEnd = 20.dp)
+        else com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(21.dp),
         widthFraction = 0.92f,
         maxWidth = 960.dp
     ) {
         //Header: logo N + judul, sama seperti menu dalam game
-        Row(
+        if (cyber) Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(NevRed.PanelDeep)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Image(
+                modifier = Modifier.size(32.dp),
+                painter = painterResource(R.drawable.img_nev_logo),
+                contentDescription = null,
+                contentScale = ContentScale.Fit
+            )
+            Column {
+                Text(
+                    text = "NEV CONTROL EDITOR",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = androidx.compose.ui.unit.TextUnit(4f, androidx.compose.ui.unit.TextUnitType.Sp),
+                    color = NevRed.OnPanel,
+                    maxLines = 1
+                )
+                Box(
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .width(64.dp)
+                        .height(2.dp)
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            EditorHeaderPill(
+                text = stringResource(R.string.generic_save),
+                onClick = onSave,
+                modifier = Modifier.guideNode(key = GuideKeys.Editor.Step.Save, holeRadius = 16.dp)
+            )
+            EditorHeaderPill(
+                text = stringResource(R.string.control_editor_menu_save_and_exit),
+                onClick = saveAndExit,
+                filled = true,
+                modifier = Modifier.guideNode(key = GuideKeys.Editor.Step.Save, holeRadius = 16.dp)
+            )
+            EditorHeaderPill(
+                text = stringResource(R.string.control_editor_exit_confirm),
+                onClick = onExit,
+                danger = true
+            )
+        } else Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(NevRed.PanelBrush)
@@ -275,7 +327,8 @@ fun EditorMenu(
                     onPreviewHideLayerChanged = onPreviewHideLayerChanged,
                     onSave = onSave,
                     saveAndExit = saveAndExit,
-                    onExit = onExit
+                    onExit = onExit,
+                    showSaveActions = !cyber
                 )
             }
 
@@ -399,6 +452,7 @@ private fun EditorMenuContent(
     saveAndExit: () -> Unit,
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
+    showSaveActions: Boolean = true,
     color: Color = cardColor(false),
     contentColor: Color = onCardColor()
 ) {
@@ -672,51 +726,54 @@ private fun EditorMenuContent(
             )
         }
 
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+        if (showSaveActions) {
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
-        //保存
-        item(key = "save") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.Save,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                text = stringResource(R.string.generic_save),
-                onClick = onSave,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
+            //保存
+            item(key = "save") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.Save,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    text = stringResource(R.string.generic_save),
+                    onClick = onSave,
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
 
-        //保存并退出
-        item(key = "save_and_exit") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.Save,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                text = stringResource(R.string.control_editor_menu_save_and_exit),
-                onClick = saveAndExit,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
+            //保存并退出
+            item(key = "save_and_exit") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.Save,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    text = stringResource(R.string.control_editor_menu_save_and_exit),
+                    onClick = saveAndExit,
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
 
-        //直接退出
-        item(key = "exit_directly") {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.control_editor_exit_confirm),
-                onClick = onExit,
-                color = color,
-                contentColor = contentColor,
-            )
+            //直接退出
+            item(key = "exit_directly") {
+                MenuTextButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.control_editor_exit_confirm),
+                    onClick = onExit,
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
+
         }
     }
 }
@@ -912,4 +969,31 @@ private fun ControlLayerItem(
             }
         }
     }
+}
+
+
+/** Tombol pil kecil di header Editor Kontrol bergaya Cyber (Simpan / Simpan & Keluar / Keluar). */
+@Composable
+private fun EditorHeaderPill(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false,
+    danger: Boolean = false
+) {
+    val accent = if (danger) Color(0xFFE05050) else MaterialTheme.colorScheme.primary
+    val shape = androidx.compose.foundation.shape.CircleShape
+    Text(
+        modifier = modifier
+            .clip(shape)
+            .background(if (filled) accent else accent.copy(alpha = 0.15f))
+            .border(1.dp, accent.copy(alpha = 0.8f), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        text = text,
+        maxLines = 1,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = if (filled) FontWeight.Bold else FontWeight.Medium,
+        color = if (filled) Color.White else if (danger) Color(0xFFFF9090) else NevRed.OnPanel
+    )
 }

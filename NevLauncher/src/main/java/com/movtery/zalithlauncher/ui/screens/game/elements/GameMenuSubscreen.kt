@@ -33,6 +33,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -142,9 +146,14 @@ fun GameMenuSubscreen(
     onEditLayout: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit
 ) {
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     CenterMenuSubscreen(
         state = state,
-        closeScreen = closeScreen
+        closeScreen = closeScreen,
+        shape = if (cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 20.dp, bottomEnd = 20.dp)
+        else com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(21.dp),
+        widthFraction = if (cyber) 0.9f else 0.62f,
+        maxWidth = if (cyber) 960.dp else 640.dp
     ) {
         val tabIndex = controlMenuTabIndex.coerceIn(0, menuTabs.lastIndex)
         val pagerState = rememberPagerState(
@@ -156,6 +165,152 @@ fun GameMenuSubscreen(
             pagerState.animateScrollToPage(tabIndex)
         }
 
+        val pager: @Composable (Modifier) -> Unit = { pagerModifier ->
+        HorizontalPager(
+            state = pagerState,
+            userScrollEnabled = false,
+            modifier = pagerModifier
+        ) { page ->
+            when (page) {
+                0 -> GameActionContent(
+                    modifier = Modifier.fillMaxSize(),
+                    onForceClose = onForceClose,
+                    onSwitchLog = onSwitchLog,
+                    enableTerracotta = enableTerracotta,
+                    onOpenTerracottaMenu = onOpenTerracottaMenu,
+                    onRefreshWindowSize = onRefreshWindowSize,
+                    onShowToast = onShowToast
+                )
+                1 -> ControlOverview(
+                    modifier = Modifier.fillMaxSize(),
+                    closeScreen = closeScreen,
+                    onInputMethod = onInputMethod,
+                    onSendKeycode = onSendKeycode,
+                    onReplacementControl = onReplacementControl,
+                    onEditLayout = onEditLayout
+                )
+                2 -> ControlMouse(modifier = Modifier.fillMaxSize())
+                3 -> ControlGamepad(
+                    modifier = Modifier.fillMaxSize(),
+                    gamepadViewModel = gamepadViewModel
+                )
+                4 -> ControlGesture(modifier = Modifier.fillMaxSize())
+                5 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
+                6 -> RecordMenuContent(modifier = Modifier.fillMaxSize())
+            }
+        }
+        }
+        if (cyber) {
+            //Cyber: rail tab vertikal di kiri (logo + judul di puncak), isi di kanan
+            Row(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .width(150.dp)
+                        .fillMaxHeight()
+                        .background(NevRed.PanelDeep)
+                        .verticalScroll(rememberScrollState())
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = 2.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Image(
+                            modifier = Modifier.size(30.dp),
+                            painter = painterResource(R.drawable.img_nev_logo),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit
+                        )
+                        Text(
+                            text = "NEV\nSETTING",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp,
+                            color = NevRed.OnPanel
+                        )
+                    }
+                    menuTabs.forEachIndexed { index, menuTab ->
+                        val selected = index == tabIndex
+                        val tabShape = androidx.compose.foundation.shape.CutCornerShape(topStart = 10.dp, bottomEnd = 10.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(tabShape)
+                                .border(1.dp, if (selected) NevRed.OutlineBright else Color.Transparent, tabShape)
+                                .background(if (selected) NevRed.solid(NevRed.SurfaceHigh) else Color.Transparent)
+                                .clickable { onControlMenuTabChange(index) }
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(menuTab.iconSize),
+                                painter = painterResource(menuTab.iconRes),
+                                contentDescription = null,
+                                tint = if (selected) MaterialTheme.colorScheme.primary else NevRed.Muted
+                            )
+                            Text(
+                                text = stringResource(menuTab.labelRes),
+                                maxLines = 1,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) NevRed.OnGradient else NevRed.OnPanel,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+                )
+                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = stringResource(menuTabs[tabIndex].labelRes).uppercase(),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 4.sp,
+                                color = NevRed.OnPanel
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 4.dp)
+                                    .width(64.dp)
+                                    .height(2.dp)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), androidx.compose.foundation.shape.CircleShape)
+                                .clickable(onClick = closeScreen),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(16.dp),
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    pager(Modifier.fillMaxWidth().weight(1f))
+                }
+            }
+        } else {
         //Header: logo N + judul di sebelahnya
         Row(
             modifier = Modifier
@@ -239,40 +394,7 @@ fun GameMenuSubscreen(
                 )
         )
 
-        HorizontalPager(
-            state = pagerState,
-            userScrollEnabled = false,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) { page ->
-            when (page) {
-                0 -> GameActionContent(
-                    modifier = Modifier.fillMaxSize(),
-                    onForceClose = onForceClose,
-                    onSwitchLog = onSwitchLog,
-                    enableTerracotta = enableTerracotta,
-                    onOpenTerracottaMenu = onOpenTerracottaMenu,
-                    onRefreshWindowSize = onRefreshWindowSize,
-                    onShowToast = onShowToast
-                )
-                1 -> ControlOverview(
-                    modifier = Modifier.fillMaxSize(),
-                    closeScreen = closeScreen,
-                    onInputMethod = onInputMethod,
-                    onSendKeycode = onSendKeycode,
-                    onReplacementControl = onReplacementControl,
-                    onEditLayout = onEditLayout
-                )
-                2 -> ControlMouse(modifier = Modifier.fillMaxSize())
-                3 -> ControlGamepad(
-                    modifier = Modifier.fillMaxSize(),
-                    gamepadViewModel = gamepadViewModel
-                )
-                4 -> ControlGesture(modifier = Modifier.fillMaxSize())
-                5 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
-                6 -> RecordMenuContent(modifier = Modifier.fillMaxSize())
-            }
+        pager(Modifier.fillMaxWidth().weight(1f))
         }
     }
 }
@@ -290,6 +412,7 @@ private fun GameActionContent(
     contentColor: Color = onCardColor(),
 ) {
     val context = LocalContext.current
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val listState = rememberLazyListState()
     LazyColumn(
         modifier = modifier.lazyScrollWithBar(listState),
@@ -297,24 +420,29 @@ private fun GameActionContent(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //强制关闭
+        if (cyber) item { GameSectionLabel(stringResource(R.string.game_menu_section_actions)) }
+        //强制关闭 + 日志输出
         item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_button_force_close),
-                onClick = onForceClose,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //日志输出
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_log),
-                onClick = onSwitchLog,
-                color = color,
-                contentColor = contentColor,
+            GamePairRow(
+                cyber = cyber,
+                first = { m ->
+                    MenuTextButton(
+                        modifier = m,
+                        text = stringResource(R.string.game_button_force_close),
+                        onClick = onForceClose,
+                        color = color,
+                        contentColor = contentColor,
+                    )
+                },
+                second = { m ->
+                    MenuTextButton(
+                        modifier = m,
+                        text = stringResource(R.string.game_menu_option_switch_log),
+                        onClick = onSwitchLog,
+                        color = color,
+                        contentColor = contentColor,
+                    )
+                }
             )
         }
 
@@ -340,6 +468,7 @@ private fun GameActionContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        if (cyber) item { GameSectionLabel(stringResource(R.string.game_menu_section_overlay)) }
         //开启菜单悬浮窗
         item {
             MenuSwitchButton(
@@ -378,16 +507,33 @@ private fun GameActionContent(
                 enabled = AllSettings.showMenuBall.state
             )
         }
-        //帧率显示
+        if (cyber) item { GameSectionLabel(stringResource(R.string.game_menu_section_info)) }
+        //帧率显示 + 内存显示
         item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_fps),
-                switch = AllSettings.showFPS.state,
-                onSwitch = { AllSettings.showFPS.save(it) },
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
+            GamePairRow(
+                cyber = cyber,
+                first = { m ->
+                    MenuSwitchButton(
+                        modifier = m,
+                        text = stringResource(R.string.game_menu_option_switch_fps),
+                        switch = AllSettings.showFPS.state,
+                        onSwitch = { AllSettings.showFPS.save(it) },
+                        color = color,
+                        contentColor = contentColor,
+                        enabled = AllSettings.showMenuBall.state
+                    )
+                },
+                second = { m ->
+                    MenuSwitchButton(
+                        modifier = m,
+                        text = stringResource(R.string.game_menu_option_switch_memory),
+                        switch = AllSettings.showMemory.state,
+                        onSwitch = { AllSettings.showMemory.save(it) },
+                        color = color,
+                        contentColor = contentColor,
+                        enabled = AllSettings.showMenuBall.state
+                    )
+                }
             )
         }
         //帧率显示模式
@@ -406,42 +552,35 @@ private fun GameActionContent(
                 enabled = AllSettings.showMenuBall.state && AllSettings.showFPS.state
             )
         }
-        //内存显示
+        //Timer waktu bermain + refresh rate maksimum
         item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_memory),
-                switch = AllSettings.showMemory.state,
-                onSwitch = { AllSettings.showMemory.save(it) },
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
-            )
-        }
-        //Timer waktu bermain
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_play_timer),
-                switch = AllSettings.showPlayTimer.state,
-                onSwitch = { AllSettings.showPlayTimer.save(it) },
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
-            )
-        }
-        //请求最高刷新率
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.settings_renderer_max_refresh_rate_title),
-                switch = AllSettings.requestMaxRefreshRate.state,
-                onSwitch = { AllSettings.requestMaxRefreshRate.save(it) },
-                color = color,
-                contentColor = contentColor,
+            GamePairRow(
+                cyber = cyber,
+                first = { m ->
+                    MenuSwitchButton(
+                        modifier = m,
+                        text = stringResource(R.string.game_menu_option_switch_play_timer),
+                        switch = AllSettings.showPlayTimer.state,
+                        onSwitch = { AllSettings.showPlayTimer.save(it) },
+                        color = color,
+                        contentColor = contentColor,
+                        enabled = AllSettings.showMenuBall.state
+                    )
+                },
+                second = { m ->
+                    MenuSwitchButton(
+                        modifier = m,
+                        text = stringResource(R.string.settings_renderer_max_refresh_rate_title),
+                        switch = AllSettings.requestMaxRefreshRate.state,
+                        onSwitch = { AllSettings.requestMaxRefreshRate.save(it) },
+                        color = color,
+                        contentColor = contentColor,
+                    )
+                }
             )
         }
 
+        if (cyber) item { GameSectionLabel(stringResource(R.string.game_menu_section_screen)) }
         item {
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -1242,6 +1381,45 @@ private fun ControlGyroscope(
                 contentColor = contentColor,
                 enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state
             )
+        }
+    }
+}
+
+/** Judul kelompok kecil bergaya Cyber (huruf berjarak) di daftar Menu Game. */
+@Composable
+private fun GameSectionLabel(text: String) {
+    Text(
+        modifier = Modifier.padding(top = 6.dp, start = 2.dp),
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 4.sp,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+/** Dua tombol: berdampingan di Cyber, bertumpuk di gaya lain (jarak sama dengan daftar). */
+@Composable
+private fun GamePairRow(
+    cyber: Boolean,
+    first: @Composable (Modifier) -> Unit,
+    second: @Composable (Modifier) -> Unit
+) {
+    if (cyber) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            first(Modifier.weight(1f))
+            second(Modifier.weight(1f))
+        }
+    } else {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            first(Modifier.fillMaxWidth())
+            second(Modifier.fillMaxWidth())
         }
     }
 }

@@ -3458,4 +3458,8 @@
     <string name="fm_browse_external_short">Browse</string>
     <string name="sort_by_short">Sort</string>
     <string name="fm_show_hidden_short">Hidden</string>
+    <string name="game_menu_section_actions">Actions</string>
+    <string name="game_menu_section_overlay">Overlay</string>
+    <string name="game_menu_section_info">On-screen info</string>
+    <string name="game_menu_section_screen">Screen</string>
 </resources>
