@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -223,6 +224,42 @@ private fun RailItem(
     val shape = nevShape(14.dp)
     val tint = MaterialTheme.colorScheme.primary
     val label = stringResource(labelRes)
+    if (cyber) {
+        //Cyber: tombol bulat neon berkaca + label huruf besar di bawahnya (seperti tombol di beranda)
+        Column(
+            modifier = Modifier
+                .width(72.dp)
+                .alpha(if (enabled) 1f else 0.38f)
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(androidx.compose.ui.graphics.Color(0xFF05080F).copy(alpha = 0.62f))
+                    .border(1.dp, tint.copy(alpha = 0.7f), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    modifier = Modifier.size(22.dp),
+                    painter = icon,
+                    contentDescription = null,
+                    tint = tint
+                )
+            }
+            Text(
+                text = label.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = fmOnCardColor(),
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .width(72.dp)

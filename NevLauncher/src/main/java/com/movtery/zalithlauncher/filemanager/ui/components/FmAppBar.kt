@@ -105,7 +105,9 @@ fun FmAppBar(
                     text = currentPath,
                     maxLines = 1,
                     overflow = TextOverflow.StartEllipsis,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (LocalNevStyle.current.cyber) {
+                        MaterialTheme.typography.titleMedium.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp))
+                    } else MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
 

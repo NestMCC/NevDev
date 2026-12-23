@@ -439,7 +439,8 @@ private fun EntryList(
 
     if (isLandscape) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val gap = 2.dp
+            //Cyber: kartu berjarak lebih lega (tiap berkas kartu terpisah bersudut neon)
+            val gap = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else 2.dp
             val minColumnSize = 280.dp
             // 与 GridCells.Adaptive 相同的列数公式，保证条目方位与实际网格一致
             val columns = floor(
