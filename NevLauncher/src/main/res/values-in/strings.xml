@@ -1664,6 +1664,8 @@
     <string name="settings_launcher_background_scale_crop">Isi layar (tepi terpotong)</string>
     <string name="hero_nav_home">Beranda</string>
     <string name="account_active_badge">AKTIF</string>
+    <string name="account_cyber_active_profile">PROFIL AKTIF</string>
+    <string name="account_cyber_list_title">DAFTAR AKUN</string>
     <string name="theme_seed_ocean">Samudra</string>
     <string name="theme_seed_sunset">Senja Jingga</string>
     <string name="theme_seed_emerald">Zamrud</string>

@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import com.movtery.zalithlauncher.ui.theme.NevRed
+import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import com.movtery.zalithlauncher.ui.theme.NevGradientButton
 import com.movtery.zalithlauncher.ui.theme.nevShape
 import com.movtery.zalithlauncher.ui.theme.nevPillShape
@@ -72,6 +73,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
@@ -297,6 +301,7 @@ private fun ActionsLayout(
     actions: AccountActions
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val cyber = LocalNevStyle.current.cyber
 
     Column(
         modifier = modifier
@@ -323,6 +328,13 @@ private fun ActionsLayout(
             }
         }
         val frameColor = NevRed.GradientStart
+        if (cyber) {
+            CyberAccountTitle(
+                text = currentAccount?.username ?: stringResource(R.string.account_no_account),
+                label = stringResource(R.string.account_cyber_active_profile)
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -389,6 +401,7 @@ private fun ActionsLayout(
                 Text(
                     text = stringResource(R.string.account_add_new_account),
                     fontWeight = FontWeight.Bold,
+                    letterSpacing = if (cyber) 2.sp else TextUnit.Unspecified,
                     maxLines = 1
                 )
             }
@@ -424,6 +437,7 @@ private fun ActionsLayout(
             Text(
                 text = stringResource(R.string.account_wardrobe),
                 fontWeight = FontWeight.SemiBold,
+                letterSpacing = if (cyber) 2.sp else TextUnit.Unspecified,
                 color = NevRed.OnPanel.copy(alpha = if (canWardrobe) 1f else 0.4f),
                 maxLines = 1
             )
@@ -787,7 +801,15 @@ private fun AccountsLayout(
         actions = actions
     )
 
-    Box(modifier = modifier.animated(ctx)) {
+    Column(modifier = modifier.animated(ctx)) {
+        if (LocalNevStyle.current.cyber) {
+            CyberAccountTitle(
+                text = stringResource(R.string.account_cyber_list_title),
+                label = accounts.size.toString()
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
         if (accounts.isNotEmpty()) {
             val scrollState = rememberLazyListState()
             LazyColumn(
@@ -829,6 +851,44 @@ private fun AccountsLayout(
                 )
             }
         }
+        }
+    }
+}
+
+/** Judul bagian bergaya Cyber: huruf berjarak, keterangan kecil, dan garis neon pendek. */
+@Composable
+private fun CyberAccountTitle(text: String, label: String) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = text,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 3.sp,
+                color = NevRed.OnPanel,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 2.sp,
+                color = NevRed.GradientStart,
+                maxLines = 1
+            )
+        }
+        Box(
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .width(64.dp)
+                .height(2.dp)
+                .background(NevRed.GradientStart)
+        )
     }
 }
 

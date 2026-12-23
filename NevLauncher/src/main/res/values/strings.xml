@@ -3274,6 +3274,8 @@
     <string name="settings_launcher_background_scale_crop">Fill screen (edges cropped)</string>
     <string name="hero_nav_home">Home</string>
     <string name="account_active_badge">ACTIVE</string>
+    <string name="account_cyber_active_profile">ACTIVE PROFILE</string>
+    <string name="account_cyber_list_title">ACCOUNT LIST</string>
     <string name="theme_seed_ocean">Ocean</string>
     <string name="theme_seed_sunset">Sunset</string>
     <string name="theme_seed_emerald">Emerald</string>

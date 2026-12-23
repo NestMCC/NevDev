@@ -37,6 +37,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +50,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.AccountType
 import com.movtery.zalithlauncher.game.account.getAccountTypeName
+import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import com.movtery.zalithlauncher.ui.theme.NevCardBorder
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 import com.movtery.zalithlauncher.ui.theme.NevRed
@@ -81,14 +85,23 @@ fun AccountRowCard(
         border = if (selected) BorderStroke(1.5.dp, NevRed.Gradient) else NevCardBorder,
         onClick = { if (!selected) onSelected(account) }
     ) {
+        //Cyber: bilah neon di sisi kiri menandai akun aktif
+        val activeBar = selected && LocalNevStyle.current.cyber
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .drawBehind {
+                    if (activeBar) drawRect(
+                        color = accent,
+                        topLeft = Offset(0f, 12.dp.toPx()),
+                        size = Size(4.dp.toPx(), size.height - 24.dp.toPx())
+                    )
+                }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            val avatarShape = RoundedCornerShape(12.dp)
+            val avatarShape = if (LocalNevStyle.current.cyber) nevShape(20.dp) else RoundedCornerShape(12.dp)
             PlayerFace(
                 modifier = Modifier
                     .clip(avatarShape)
@@ -146,7 +159,7 @@ fun AccountRowCard(
 
 @Composable
 private fun AccountBadge(text: String, color: Color) {
-    val shape = RoundedCornerShape(50)
+    val shape = if (LocalNevStyle.current.cyber) nevShape(12.dp) else RoundedCornerShape(50)
     Text(
         modifier = Modifier
             .border(1.dp, color.copy(alpha = 0.7f), shape)
