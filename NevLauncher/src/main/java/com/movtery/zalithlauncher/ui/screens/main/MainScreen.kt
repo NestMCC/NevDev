@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher.ui.screens.main
 import com.movtery.zalithlauncher.ui.theme.glassAlpha
 import com.movtery.zalithlauncher.ui.theme.nevGlow
 import com.movtery.zalithlauncher.ui.theme.cyberBackdrop
+import com.movtery.zalithlauncher.ui.theme.cyberScreenFrame
 import com.movtery.zalithlauncher.ui.theme.liquidBackdrop
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
@@ -291,7 +292,7 @@ fun MainScreen(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (bottomDock) Modifier.cyberBackdrop(grid = !inLauncherScreen) else Modifier)
+                .then(if (bottomDock) Modifier.cyberBackdrop(grid = false).cyberScreenFrame() else Modifier)
         ) {
         if (railSide == NavRailSide.START && !bottomDock && !heroLayout) rail()
         Column(
@@ -304,28 +305,7 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(40.dp)
-                    .then(
-                        if (bottomDock && !inLauncherScreen) {
-                            //garis HUD neon di bawah bilah judul + penanda sudut
-                            Modifier.drawBehind {
-                                val y = size.height - 1.dp.toPx()
-                                drawLine(
-                                    brush = Brush.horizontalGradient(
-                                        listOf(hudStart, hudEnd, Color.Transparent)
-                                    ),
-                                    start = Offset(0f, y),
-                                    end = Offset(size.width, y),
-                                    strokeWidth = 1.5.dp.toPx()
-                                )
-                                drawLine(
-                                    color = hudStart,
-                                    start = Offset(0f, size.height),
-                                    end = Offset(0f, size.height - 14.dp.toPx()),
-                                    strokeWidth = 3.dp.toPx()
-                                )
-                            }
-                        } else Modifier
-                    ),
+                    ,
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
                 showHomeButton = !heroLayout,
@@ -464,11 +444,12 @@ private fun <E: TitledNavKey> TopBar(
                         Spacer(Modifier.width(12.dp))
 
                         //tombol kembali: bentuk, isi, dan garis tepi mengikuti tema desain aktif
-                        val backShape = nevPillShape()
+                        val cyberBack = LocalNevStyle.current.cyber
+                        val backShape = if (cyberBack) androidx.compose.foundation.shape.CircleShape else nevPillShape()
                         Box(
                             modifier = Modifier
                                 .align(Alignment.CenterVertically)
-                                .size(width = 46.dp, height = 34.dp)
+                                .size(width = if (cyberBack) 36.dp else 46.dp, height = if (cyberBack) 36.dp else 34.dp)
                                 .background(NevRed.Panel.glassAlpha(0.7f), backShape)
                                 .border(1.dp, NevRed.Outline, backShape)
                                 .clip(backShape)
@@ -503,7 +484,8 @@ private fun <E: TitledNavKey> TopBar(
                 },
                 targetState = parentRes to childRes
             ) { (parent, child) ->
-                val style = MaterialTheme.typography.titleMedium
+                val cyberTitle = LocalNevStyle.current.cyber
+                val style = if (cyberTitle) MaterialTheme.typography.titleMedium.copy(letterSpacing = 4.sp, fontWeight = FontWeight.Bold) else MaterialTheme.typography.titleMedium
                 val softWarp = false
                 val maxLines = 1
 
@@ -593,12 +575,23 @@ private fun <E: TitledNavKey> TopBar(
                         parent
                     }
 
-                    AndroidStringText(
-                        text = titleText,
-                        style = style,
-                        softWrap = softWarp,
-                        maxLines = maxLines
-                    )
+                    Column {
+                        AndroidStringText(
+                            text = titleText,
+                            style = style,
+                            softWrap = softWarp,
+                            maxLines = maxLines
+                        )
+                        if (cyberTitle) {
+                            //garis neon pendek di bawah judul halaman
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .size(width = 64.dp, height = 2.dp)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -729,112 +722,65 @@ private fun SideRail(
                 openFileManager = openFileManager
             )
         } else if (dock) {
-            //dock Cyber: tiap menu punya kotak potong-sudut sendiri (terpisah); tombol MAIN di tengah, sedikit lebih tinggi
-            val cellShape = nevShape(16.dp)
+            //Cyber: nav pil di bawah tengah ala beranda baru: panah pindah halaman, tombol Beranda, pil nama halaman, tombol main kecil
+            data class Dest(val label: String, val icon: Int, val selected: Boolean, val go: () -> Unit)
+            val dests = listOfNotNull(
+                if (com.movtery.zalithlauncher.LiteMode.enabled) null
+                else Dest(stringResource(R.string.server_hub_title), R.drawable.ic_dns_outlined, inServerHubScreen) { toServerHubScreen() },
+                Dest(stringResource(R.string.terracotta), R.drawable.ic_group_filled, inMultiplayerScreen) { toMultiplayerScreen() },
+                Dest(stringResource(R.string.donate_menu), R.drawable.ic_favorite_filled, inDonateScreen) { toDonateScreen() },
+                Dest(stringResource(R.string.generic_download), R.drawable.ic_download_2_filled, inDownloadScreen) { toDownloadScreen() },
+                Dest(stringResource(R.string.generic_setting), R.drawable.ic_settings_filled, inSettingsScreen) { toSettingsScreen() },
+                Dest("File", R.drawable.ic_folder_filled, false) { openFileManager() },
+            )
+            val cur = dests.indexOfFirst { it.selected }
             val neon = MaterialTheme.colorScheme.primary
-            val cellBorder = BorderStroke(1.dp, NevRed.Outline)
-            val cell: @Composable (@Composable () -> Unit) -> Unit = { content ->
-                Box(
-                    modifier = Modifier
-                        .background(NevRed.Panel.glassAlpha(0.92f), cellShape)
-                        .border(cellBorder, cellShape)
-                ) { content() }
+            val glass = Color(0xFF05080F).copy(alpha = 0.62f)
+            val goTo: (Int) -> Unit = { d ->
+                val n = dests.size
+                val next = if (cur < 0) (if (d > 0) 0 else n - 1) else (cur + d + n) % n
+                dests[next].go()
             }
             Box(
-                modifier = modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                modifier = modifier.padding(horizontal = 10.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.Bottom
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    cell {
-                        SideRailItem(
-                            selected = inHomeScreen,
-                            painter = painterResource(R.drawable.ic_home_filled),
-                            text = stringResource(R.string.hero_nav_home),
-                            onClick = { if (!inHomeScreen) toHomeScreen() }
-                        )
-                    }
-                    cell {
-                        SideRailItem(
-                            selected = false,
-                            painter = painterResource(R.drawable.ic_folder_filled),
-                            text = "File",
-                            onClick = openFileManager
-                        )
-                    }
-                    if (!com.movtery.zalithlauncher.LiteMode.enabled) cell {
-                        SideRailItem(
-                            selected = inServerHubScreen,
-                            painter = painterResource(R.drawable.ic_dns_outlined),
-                            text = stringResource(R.string.server_hub_title),
-                            onClick = { if (!inServerHubScreen) toServerHubScreen() }
-                        )
-                    }
-                    cell {
-                        SideRailItem(
-                            selected = inMultiplayerScreen,
-                            painter = painterResource(R.drawable.ic_group_filled),
-                            text = stringResource(R.string.terracotta),
-                            onClick = { if (!inMultiplayerScreen) toMultiplayerScreen() }
-                        )
-                    }
-                    if (onPlay != null) {
-                        //MAIN: warna mengikuti tema launcher, lebih tinggi dari menu lain tapi tidak terlalu
-                        val playShape = nevShape(18.dp)
-                        Column(
-                            modifier = Modifier
-                                .width(96.dp)
-                                .height(84.dp)
-                                .clip(playShape)
-                                .background(Brush.verticalGradient(listOf(neon, MaterialTheme.colorScheme.tertiary)))
-                                .border(1.5.dp, neon.copy(alpha = 0.9f), playShape)
-                                .clickable(onClick = onPlay),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
+                    com.movtery.zalithlauncher.ui.screens.content.CyberRoundButton(R.drawable.ic_keyboard_arrow_left, glass, neon, onClick = { goTo(-1) })
+                    com.movtery.zalithlauncher.ui.screens.content.CyberRoundButton(R.drawable.ic_home_filled, glass, neon, onClick = { if (!inHomeScreen) toHomeScreen() })
+                    Row(
+                        modifier = Modifier
+                            .width(190.dp)
+                            .height(38.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(neon.copy(alpha = 0.25f))
+                            .border(1.dp, neon.copy(alpha = 0.75f), androidx.compose.foundation.shape.CircleShape),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        val d = dests.getOrNull(cur)
+                        if (d != null) {
                             Icon(
-                                modifier = Modifier.size(32.dp),
-                                painter = painterResource(R.drawable.ic_play_arrow_filled),
+                                modifier = Modifier.size(16.dp),
+                                painter = painterResource(d.icon),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary
+                                tint = neon
                             )
-                            Text(
-                                text = stringResource(R.string.main_play).uppercase(),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                maxLines = 1
-                            )
+                            Spacer(Modifier.width(8.dp))
                         }
-                    }
-                    cell {
-                        SideRailItem(
-                            selected = inDonateScreen,
-                            painter = painterResource(R.drawable.ic_favorite_filled),
-                            text = stringResource(R.string.donate_menu),
-                            onClick = { if (!inDonateScreen) toDonateScreen() }
+                        Text(
+                            text = d?.label ?: stringResource(R.string.hero_nav_home),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
-                    cell {
-                        SideRailItem(
-                            selected = inDownloadScreen,
-                            painter = painterResource(R.drawable.ic_download_2_filled),
-                            text = stringResource(R.string.generic_download),
-                            onClick = { if (!inDownloadScreen) toDownloadScreen() }
-                        )
-                    }
-                    cell {
-                        SideRailItem(
-                            selected = inSettingsScreen,
-                            painter = painterResource(R.drawable.ic_settings_filled),
-                            text = stringResource(R.string.generic_setting),
-                            onClick = { if (!inSettingsScreen) toSettingsScreen() }
-                        )
+                    com.movtery.zalithlauncher.ui.screens.content.CyberRoundButton(R.drawable.ic_keyboard_arrow_right, glass, neon, onClick = { goTo(1) })
+                    if (onPlay != null) {
+                        com.movtery.zalithlauncher.ui.screens.content.CyberRoundButton(R.drawable.ic_play_arrow_filled, glass, neon, onClick = onPlay)
                     }
                 }
             }

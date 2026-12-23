@@ -250,3 +250,24 @@ fun Modifier.cyberFrame(): Modifier = composed {
         drawLine(a, Offset(w, h), Offset(w, h - len), sw)
     }
 }
+
+/** Bingkai HUD satu layar penuh Cyber: garis tipis atas/bawah + penanda sudut neon (mentok tepi layar). */
+fun Modifier.cyberScreenFrame(): Modifier = composed {
+    val primary = MaterialTheme.colorScheme.primary
+    drawBehind {
+        val inset = 8.dp.toPx()
+        val len = 22.dp.toPx()
+        val w = 2.dp.toPx()
+        val line = primary.copy(alpha = 0.45f)
+        drawLine(line, Offset(inset, inset), Offset(size.width - inset, inset), 1.dp.toPx())
+        drawLine(line, Offset(inset, size.height - inset), Offset(size.width - inset, size.height - inset), 1.dp.toPx())
+        fun corner(x: Float, y: Float, dx: Float, dy: Float) {
+            drawLine(primary, Offset(x, y), Offset(x + dx * len, y), w)
+            drawLine(primary, Offset(x, y), Offset(x, y + dy * len), w)
+        }
+        corner(inset, inset, 1f, 1f)
+        corner(size.width - inset, inset, -1f, 1f)
+        corner(inset, size.height - inset, 1f, -1f)
+        corner(size.width - inset, size.height - inset, -1f, -1f)
+    }
+}

@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.filemanager.ui
 
 import com.movtery.zalithlauncher.ui.theme.cyberBackdrop
+import com.movtery.zalithlauncher.ui.theme.cyberScreenFrame
 import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import androidx.compose.ui.graphics.Color
 import android.graphics.BitmapFactory
@@ -175,7 +176,7 @@ fun FileManagerRootScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(fmBackgroundColor())
-                            .then(if (LocalNevStyle.current.cyber) Modifier.cyberBackdrop() else Modifier),
+                            .then(if (LocalNevStyle.current.cyber) Modifier.cyberBackdrop(grid = false).cyberScreenFrame() else Modifier),
                         color = Color.Transparent,
                         contentColor = fmOnBackgroundColor(),
                     ) {
