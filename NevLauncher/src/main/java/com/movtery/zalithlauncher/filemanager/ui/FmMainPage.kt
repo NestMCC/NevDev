@@ -233,7 +233,7 @@ fun FmMainPage(
                 )
             }
             if (cyberTop) {
-                //Cyber: tombol aksi (Kembali, Maju, Buat Baru, Induk) di atas, mendatar rata kanan; daftar berkas ke bawah
+                //Cyber: tombol aksi (Kembali, Maju, Buat Baru, Induk) di atas, mendatar rata kiri; daftar berkas ke bawah
                 Column(
                     modifier = Modifier
                         .fillMaxSize()

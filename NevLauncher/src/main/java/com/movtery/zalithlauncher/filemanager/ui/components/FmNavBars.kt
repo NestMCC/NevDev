@@ -202,12 +202,12 @@ fun FmNavRail(
         }
     }
     if (horizontal) {
-        //Cyber: tombol aksi mendatar di atas daftar, rata ke kanan
+        //Cyber: tombol aksi mendatar di atas daftar, rata ke kiri
         Row(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             railItems()
