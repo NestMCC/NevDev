@@ -884,25 +884,27 @@ private fun customLight(
 
 /** Skema gelap solid rata untuk warna utama [base]: semua permukaan satu warna, tanpa gradasi. */
 private fun solidDark(base: Color): ColorScheme {
-    val bg = androidx.compose.ui.graphics.lerp(Color.Black, base, 0.16f)
-    fun step(f: Float) = androidx.compose.ui.graphics.lerp(bg, base, f)
+    //permukaan (menu, tab, kelola akun, panel) satu warna rata yang JELAS bernuansa warna pilihan, bukan hampir hitam
+    fun tone(f: Float) = androidx.compose.ui.graphics.lerp(Color.Black, base, f)
+    val bg = tone(0.34f)
+    val panel = tone(0.42f)
     val onBase = if (base.luminance() > 0.5f) Color.Black else Color.White
     return darkColorScheme(
         primary = base, onPrimary = onBase,
-        primaryContainer = step(0.30f), onPrimaryContainer = Color.White,
+        primaryContainer = tone(0.60f), onPrimaryContainer = Color.White,
         secondary = base, onSecondary = onBase,
-        secondaryContainer = step(0.22f), onSecondaryContainer = Color.White,
+        secondaryContainer = tone(0.55f), onSecondaryContainer = Color.White,
         tertiary = base, onTertiary = onBase,
-        tertiaryContainer = step(0.22f), onTertiaryContainer = Color.White,
+        tertiaryContainer = tone(0.55f), onTertiaryContainer = Color.White,
         background = bg, onBackground = Color.White,
         surface = bg, onSurface = Color.White,
-        surfaceVariant = step(0.10f), onSurfaceVariant = Color.White.copy(alpha = 0.75f),
+        surfaceVariant = panel, onSurfaceVariant = Color.White.copy(alpha = 0.80f),
         surfaceTint = base,
-        surfaceDim = bg, surfaceBright = step(0.12f),
-        surfaceContainerLowest = bg, surfaceContainerLow = step(0.04f),
-        surfaceContainer = step(0.07f), surfaceContainerHigh = step(0.10f),
-        surfaceContainerHighest = step(0.13f),
-        outline = base.copy(alpha = 0.7f), outlineVariant = step(0.35f),
+        surfaceDim = bg, surfaceBright = tone(0.50f),
+        surfaceContainerLowest = bg, surfaceContainerLow = panel,
+        surfaceContainer = panel, surfaceContainerHigh = tone(0.46f),
+        surfaceContainerHighest = tone(0.50f),
+        outline = base.copy(alpha = 0.8f), outlineVariant = tone(0.70f),
     )
 }
 
