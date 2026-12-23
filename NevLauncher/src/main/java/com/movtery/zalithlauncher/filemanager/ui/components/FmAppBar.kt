@@ -93,17 +93,7 @@ fun FmAppBar(
     val neon = MaterialTheme.colorScheme.primary
     val neonEnd = MaterialTheme.colorScheme.tertiary
     TopAppBar(
-        modifier = if (LocalNevStyle.current.cyber) {
-            Modifier.drawBehind {
-                val y = size.height - 1.dp.toPx()
-                drawLine(
-                    brush = Brush.horizontalGradient(listOf(neon, neonEnd, Color.Transparent)),
-                    start = Offset(0f, y),
-                    end = Offset(size.width, y),
-                    strokeWidth = 1.5.dp.toPx()
-                )
-            }
-        } else Modifier,
+        //Cyber: tanpa garis neon lurus di bawah bar; bingkai HUD layar penuh sudah ada di akar layar
         colors = fmTopbarColors(),
         title = {
             Column(

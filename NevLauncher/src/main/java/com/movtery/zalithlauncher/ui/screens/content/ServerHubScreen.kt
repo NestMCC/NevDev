@@ -175,8 +175,12 @@ private fun ServerHubContent(
             .padding(horizontal = 12.dp)
     ) {
         Text(
-            text = stringResource(R.string.server_hub_title),
-            style = MaterialTheme.typography.titleLarge
+            text = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+                stringResource(R.string.server_hub_title).uppercase()
+            } else stringResource(R.string.server_hub_title),
+            style = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+                MaterialTheme.typography.titleLarge.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(4f, androidx.compose.ui.unit.TextUnitType.Sp))
+            } else MaterialTheme.typography.titleLarge
         )
         Text(
             text = stringResource(R.string.server_hub_subtitle),
@@ -286,7 +290,9 @@ private fun ServerHubContent(
                 LazyVerticalGrid(
                     modifier = Modifier.fillMaxSize(),
                     //Hero: kartu panjang satu kolom (baris penuh); gaya lain tetap grid
-                    columns = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 250.dp),
+                    columns = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) GridCells.Fixed(1)
+                    else if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) GridCells.Adaptive(minSize = 180.dp)
+                    else GridCells.Adaptive(minSize = 250.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 8.dp)
@@ -516,7 +522,9 @@ private fun ServerHubCard(
     BackgroundCard(
         modifier = Modifier.fillMaxWidth(),
         influencedByBackground = false,
-        shape = RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(22.dp, 20.dp)),
+        shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+            androidx.compose.foundation.shape.CutCornerShape(topStart = 14.dp, bottomEnd = 14.dp)
+        } else RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(22.dp, 20.dp)),
         border = NevCardBorder
     ) {
         Column(
