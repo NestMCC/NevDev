@@ -154,17 +154,11 @@ fun FmNavRail(
     onSelectAll: () -> Unit,
     onClearSelection: () -> Unit,
     onRangeSelectHelp: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    horizontal: Boolean = false
 ) {
     val listScroll = rememberScrollState()
-    Column(
-        modifier
-            .fillMaxHeight()
-            .padding(vertical = 8.dp)
-            .verticalScroll(listScroll),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val railItems: @Composable () -> Unit = {
         if (multiSelect) {
             RailItem(
                 icon = painterResource(R.drawable.ic_select_all),
@@ -205,6 +199,29 @@ fun FmNavRail(
                 onClick = onParent,
                 enabled = canParent
             )
+        }
+    }
+    if (horizontal) {
+        //Cyber: tombol aksi mendatar di atas daftar, rata ke kanan
+        Row(
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            railItems()
+        }
+    } else {
+        Column(
+            modifier
+                .fillMaxHeight()
+                .padding(vertical = 8.dp)
+                .verticalScroll(listScroll),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            railItems()
         }
     }
 }

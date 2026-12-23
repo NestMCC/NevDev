@@ -204,12 +204,8 @@ fun FmMainPage(
         contentColor = fmOnBackgroundColor(),
     ) { inner ->
         if (isLandscape) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(inner)
-            ) {
-                // 侧边操作栏
+            val cyberTop = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+            val navRail: @Composable (Boolean) -> Unit = { horizontal ->
                 FmNavRail(
                     multiSelect = uiState.multiSelect,
                     canParent = uiState.canBack,
@@ -221,23 +217,49 @@ fun FmMainPage(
                     onClearSelection = { vm.clearSelection() },
                     onRangeSelectHelp = { updateOperation(FmOperation.RangeSelectHelp) },
                     canBack = uiState.canNavigateBack,
-                    canForward = uiState.canNavigateForward
+                    canForward = uiState.canNavigateForward,
+                    horizontal = horizontal
                 )
-                // 文件项列表
-                Box(
+            }
+            val listContent: @Composable () -> Unit = {
+                MainContent(
+                    uiState = uiState,
+                    vm = vm,
+                    updateOperation = updateOperation,
+                    onOpenEditor = onOpenEditor,
+                    listState = listState,
+                    gridState = gridState,
+                    contentAlpha = contentAlpha
+                )
+            }
+            if (cyberTop) {
+                //Cyber: tombol aksi (Kembali, Maju, Buat Baru, Induk) di atas, mendatar rata kanan; daftar berkas ke bawah
+                Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
+                        .fillMaxSize()
+                        .padding(inner)
                 ) {
-                    MainContent(
-                        uiState = uiState,
-                        vm = vm,
-                        updateOperation = updateOperation,
-                        onOpenEditor = onOpenEditor,
-                        listState = listState,
-                        gridState = gridState,
-                        contentAlpha = contentAlpha
-                    )
+                    Box(modifier = Modifier.fillMaxWidth()) { navRail(true) }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) { listContent() }
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(inner)
+                ) {
+                    // 侧边操作栏
+                    navRail(false)
+                    // 文件项列表
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    ) { listContent() }
                 }
             }
         } else {
