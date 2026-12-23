@@ -239,7 +239,7 @@ fun GameMenuSubscreen(
                                 .fillMaxWidth()
                                 .clip(tabShape)
                                 .border(1.dp, if (selected) NevRed.OutlineBright else Color.Transparent, tabShape)
-                                .background(if (selected) NevRed.solid(NevRed.SurfaceHigh) else Color.Transparent)
+                                .then(if (selected) Modifier.background(NevRed.solid(NevRed.SurfaceHigh)) else Modifier)
                                 .clickable { onControlMenuTabChange(index) }
                                 .padding(horizontal = 10.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
