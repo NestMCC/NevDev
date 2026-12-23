@@ -289,7 +289,7 @@ fun MainScreen(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (bottomDock) Modifier.cyberBackdrop() else Modifier)
+                .then(if (bottomDock) Modifier.cyberBackdrop(grid = !inLauncherScreen) else Modifier)
         ) {
         if (railSide == NavRailSide.START && !bottomDock && !heroLayout) rail()
         Column(

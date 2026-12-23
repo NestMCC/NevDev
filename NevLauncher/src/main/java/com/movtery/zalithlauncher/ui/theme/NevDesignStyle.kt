@@ -188,28 +188,30 @@ fun nevShape(radius: Dp): Shape {
  * Latar Cyber: garis grid tipis, scanline CRT, dan cahaya neon di dua sudut layar.
  * Digambar di belakang seluruh isi layar.
  */
-fun Modifier.cyberBackdrop(): Modifier = composed {
+fun Modifier.cyberBackdrop(grid: Boolean = true): Modifier = composed {
     val c = MaterialTheme.colorScheme.primary
     val c2 = MaterialTheme.colorScheme.tertiary
     drawBehind {
-        val gridColor = c.copy(alpha = 0.07f)
-        val step = 36.dp.toPx()
-        var x = 0f
-        while (x < size.width) {
-            drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), 1f)
-            x += step
-        }
-        var y = 0f
-        while (y < size.height) {
-            drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 1f)
-            y += step
-        }
-        val scan = Color.Black.copy(alpha = 0.10f)
-        val scanStep = 6.dp.toPx()
-        var sy = 0f
-        while (sy < size.height) {
-            drawLine(scan, Offset(0f, sy), Offset(size.width, sy), 1f)
-            sy += scanStep
+        if (grid) {
+            val gridColor = c.copy(alpha = 0.07f)
+            val step = 36.dp.toPx()
+            var x = 0f
+            while (x < size.width) {
+                drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), 1f)
+                x += step
+            }
+            var y = 0f
+            while (y < size.height) {
+                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 1f)
+                y += step
+            }
+            val scan = Color.Black.copy(alpha = 0.10f)
+            val scanStep = 6.dp.toPx()
+            var sy = 0f
+            while (sy < size.height) {
+                drawLine(scan, Offset(0f, sy), Offset(size.width, sy), 1f)
+                sy += scanStep
+            }
         }
         drawRect(
             Brush.radialGradient(
