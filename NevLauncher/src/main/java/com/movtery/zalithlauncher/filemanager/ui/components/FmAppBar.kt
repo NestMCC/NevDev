@@ -146,7 +146,9 @@ fun FmAppBar(
                     )
                 }
             }
-            IconButton(onClick = { menuExpanded = true }) {
+            //Cyber landscape: isi menu ⋮ dipindah ke baris tombol di atas daftar (FmCyberActions)
+            val moreInline = LocalNevStyle.current.cyber && isLandscape
+            if (!moreInline) IconButton(onClick = { menuExpanded = true }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_more_vert),
                     contentDescription = stringResource(R.string.generic_more)
@@ -154,7 +156,7 @@ fun FmAppBar(
             }
 
             // 下拉菜单
-            DropdownMenu(
+            if (!moreInline) DropdownMenu(
                 expanded = menuExpanded,
                 onDismissRequest = {
                     menuExpanded = false
@@ -438,4 +440,76 @@ private fun SortMenuItem(
             onSortChange(candidate)
         }
     )
+}
+
+
+/**
+ * Cyber (landscape): semua isi menu ⋮ sebagai tombol bulat neon, dipasang sejajar dengan
+ * Kembali/Maju/Buat Baru/Induk di sisi kanan. Fungsinya sama persis dengan menu ⋮.
+ */
+@Composable
+fun FmCyberActions(
+    multiSelect: Boolean,
+    showHidden: Boolean,
+    searchEnabled: Boolean,
+    sortConfig: SortConfig,
+    onRefresh: () -> Unit,
+    onImportFile: () -> Unit,
+    onImportDir: () -> Unit,
+    onBrowseExternal: () -> Unit,
+    onSearch: () -> Unit,
+    onSortChange: (SortConfig) -> Unit,
+    onToggleHidden: () -> Unit,
+    onOpenTrash: () -> Unit,
+    onExit: () -> Unit
+) {
+    var sortExpanded by remember { mutableStateOf(false) }
+    RailItem(painterResource(R.drawable.ic_refresh), R.string.generic_refresh, onRefresh)
+    RailItem(painterResource(R.drawable.ic_text_snippet_filled), R.string.fm_import_file, onImportFile, enabled = !multiSelect)
+    RailItem(painterResource(R.drawable.ic_create_new_folder_filled), R.string.fm_import_dir, onImportDir, enabled = !multiSelect)
+    RailItem(painterResource(R.drawable.ic_document_search_filled), R.string.fm_browse_external_short, onBrowseExternal)
+    RailItem(painterResource(R.drawable.ic_search), R.string.generic_search, onSearch, enabled = searchEnabled)
+    androidx.compose.foundation.layout.Box {
+        RailItem(painterResource(R.drawable.ic_sort), R.string.sort_by_short, { sortExpanded = true })
+        DropdownMenu(
+            expanded = sortExpanded,
+            onDismissRequest = { sortExpanded = false },
+            shape = MaterialTheme.shapes.large,
+            containerColor = fmMenuContainerColor(),
+            tonalElevation = 0.dp,
+            border = fmMenuBorder(),
+            shadowElevation = 12.dp
+        ) {
+            SortMenuItem(R.string.fm_sort_name, sortConfig.copy(field = FmConfig.SortField.NAME), sortConfig, onSortChange)
+            SortMenuItem(R.string.fm_sort_size, sortConfig.copy(field = FmConfig.SortField.SIZE), sortConfig, onSortChange)
+            SortMenuItem(R.string.fm_sort_modified, sortConfig.copy(field = FmConfig.SortField.MODIFIED), sortConfig, onSortChange)
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.fm_sort_ascending)) },
+                trailingIcon = {
+                    Row {
+                        Spacer(Modifier.width(12.dp))
+                        Checkbox(checked = sortConfig.ascending, onCheckedChange = { onSortChange(sortConfig.copy(ascending = it)) })
+                    }
+                },
+                onClick = { onSortChange(sortConfig.copy(ascending = !sortConfig.ascending)) }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.fm_sort_folder_first)) },
+                trailingIcon = {
+                    Row {
+                        Spacer(Modifier.width(12.dp))
+                        Checkbox(checked = sortConfig.folderFirst, onCheckedChange = { onSortChange(sortConfig.copy(folderFirst = it)) })
+                    }
+                },
+                onClick = { onSortChange(sortConfig.copy(folderFirst = !sortConfig.folderFirst)) }
+            )
+        }
+    }
+    RailItem(
+        painterResource(if (showHidden) R.drawable.ic_visibility_outlined else R.drawable.ic_visibility_off_outlined),
+        R.string.fm_show_hidden_short,
+        onToggleHidden
+    )
+    RailItem(painterResource(R.drawable.ic_delete_filled), R.string.fm_trash, onOpenTrash)
+    RailItem(painterResource(R.drawable.ic_exit_to_app), R.string.fm_exit, onExit)
 }

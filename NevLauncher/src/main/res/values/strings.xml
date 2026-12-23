@@ -3455,4 +3455,7 @@
     <string name="cyber_home_playing_as">Playing as %1$s</string>
     <string name="cyber_home_customize">Change skin</string>
     <string name="cyber_home_disclaimer">Not an official Mojang or Microsoft product</string>
+    <string name="fm_browse_external_short">Browse</string>
+    <string name="sort_by_short">Sort</string>
+    <string name="fm_show_hidden_short">Hidden</string>
 </resources>

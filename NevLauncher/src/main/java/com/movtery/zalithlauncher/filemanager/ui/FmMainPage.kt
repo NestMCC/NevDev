@@ -219,7 +219,26 @@ fun FmMainPage(
                     onRangeSelectHelp = { updateOperation(FmOperation.RangeSelectHelp) },
                     canBack = uiState.canNavigateBack,
                     canForward = uiState.canNavigateForward,
-                    horizontal = horizontal
+                    horizontal = horizontal,
+                    extra = if (horizontal) {
+                        {
+                            com.movtery.zalithlauncher.filemanager.ui.components.FmCyberActions(
+                                multiSelect = uiState.multiSelect,
+                                showHidden = uiState.showHidden,
+                                searchEnabled = !searchUi.running,
+                                sortConfig = uiState.sortConfig,
+                                onRefresh = { vm.refresh() },
+                                onImportFile = { vm.showImportFilesDialog() },
+                                onImportDir = { vm.showImportDirDialog() },
+                                onBrowseExternal = { vm.browseInExternalManager() },
+                                onSearch = { vm.showSearchDialog() },
+                                onSortChange = { vm.setSortConfig(it) },
+                                onToggleHidden = { vm.toggleHidden() },
+                                onOpenTrash = onOpenTrash,
+                                onExit = onExit
+                            )
+                        }
+                    } else null
                 )
             }
             val listContent: @Composable () -> Unit = {

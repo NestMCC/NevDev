@@ -141,6 +141,7 @@ fun FmBottomBar(
 }
 
 /** 横屏布局的侧边导航栏 */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FmNavRail(
     multiSelect: Boolean,
@@ -155,7 +156,8 @@ fun FmNavRail(
     onClearSelection: () -> Unit,
     onRangeSelectHelp: () -> Unit,
     modifier: Modifier = Modifier,
-    horizontal: Boolean = false
+    horizontal: Boolean = false,
+    extra: (@Composable () -> Unit)? = null
 ) {
     val listScroll = rememberScrollState()
     val railItems: @Composable () -> Unit = {
@@ -202,15 +204,27 @@ fun FmNavRail(
         }
     }
     if (horizontal) {
-        //Cyber: tombol aksi mendatar di atas daftar, rata ke kiri
-        Row(
+        //Cyber: tombol aksi mendatar di atas daftar; navigasi di kiri, aksi menu (extra) di kanan
+        androidx.compose.foundation.layout.FlowRow(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            railItems()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                railItems()
+            }
+            if (extra != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    extra()
+                }
+            }
         }
     } else {
         Column(
@@ -231,7 +245,7 @@ fun FmNavRail(
  * Gaya Cyber: label huruf kapital dan bingkai neon tipis.
  */
 @Composable
-private fun RailItem(
+internal fun RailItem(
     icon: Painter,
     labelRes: Int,
     onClick: () -> Unit,
