@@ -39,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -119,23 +117,6 @@ fun CyberHome(
         modifier = modifier
             .fillMaxSize()
             .animated(ctx)
-            .drawBehind {
-                //bingkai HUD: garis tipis atas/bawah + penanda sudut
-                val inset = 8.dp.toPx()
-                val len = 22.dp.toPx()
-                val w = 2.dp.toPx()
-                val line = primary.copy(alpha = 0.45f)
-                drawLine(line, Offset(inset, inset), Offset(size.width - inset, inset), 1.dp.toPx())
-                drawLine(line, Offset(inset, size.height - inset), Offset(size.width - inset, size.height - inset), 1.dp.toPx())
-                fun corner(x: Float, y: Float, dx: Float, dy: Float) {
-                    drawLine(primary, Offset(x, y), Offset(x + dx * len, y), w)
-                    drawLine(primary, Offset(x, y), Offset(x, y + dy * len), w)
-                }
-                corner(inset, inset, 1f, 1f)
-                corner(size.width - inset, inset, -1f, 1f)
-                corner(inset, size.height - inset, 1f, -1f)
-                corner(size.width - inset, size.height - inset, -1f, -1f)
-            }
     ) {
         //peredam gelap di bawah agar menu dan teks tetap terbaca di atas gambar apa pun
         Box(
@@ -148,11 +129,11 @@ fun CyberHome(
 
         //tengah atas: logo + nama
         Column(
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 18.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(132.dp),
                 painter = painterResource(R.drawable.img_nev_logo),
                 contentDescription = null,
                 contentScale = ContentScale.Fit

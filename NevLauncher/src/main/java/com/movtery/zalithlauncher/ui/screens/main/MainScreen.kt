@@ -533,6 +533,8 @@ private fun <E: TitledNavKey> TopBar(
                             maxLines = 1
                         )
                     }
+                } else if (parent == null && LocalNevStyle.current.cyber) {
+                    //Cyber: logo + nama sudah ada di tengah beranda (CyberHome), jadi pojok kiri atas dikosongkan
                 } else if (parent == null) {
                     Row(
                         modifier = Modifier.offset(x = titleStartShift),
