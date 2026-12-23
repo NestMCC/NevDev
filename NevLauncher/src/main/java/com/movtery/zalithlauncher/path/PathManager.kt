@@ -175,6 +175,7 @@ class PathManager {
                 publicStorageFailed = true
                 return null
             }
+            com.movtery.zalithlauncher.game.storage.FreshInstallCleaner.cleanIfPending(context, publicDir)
             if (!migrateLegacyData(legacyDir, publicDir)) {
                 publicStorageFailed = true
                 return null

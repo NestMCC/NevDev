@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -123,7 +124,8 @@ fun VersionSettingsScreen(
                     isVisible = isVisible,
                     backStack = key.backStack,
                     versionsScreenKey = key.currentKey,
-                    modifier = Modifier.fillMaxWidth()
+                    //Bar tab selebar isinya saja (garis berhenti di tab terakhir)
+                    modifier = Modifier
                 )
 
                 NavigationUI(
@@ -190,6 +192,7 @@ private fun TabMenu(
             .padding(top = 8.dp)
             .animated(ctx, from = AnimatedDirection.Top)
             .border(1.dp, com.movtery.zalithlauncher.ui.theme.NevRed.Outline)
+            .background(androidx.compose.ui.graphics.Color.Black)
             .horizontalScroll(scrollState)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically

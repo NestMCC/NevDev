@@ -486,7 +486,7 @@ object AllSettings : SettingsRegistry() {
     /**
      * 启动器界面缩放（百分比）
      */
-    val launcherUiScale = intSetting("launcherUiScale", 100, 20..150)
+    val launcherUiScale = intSetting("launcherUiScale", 65, 20..150)
 
 
     /** Warna tombol kontrol (merah/oranye bawaan Nev) mengikuti tema warna launcher */
@@ -515,7 +515,7 @@ object AllSettings : SettingsRegistry() {
     /** Versi Minecraft dari versi yang sedang dipilih (ditulis proses utama, dibaca proses Pengelola File yang terpisah). */
     val currentMinecraftVersion = stringSetting("currentMinecraftVersion", "")
 
-    val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 65, 20..100)
+    val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 20, 20..100)
 
     /**
      * 启动器视频背景音量

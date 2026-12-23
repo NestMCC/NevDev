@@ -91,7 +91,8 @@ object ComponentInstaller {
      * tiap Java yang terpasang memakai ratusan MB). Yang sudah terpasang tetap diperbarui.
      */
     private fun InstallableItem.isDeferred(): Boolean =
-        state.value == InstallableItem.State.NOT_STARTED &&
+        com.movtery.zalithlauncher.LiteMode.enabled &&
+            state.value == InstallableItem.State.NOT_STARTED &&
             Jre.entries.any { it.jreName == name && it != Jre.JRE_8 }
 
     private fun relevantItems(): List<InstallableItem> = _items.filter { !it.isDeferred() }

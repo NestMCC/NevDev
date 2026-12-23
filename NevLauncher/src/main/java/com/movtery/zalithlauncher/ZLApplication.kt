@@ -62,6 +62,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         GlobalContext = this
+        com.movtery.zalithlauncher.game.storage.FreshInstallCleaner.detect(this)
         TLSSecurity.install()
         refreshContext(this)
         //初始化任务保活控制器，需在任何任务开始前完成初始化
