@@ -4,6 +4,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -66,7 +71,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 private class CyberMenuItem(val iconRes: Int, val label: String, val onClick: () -> Unit)
 
 /**
- * Beranda tema Cyber ala menu utama klien game: logo di tengah atas, karusel menu berpil
+ * Beranda tema Cyber ala menu utama klien game: logo + nama di kiri atas, karusel menu berpil
  * (panah kiri/kanan) di bawah tengah, baris ikon kecil + pilihan versi, pratinjau pemain di kanan,
  * dan bingkai sudut HUD. Menu karusel menggantikan dock bawah di beranda.
  */
@@ -108,6 +113,8 @@ fun CyberHome(
     var index by rememberSaveable { mutableStateOf(0) }
     val safeIndex = index.coerceIn(0, items.lastIndex)
     var direction by remember { mutableStateOf(1) }
+    //usap ke atas = semua menu terbuka sejajar; usap ke bawah = kembali ke karusel
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val step: (Int) -> Unit = { d ->
         direction = d
         index = (safeIndex + d + items.size) % items.size
@@ -127,20 +134,21 @@ fun CyberHome(
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
         )
 
-        //tengah atas: logo + nama
-        Column(
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        //kiri atas: logo + nama di sampingnya
+        Row(
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 26.dp, top = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Image(
-                modifier = Modifier.size(132.dp),
+                modifier = Modifier.size(48.dp),
                 painter = painterResource(R.drawable.img_nev_logo),
                 contentDescription = null,
                 contentScale = ContentScale.Fit
             )
             Text(
                 text = "NEV LAUNCHER",
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp,
                 color = Color.White
@@ -159,51 +167,73 @@ fun CyberHome(
             )
         }
 
-        //kanan tengah: pratinjau pemain + tombol ubah skin
-        Column(
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 36.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(
-                text = account?.username ?: stringResource(R.string.account_add_new_account),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Box(
-                modifier = Modifier
-                    .clip(chipShape)
-                    .background(glass)
-                    .border(neon, chipShape)
-                    .clickable(onClick = toAccountManageScreen)
-                    .padding(8.dp)
-            ) {
-                account?.let { PlayerFace(account = it, avatarSize = 96.dp, refreshKey = refreshWardrobe) }
-                    ?: Spacer(Modifier.size(96.dp))
-            }
-            Text(
-                modifier = Modifier
-                    .clip(chipShape)
-                    .background(glass)
-                    .border(neon, chipShape)
-                    .clickable(onClick = toAccountManageScreen)
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                text = stringResource(R.string.cyber_home_customize),
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White
-            )
-        }
-
         //bawah tengah: karusel menu + titik + baris ikon/versi
         Column(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 18.dp)
+                .pointerInput(items.size) {
+                    var dx = 0f
+                    var dy = 0f
+                    detectDragGestures(
+                        onDragStart = { dx = 0f; dy = 0f },
+                        onDragEnd = {
+                            val t = 48f
+                            if (kotlin.math.abs(dy) > kotlin.math.abs(dx)) {
+                                if (dy < -t) expanded = true else if (dy > t) expanded = false
+                            } else if (!expanded) {
+                                if (dx < -t) step(1) else if (dx > t) step(-1)
+                            }
+                        },
+                        onDrag = { change, drag ->
+                            change.consume()
+                            dx += drag.x
+                            dy += drag.y
+                        }
+                    )
+                }
+                .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(
+            if (expanded) {
+                //semua menu sejajar dalam satu baris (bisa digeser bila layar sempit)
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items.forEach { item ->
+                        Row(
+                            modifier = Modifier
+                                .height(42.dp)
+                                .clip(CircleShape)
+                                .background(glass)
+                                .border(neon, CircleShape)
+                                .clickable(onClick = item.onClick)
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(18.dp),
+                                painter = painterResource(item.iconRes),
+                                contentDescription = null,
+                                tint = primary
+                            )
+                            Text(
+                                text = item.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            } else Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -248,7 +278,7 @@ fun CyberHome(
                 CyberRoundButton(R.drawable.ic_keyboard_arrow_right, glass, primary) { step(1) }
             }
             //titik penunjuk posisi menu
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (!expanded) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 items.indices.forEach { i ->
                     Box(
                         modifier = Modifier

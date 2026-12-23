@@ -174,13 +174,10 @@ private fun ServerHubContent(
             .fillMaxSize()
             .padding(horizontal = 12.dp)
     ) {
-        Text(
-            text = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
-                stringResource(R.string.server_hub_title).uppercase()
-            } else stringResource(R.string.server_hub_title),
-            style = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
-                MaterialTheme.typography.titleLarge.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(4f, androidx.compose.ui.unit.TextUnitType.Sp))
-            } else MaterialTheme.typography.titleLarge
+        //Cyber: judul sudah tampil di bar atas, jadi tidak diulang di sini
+        if (!com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) Text(
+            text = stringResource(R.string.server_hub_title),
+            style = MaterialTheme.typography.titleLarge
         )
         Text(
             text = stringResource(R.string.server_hub_subtitle),
@@ -200,7 +197,8 @@ private fun ServerHubContent(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                shape = CircleShape,
+                shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber)
+                    androidx.compose.foundation.shape.CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp) else CircleShape,
                 colors = nevTextFieldColors(),
                 placeholder = { Text(stringResource(R.string.server_hub_search_hint)) }
             )
@@ -232,7 +230,7 @@ private fun ServerHubContent(
             )
             OutlinedButton(
                 onClick = { favoritesOnly = !favoritesOnly },
-                shape = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
+                shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp) else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
                 border = BorderStroke(
                     width = if (favoritesOnly) 2.dp else 1.dp,
                     color = if (favoritesOnly) NevRed.OutlineBright else NevRed.Outline
@@ -246,7 +244,7 @@ private fun ServerHubContent(
             }
             OutlinedButton(
                 onClick = { showAdd = true },
-                shape = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
+                shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp) else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, NevRed.Outline),
                 colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.Black, contentColor = Color.White),
                 contentPadding = PaddingValues(horizontal = 12.dp)
@@ -353,9 +351,9 @@ private fun <T> FilterDropdown(
     Box {
         OutlinedButton(
             onClick = { expanded = true },
-            shape = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, NevRed.Outline),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.Black, contentColor = Color.White)
+            shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp) else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) MaterialTheme.colorScheme.primary.copy(alpha = 0.75f) else NevRed.Outline),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) Color(0xFF05080F).copy(alpha = 0.62f) else Color.Black, contentColor = Color.White)
         ) {
             Text(text = label, maxLines = 1)
             Icon(
