@@ -195,6 +195,8 @@ fun MainScreen(
     //beranda hero: layar penuh tanpa side rail; menu pindah jadi teks di bawah judul
     val heroLayout = AllSettings.launcherDesignStyle.state == com.movtery.zalithlauncher.ui.theme.DesignStyleType.HERO
     val heroHome = heroLayout && inLauncherScreen
+    //beranda Cyber memenuhi layar (bingkai mentok atas); bar judul menumpang di atasnya tanpa garis HUD
+    val cyberHome = LocalNevStyle.current.bottomDock && !heroLayout && inLauncherScreen
 
     val isBackgroundValid = LocalBackgroundViewModel.current?.isValid == true
     val launcherBackgroundOpacity = AllSettings.launcherBackgroundOpacity.state.toFloat() / 100f
@@ -303,7 +305,7 @@ fun MainScreen(
                     .fillMaxWidth()
                     .height(40.dp)
                     .then(
-                        if (bottomDock) {
+                        if (bottomDock && !inLauncherScreen) {
                             //garis HUD neon di bawah bilah judul + penanda sudut
                             Modifier.drawBehind {
                                 val y = size.height - 1.dp.toPx()
@@ -343,7 +345,7 @@ fun MainScreen(
                 },
             )
             }
-            if (!heroHome) {
+            if (!heroHome && !cyberHome) {
                 topBar()
                 if (heroLayout) {
                     HeroTextNav(
@@ -377,6 +379,10 @@ fun MainScreen(
                         modifyVersionViewModel = modifyVersionViewModel,
                         submitError = submitError
                     )
+                }
+
+                if (cyberHome) {
+                    Box(modifier = Modifier.align(Alignment.TopStart)) { topBar() }
                 }
 
                 if (heroHome) {

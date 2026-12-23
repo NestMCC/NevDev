@@ -148,7 +148,7 @@ fun CyberHome(
 
         //tengah atas: logo + nama
         Column(
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
@@ -169,7 +169,7 @@ fun CyberHome(
         //kanan atas: "Bermain sebagai ..." + chip versi tidak dipakai di sini; label kecil saja
         account?.let {
             Text(
-                modifier = Modifier.align(Alignment.TopEnd).padding(end = 22.dp, top = 16.dp).alpha(0.85f),
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 22.dp, top = 46.dp).alpha(0.85f),
                 text = stringResource(R.string.cyber_home_playing_as, it.username),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White,
