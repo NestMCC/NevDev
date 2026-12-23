@@ -230,6 +230,31 @@ fun LauncherScreen(
                         remove = NestedNavKey.VersionSettings::class,
                         screenKey = NormalNavKey.VersionsManager
                     )
+                },
+                toServerHubScreen = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        removes = backStackViewModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.ServerHub
+                    )
+                },
+                toMultiplayerScreen = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        removes = backStackViewModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Multiplayer
+                    )
+                },
+                toDonateScreen = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        removes = backStackViewModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Donate
+                    )
+                },
+                toDownloadScreen = { backStackViewModel.navigateToDownload() },
+                toSettingsScreen = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        removes = backStackViewModel.clearBeforeNavKeys,
+                        screenKey = backStackViewModel.settingsScreen
+                    )
                 }
             )
             return@BaseScreen

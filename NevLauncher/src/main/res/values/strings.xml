@@ -3452,4 +3452,7 @@
     <string name="settings_launcher_border_color_title">Panel border color</string>
     <string name="settings_launcher_border_color_summary">Border line color for panels and cards (default: follows the theme)</string>
     <string name="settings_launcher_panel_color_reset">Reset panel colors</string>
+    <string name="cyber_home_playing_as">Playing as %1$s</string>
+    <string name="cyber_home_customize">Change skin</string>
+    <string name="cyber_home_disclaimer">Not an official Mojang or Microsoft product</string>
 </resources>

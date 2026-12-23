@@ -1844,4 +1844,7 @@
     <string name="settings_launcher_border_color_title">Warna garis tepi panel</string>
     <string name="settings_launcher_border_color_summary">Warna garis tepi panel dan kartu (bawaan: mengikuti tema)</string>
     <string name="settings_launcher_panel_color_reset">Atur ulang warna panel</string>
+    <string name="cyber_home_playing_as">Bermain sebagai %1$s</string>
+    <string name="cyber_home_customize">Ubah skin</string>
+    <string name="cyber_home_disclaimer">Bukan produk resmi Mojang atau Microsoft</string>
 </resources>

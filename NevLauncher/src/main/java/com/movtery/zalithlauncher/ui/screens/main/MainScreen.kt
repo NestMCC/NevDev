@@ -410,7 +410,8 @@ fun MainScreen(
                 }
             }
 
-            if (bottomDock && !heroLayout) rail()
+            //beranda Cyber memakai karusel menu sendiri (CyberHome), jadi dock bawah hanya di layar lain
+            if (bottomDock && !heroLayout && !inLauncherScreen) rail()
         }
         if (railSide == NavRailSide.END && !bottomDock && !heroLayout) rail()
         }
