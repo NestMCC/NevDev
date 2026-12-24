@@ -17,6 +17,13 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.style.TextAlign
+import com.movtery.zalithlauncher.ui.components.CyberButton
+import com.movtery.zalithlauncher.ui.components.CyberPanel
+import com.movtery.zalithlauncher.ui.components.CyberHeader
+import com.movtery.zalithlauncher.ui.components.CyberDialog
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 
 import com.movtery.zalithlauncher.ui.theme.glassAlpha
@@ -490,6 +497,14 @@ fun LoginMenuDialog(
     onAddAuthServer: () -> Unit,
     onDeleteAuthServer: (server: AuthServer) -> Unit,
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        CyberLoginMenu(
+            onDismissRequest, onMicrosoftLogin, onLocalLogin, authServers,
+            onAuthServerLogin, onAddAuthServer, onDeleteAuthServer
+        )
+        return
+    }
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -1476,6 +1491,7 @@ sealed interface ChangeCape {
     ) : ChangeCape
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ChangeSkinDialog(
     account: Account,
@@ -1619,283 +1635,356 @@ fun ChangeSkinDialog(
         ChangeSkin.ResetSkin -> ArmModel.Classic
     }
 
-    Dialog(
-        onDismissRequest = onDismissRequest,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false
-        )
-    ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .padding(all = 16.dp)
-                .heightIn(max = rememberDialogMaxHeight())
-                .fillMaxHeight()
-                .fillMaxWidth(0.6f),
-            contentAlignment = Alignment.Center
-        ) {
-            NevGradientSurface(
-                modifier = Modifier
-                    .padding(all = 6.dp)
-                    .heightIn(min = (maxHeight * 0.85f).coerceAtMost(rememberDialogMaxHeight()))
-                    .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight())),
-                shape = nevShape(22.dp),
-                color = NevRed.PanelDeep,
-                contentColor = NevRed.OnPanel,
-                border = NevCardBorder,
-                shadowElevation = 6.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .weight(1f)
-                                .clip(MaterialTheme.shapes.large)
-                                .background(NevRed.Panel)
-                                .border(1.dp, NevRed.Outline, MaterialTheme.shapes.large),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            PetModelView(
-                                modifier = Modifier.fillMaxSize(),
-                                skin = previewSkin,
-                                cape = previewCape,
-                                arm = previewArm,
-                                animation = PetAnimation.Walking,
-                                animationSpeed = 0.8f,
-                                gazeEnabled = false
+    val applyChanges: () -> Unit = {
+        when (skinState) {
+            is ChangeSkin.ChangeSkinData -> {
+                onApplySkin(skinState.cacheFile, skinState.data.getModelType())
+            }
+
+            is ChangeSkin.ResetSkin -> {
+                onResetSkin()
+            }
+
+            ChangeSkin.None -> {}
+        }
+
+        if (capeState is ChangeCape.ChangeCapeData) {
+            onApplyCape(capeState.cape)
+        }
+    }
+
+    val skinActions: @Composable () -> Unit = {
+        //更换皮肤：选择皮肤图片文件
+        when (skinState) {
+            ChangeSkin.None, ChangeSkin.ResetSkin -> {
+                SkinActionRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.account_change_skin),
+                    icon = {
+                        if (isImportingSkin) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(
+                                modifier = Modifier.size(22.dp),
+                                painter = painterResource(R.drawable.ic_upload),
+                                contentDescription = null
                             )
                         }
+                    },
+                    onClick = {
+                        skinPicker.launch(arrayOf("image/png"))
+                    },
+                    enabled = !isImportingSkin
+                )
+            }
 
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+            is ChangeSkin.ChangeSkinData -> {
+                val model = skinState.data.getModelTypeNullable()
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_change_skin_arm_style),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    //选择样式
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        //粗臂
+                        RadioCard(
+                            selected = model == SkinModelType.STEVE,
+                            enabled = skinState.data !is SkinModel.Rejected,
+                            text = stringResource(R.string.account_change_skin_arm_wide),
+                            onClick = {
+                                onSkinStateChange(
+                                    skinState.copy(
+                                        data = SkinModel.Model(SkinModelType.STEVE)
+                                    )
+                                )
+                            }
+                        )
+                        //细臂
+                        RadioCard(
+                            selected = model == SkinModelType.ALEX,
+                            enabled = skinState.data !is SkinModel.Rejected,
+                            text = stringResource(R.string.account_change_skin_arm_slim),
+                            onClick = {
+                                onSkinStateChange(
+                                    skinState.copy(
+                                        data = SkinModel.Model(SkinModelType.ALEX)
+                                    )
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        //impor skin dari Direct Link / Texture URL / Skin Value / Skin Signature
+        SkinActionRow(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.account_skin_source_title),
+            icon = {
+                Icon(
+                    modifier = Modifier.size(22.dp),
+                    painter = painterResource(R.drawable.ic_link),
+                    contentDescription = null
+                )
+            },
+            onClick = { showSkinSource = true },
+            enabled = !isImportingSkin
+        )
+
+        //akun offline: impor cape PNG ke perpustakaan cape
+        if (account.isLocalAccount()) {
+            SkinActionRow(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.account_change_cape_import),
+                icon = {
+                    Icon(
+                        modifier = Modifier.size(22.dp),
+                        painter = painterResource(R.drawable.ic_upload),
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    capePicker.launch(arrayOf("image/png"))
+                }
+            )
+        }
+
+        //akun Microsoft (cape yang dimiliki) dan akun offline (perpustakaan cape) bisa ganti cape
+        if (account.isMicrosoftAccount() || account.isLocalAccount()) {
+            SkinActionRow(
+                modifier = Modifier.fillMaxWidth(),
+                title = if (isFetchingCapes) {
+                    stringResource(R.string.account_change_cape_fetch_all)
+                } else {
+                    stringResource(R.string.account_change_cape)
+                },
+                icon = {
+                    if (isFetchingCapes) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(
+                            modifier = Modifier.size(22.dp),
+                            painter = painterResource(R.drawable.ic_styler),
+                            contentDescription = null
+                        )
+                    }
+                },
+                onClick = {
+                    showCapeSelector = true
+                },
+                enabled = !isFetchingCapes
+            )
+        }
+
+        //离线账号重置皮肤
+        if (account.isLocalAccount() && account.hasSkinFile && skinState != ChangeSkin.ResetSkin) {
+            SkinActionRow(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.generic_reset),
+                icon = {
+                    Icon(
+                        modifier = Modifier.size(22.dp),
+                        painter = painterResource(R.drawable.ic_restart_alt),
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    onSkinStateChange(ChangeSkin.ResetSkin)
+                }
+            )
+        }
+    }
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        CyberDialog(onDismissRequest = onDismissRequest) {
+            CyberHeader(
+                kicker = "LEMARI // " + account.username.uppercase(),
+                title = stringResource(R.string.account_wardrobe),
+                onClose = onDismissRequest
+            )
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                CyberPanel(modifier = Modifier.weight(0.8f).fillMaxHeight()) {
+                    PetModelView(
+                        modifier = Modifier.fillMaxSize(),
+                        skin = previewSkin,
+                        cape = previewCape,
+                        arm = previewArm,
+                        animation = PetAnimation.Walking,
+                        animationSpeed = 0.8f,
+                        gazeEnabled = false
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1.2f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        val tileWidth = (maxWidth - 8.dp) / 2
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            LocalSkinTileWidth provides tileWidth
                         ) {
-                            //更换皮肤：选择皮肤图片文件
-                            when (skinState) {
-                                ChangeSkin.None, ChangeSkin.ResetSkin -> {
-                                    SkinActionRow(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        title = stringResource(R.string.account_change_skin),
-                                        icon = {
-                                            if (isImportingSkin) {
-                                                CircularProgressIndicator(
-                                                    modifier = Modifier.size(22.dp),
-                                                    strokeWidth = 2.dp
-                                                )
-                                            } else {
-                                                Icon(
-                                                    modifier = Modifier.size(22.dp),
-                                                    painter = painterResource(R.drawable.ic_upload),
-                                                    contentDescription = null
-                                                )
-                                            }
-                                        },
-                                        onClick = {
-                                            skinPicker.launch(arrayOf("image/png"))
-                                        },
-                                        enabled = !isImportingSkin
-                                    )
-                                }
-
-                                is ChangeSkin.ChangeSkinData -> {
-                                    val model = skinState.data.getModelTypeNullable()
-
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.account_change_skin_arm_style),
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        //选择样式
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                                        ) {
-                                            //粗臂
-                                            RadioCard(
-                                                selected = model == SkinModelType.STEVE,
-                                                enabled = skinState.data !is SkinModel.Rejected,
-                                                text = stringResource(R.string.account_change_skin_arm_wide),
-                                                onClick = {
-                                                    onSkinStateChange(
-                                                        skinState.copy(
-                                                            data = SkinModel.Model(SkinModelType.STEVE)
-                                                        )
-                                                    )
-                                                }
-                                            )
-                                            //细臂
-                                            RadioCard(
-                                                selected = model == SkinModelType.ALEX,
-                                                enabled = skinState.data !is SkinModel.Rejected,
-                                                text = stringResource(R.string.account_change_skin_arm_slim),
-                                                onClick = {
-                                                    onSkinStateChange(
-                                                        skinState.copy(
-                                                            data = SkinModel.Model(SkinModelType.ALEX)
-                                                        )
-                                                    )
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            //impor skin dari Direct Link / Texture URL / Skin Value / Skin Signature
-                            SkinActionRow(
-                                modifier = Modifier.fillMaxWidth(),
-                                title = stringResource(R.string.account_skin_source_title),
-                                icon = {
-                                    Icon(
-                                        modifier = Modifier.size(22.dp),
-                                        painter = painterResource(R.drawable.ic_link),
-                                        contentDescription = null
-                                    )
-                                },
-                                onClick = { showSkinSource = true },
-                                enabled = !isImportingSkin
-                            )
-
-                            //akun offline: impor cape PNG ke perpustakaan cape
-                            if (account.isLocalAccount()) {
-                                SkinActionRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    title = stringResource(R.string.account_change_cape_import),
-                                    icon = {
-                                        Icon(
-                                            modifier = Modifier.size(22.dp),
-                                            painter = painterResource(R.drawable.ic_upload),
-                                            contentDescription = null
-                                        )
-                                    },
-                                    onClick = {
-                                        capePicker.launch(arrayOf("image/png"))
-                                    }
-                                )
-                            }
-
-                            //akun Microsoft (cape yang dimiliki) dan akun offline (perpustakaan cape) bisa ganti cape
-                            if (account.isMicrosoftAccount() || account.isLocalAccount()) {
-                                SkinActionRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    title = if (isFetchingCapes) {
-                                        stringResource(R.string.account_change_cape_fetch_all)
-                                    } else {
-                                        stringResource(R.string.account_change_cape)
-                                    },
-                                    icon = {
-                                        if (isFetchingCapes) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(22.dp),
-                                                strokeWidth = 2.dp
-                                            )
-                                        } else {
-                                            Icon(
-                                                modifier = Modifier.size(22.dp),
-                                                painter = painterResource(R.drawable.ic_styler),
-                                                contentDescription = null
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        showCapeSelector = true
-                                    },
-                                    enabled = !isFetchingCapes
-                                )
-                            }
-
-                            //离线账号重置皮肤
-                            if (account.isLocalAccount() && account.hasSkinFile && skinState != ChangeSkin.ResetSkin) {
-                                SkinActionRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    title = stringResource(R.string.generic_reset),
-                                    icon = {
-                                        Icon(
-                                            modifier = Modifier.size(22.dp),
-                                            painter = painterResource(R.drawable.ic_restart_alt),
-                                            contentDescription = null
-                                        )
-                                    },
-                                    onClick = {
-                                        onSkinStateChange(ChangeSkin.ResetSkin)
-                                    }
-                                )
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                skinActions()
                             }
                         }
                     }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        com.movtery.zalithlauncher.ui.theme.OutlinedButton(
+                        CyberButton(
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(50),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, NevRed.GradientStart.copy(alpha = 0.7f)),
-                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                                contentColor = NevRed.GradientStart
-                            ),
+                            text = stringResource(R.string.generic_cancel),
                             onClick = onDismissRequest
-                        ) {
-                            Text(text = stringResource(R.string.generic_cancel), fontWeight = FontWeight.SemiBold)
-                        }
-
-                        val canConfirm = skinState != ChangeSkin.None || capeState != ChangeCape.None
-                        val pill = RoundedCornerShape(50)
-                        Button(
-                            modifier = Modifier
-                                .weight(1f)
-                                .then(
-                                    if (canConfirm) Modifier.nevGlow(pill, 10.dp, 0.9f)
-                                    else Modifier
-                                )
-                                .background(
-                                    if (canConfirm) NevRed.Gradient else NevRed.solid(NevRed.SurfaceHigh),
-                                    pill
-                                ),
-                            shape = pill,
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                containerColor = Color.Transparent,
-                                disabledContainerColor = Color.Transparent,
-                                contentColor = NevRed.OnGradient,
-                                disabledContentColor = NevRed.Muted.copy(alpha = 0.6f)
-                            ),
-                            enabled = canConfirm,
+                        )
+                        CyberButton(
+                            modifier = Modifier.weight(1f),
+                            text = stringResource(R.string.generic_confirm),
+                            icon = R.drawable.ic_check,
+                            primary = true,
+                            enabled = skinState != ChangeSkin.None || capeState != ChangeCape.None,
                             onClick = {
-                                when (skinState) {
-                                    is ChangeSkin.ChangeSkinData -> {
-                                        onApplySkin(skinState.cacheFile, skinState.data.getModelType())
-                                    }
-
-                                    is ChangeSkin.ResetSkin -> {
-                                        onResetSkin()
-                                    }
-
-                                    ChangeSkin.None -> {}
-                                }
-
-                                if (capeState is ChangeCape.ChangeCapeData) {
-                                    onApplyCape(capeState.cape)
-                                }
-
+                                applyChanges()
                                 onDismissRequest()
                             }
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        Dialog(
+            onDismissRequest = onDismissRequest,
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier
+                    .padding(all = 16.dp)
+                    .heightIn(max = rememberDialogMaxHeight())
+                    .fillMaxHeight()
+                    .fillMaxWidth(0.6f),
+                contentAlignment = Alignment.Center
+            ) {
+                NevGradientSurface(
+                    modifier = Modifier
+                        .padding(all = 6.dp)
+                        .heightIn(min = (maxHeight * 0.85f).coerceAtMost(rememberDialogMaxHeight()))
+                        .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight())),
+                    shape = nevShape(22.dp),
+                    color = NevRed.PanelDeep,
+                    contentColor = NevRed.OnPanel,
+                    border = NevCardBorder,
+                    shadowElevation = 6.dp
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(text = stringResource(R.string.generic_confirm))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .weight(1f)
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(NevRed.Panel)
+                                    .border(1.dp, NevRed.Outline, MaterialTheme.shapes.large),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                PetModelView(
+                                    modifier = Modifier.fillMaxSize(),
+                                    skin = previewSkin,
+                                    cape = previewCape,
+                                    arm = previewArm,
+                                    animation = PetAnimation.Walking,
+                                    animationSpeed = 0.8f,
+                                    gazeEnabled = false
+                                )
+                            }
+
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                skinActions()
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            com.movtery.zalithlauncher.ui.theme.OutlinedButton(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(50),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, NevRed.GradientStart.copy(alpha = 0.7f)),
+                                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                                    contentColor = NevRed.GradientStart
+                                ),
+                                onClick = onDismissRequest
+                            ) {
+                                Text(text = stringResource(R.string.generic_cancel), fontWeight = FontWeight.SemiBold)
+                            }
+
+                            val canConfirm = skinState != ChangeSkin.None || capeState != ChangeCape.None
+                            val pill = RoundedCornerShape(50)
+                            Button(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .then(
+                                        if (canConfirm) Modifier.nevGlow(pill, 10.dp, 0.9f)
+                                        else Modifier
+                                    )
+                                    .background(
+                                        if (canConfirm) NevRed.Gradient else NevRed.solid(NevRed.SurfaceHigh),
+                                        pill
+                                    ),
+                                shape = pill,
+                                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                    containerColor = Color.Transparent,
+                                    disabledContainerColor = Color.Transparent,
+                                    contentColor = NevRed.OnGradient,
+                                    disabledContentColor = NevRed.Muted.copy(alpha = 0.6f)
+                                ),
+                                enabled = canConfirm,
+                                onClick = {
+                                    applyChanges()
+                                    onDismissRequest()
+                                }
+                            ) {
+                                Text(text = stringResource(R.string.generic_confirm))
+                            }
                         }
                     }
                 }
@@ -2067,6 +2156,11 @@ fun SelectCapeDialog(
                 }
             }
         }
+    }
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        CyberCapeDialog(capes, selectedCape, capeLocals, density, onSelected, onDismiss)
+        return
     }
 
     val panelShape = RoundedCornerShape(22.dp)
@@ -2439,6 +2533,31 @@ private fun SkinActionRow(
     enabled: Boolean = true
 ) {
     val accent = NevRed.GradientStart
+    val tileWidth = LocalSkinTileWidth.current
+    if (tileWidth != null) {
+        //Cyber: kotak besar dua kolom
+        CyberPanel(
+            modifier = Modifier.width(tileWidth),
+            onClick = { if (enabled) onClick() }
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp).alpha(if (enabled) 1f else 0.4f),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides NevRed.AccentText
+                ) { icon() }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        return
+    }
     NevGradientSurface(
         modifier = modifier,
         shape = nevShape(16.dp),
@@ -2466,6 +2585,196 @@ private fun SkinActionRow(
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.material3.LocalContentColor provides accent
             ) { icon() }
+        }
+    }
+}
+
+/** Lebar kotak aksi lemari pada gaya Cyber; null = baris biasa. */
+private val LocalSkinTileWidth = androidx.compose.runtime.compositionLocalOf<Dp?> { null }
+
+/** Tambah akun gaya Cyber: kartu tegak berjajar. */
+@Composable
+private fun CyberLoginMenu(
+    onDismissRequest: () -> Unit,
+    onMicrosoftLogin: () -> Unit,
+    onLocalLogin: () -> Unit,
+    authServers: List<AuthServer>,
+    onAuthServerLogin: (server: AuthServer) -> Unit,
+    onAddAuthServer: () -> Unit,
+    onDeleteAuthServer: (server: AuthServer) -> Unit,
+) {
+    CyberDialog(onDismissRequest = onDismissRequest) {
+        CyberHeader(
+            kicker = "AKUN // BARU",
+            title = stringResource(R.string.account_add_new_account),
+            onClose = onDismissRequest
+        )
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val cardWidth = maxOf(130.dp, (maxWidth - 30.dp) / 4)
+            val login: (() -> Unit) -> () -> Unit = { action ->
+                {
+                    action()
+                    onDismissRequest()
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxSize().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                val card = Modifier.width(cardWidth).fillMaxHeight()
+                CyberLoginCard(card, stringResource(R.string.account_type_microsoft), R.drawable.ic_login, login(onMicrosoftLogin))
+                CyberLoginCard(card, ElyBy.NAME, R.drawable.ic_login, login { onAuthServerLogin(ElyBy.server) })
+                CyberLoginCard(card, stringResource(R.string.account_type_local), R.drawable.ic_login, login(onLocalLogin))
+                authServers.filterNot { ElyBy.isElyBy(it) }.forEach { server ->
+                    CyberLoginCard(
+                        modifier = card,
+                        title = server.serverName,
+                        icon = R.drawable.ic_login,
+                        onClick = login { onAuthServerLogin(server) },
+                        onDelete = { onDeleteAuthServer(server) }
+                    )
+                }
+                CyberLoginCard(card, stringResource(R.string.account_add_new_server_button), R.drawable.ic_add, login(onAddAuthServer))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CyberLoginCard(
+    modifier: Modifier,
+    title: String,
+    icon: Int,
+    onClick: () -> Unit,
+    onDelete: (() -> Unit)? = null
+) {
+    CyberPanel(modifier = modifier, onClick = onClick) {
+        Box(modifier = Modifier.fillMaxSize().padding(10.dp)) {
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    modifier = Modifier.size(36.dp),
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    tint = NevRed.AccentText
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (onDelete != null) {
+                IconButton(
+                    modifier = Modifier.align(Alignment.BottomCenter).size(36.dp),
+                    onClick = onDelete
+                ) {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = painterResource(R.drawable.ic_delete_outlined),
+                        contentDescription = stringResource(R.string.generic_delete)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Pilih jubah gaya Cyber: pratinjau besar + tombol Pakai di kiri, kisi jubah di kanan. */
+@Composable
+private fun CyberCapeDialog(
+    capes: List<PlayerProfile.Cape>,
+    selectedCape: PlayerProfile.Cape?,
+    capeLocals: Map<PlayerProfile.Cape, com.movtery.zalithlauncher.ui.AndroidStringText>,
+    density: Density,
+    onSelected: (PlayerProfile.Cape) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var picked by remember(selectedCape) { mutableStateOf(selectedCape ?: EmptyCape) }
+    val avatar by produceState<ImageBitmap?>(null, picked, density) {
+        value = withContext(Dispatchers.IO) {
+            if (picked != EmptyCape) {
+                getCapeAvatar(cape = picked, size = 160.dp, density = density)?.asImageBitmap()
+            } else null
+        }
+    }
+    CyberDialog(onDismissRequest = onDismiss) {
+        CyberHeader(
+            kicker = stringResource(R.string.account_cape_kicker),
+            title = stringResource(R.string.account_change_cape_select_cape),
+            onClose = onDismiss
+        )
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CyberPanel(modifier = Modifier.width(170.dp).fillMaxHeight()) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val bmp = avatar
+                        if (bmp != null) {
+                            Image(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .aspectRatio(bmp.width.toFloat() / bmp.height.toFloat()),
+                                bitmap = bmp,
+                                contentDescription = null,
+                                filterQuality = androidx.compose.ui.graphics.FilterQuality.None
+                            )
+                        } else if (picked == EmptyCape) {
+                            Icon(
+                                modifier = Modifier.size(48.dp),
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = null,
+                                tint = NevRed.Muted
+                            )
+                        }
+                    }
+                    AndroidStringText(
+                        text = capeLocals[picked] ?: androidText(picked.alias),
+                        style = MaterialTheme.typography.titleSmall.copy(color = NevRed.OnPanel),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    CyberButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.cyber_cape_use),
+                        icon = R.drawable.ic_check,
+                        primary = true,
+                        onClick = { onSelected(picked) }
+                    )
+                }
+            }
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(minSize = 92.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(capes.size) { index ->
+                    val cape = capes[index]
+                    CapeGridCard(
+                        selected = cape == picked,
+                        cape = cape,
+                        name = capeLocals[cape] ?: androidText(cape.alias),
+                        density = density,
+                        onClick = { picked = cape }
+                    )
+                }
+            }
         }
     }
 }

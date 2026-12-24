@@ -18,6 +18,28 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.download
 
+import com.movtery.zalithlauncher.utils.formatNumberByLocale
+import com.movtery.zalithlauncher.utils.getTimeAgo
+import coil3.compose.AsyncImage
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.Icon
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.movtery.zalithlauncher.ui.toAndroidString
+import com.movtery.zalithlauncher.ui.theme.NevRed
+import com.movtery.zalithlauncher.ui.theme.nevShape
+import com.movtery.zalithlauncher.ui.components.CyberButton
+import com.movtery.zalithlauncher.ui.components.CyberPanel
+import com.movtery.zalithlauncher.ui.components.CyberDialog
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -360,6 +382,35 @@ fun DownloadAddonScreen(
         Triple(parentScreenKey, parentCurrentKey, false),
         Triple(key, currentKey, false),
     ) { isVisible ->
+        val itemClicked: (PlatformVersion) -> Unit = { version ->
+            val deps = version.platformDependencies().mapNotNull { dep ->
+                val depKey = dep.cacheKey()
+                val project = viewModel.cachedDependencyProject[depKey]
+                when {
+                    project != null -> DependencyEntry(dep, project)
+                    viewModel.notFoundDependencyProjects.contains(depKey) ->
+                        DependencyEntry(dep, null, notFound = true)
+                    viewModel.failedDependencyProjects.contains(depKey) ->
+                        DependencyEntry(dep, null)
+                    //依赖项目信息仍在获取中
+                    else -> null
+                }
+            }
+            onItemClicked(viewModel.classes, version, key.iconUrl, deps)
+        }
+        if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+            val cyberCtx = rememberAnimatedContext(isVisible = isVisible)
+            CyberAddonPage(
+                modifier = Modifier.fillMaxSize().animated(cyberCtx),
+                viewModel = viewModel,
+                platform = key.platform,
+                projectId = key.projectId,
+                installedChecker = installedChecker,
+                openLink = { url -> eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url)) },
+                onItemClicked = itemClicked
+            )
+            return@BaseScreen
+        }
         Row(
             modifier = Modifier.fillMaxSize()
         ) {
@@ -372,22 +423,7 @@ fun DownloadAddonScreen(
                 viewModel = viewModel,
                 installedChecker = installedChecker,
                 onReload = { viewModel.getVersions() },
-                onItemClicked = { version ->
-                    val deps = version.platformDependencies().mapNotNull { dep ->
-                        val key = dep.cacheKey()
-                        val project = viewModel.cachedDependencyProject[key]
-                        when {
-                            project != null -> DependencyEntry(dep, project)
-                            viewModel.notFoundDependencyProjects.contains(key) ->
-                                DependencyEntry(dep, null, notFound = true)
-                            viewModel.failedDependencyProjects.contains(key) ->
-                                DependencyEntry(dep, null)
-                            //依赖项目信息仍在获取中
-                            else -> null
-                        }
-                    }
-                    onItemClicked(viewModel.classes, version, key.iconUrl, deps)
-                },
+                onItemClicked = itemClicked,
             )
 
             val projectCtx = rememberAnimatedContext(isVisible = isVisible)
@@ -782,6 +818,388 @@ private fun ProjectInfo(
                     }
                 )
             }
+        }
+    }
+}
+/**
+ * Halaman versi proyek gaya Cyber: info + tautan di atas, daftar versi MC di kiri,
+ * file di kanan dengan tombol Pasang, screenshot di bawahnya.
+ */
+@Composable
+private fun CyberAddonPage(
+    modifier: Modifier,
+    viewModel: DownloadScreenViewModel,
+    platform: Platform,
+    projectId: String,
+    installedChecker: ((PlatformVersion) -> InstalledMod?)?,
+    openLink: (url: String) -> Unit,
+    onItemClicked: (PlatformVersion) -> Unit
+) {
+    val context = LocalContext.current
+    val projectResult = viewModel.projectResult
+    val project = (projectResult as? DownloadAddonState.Success)?.result?.first
+    val mcmod = (projectResult as? DownloadAddonState.Success)?.result?.second
+    val screenshots = remember(project) { project?.platformScreenshots().orEmpty() }
+    var preview by remember { mutableStateOf<PlatformProject.Screenshot?>(null) }
+
+    preview?.let { shot ->
+        CyberDialog(onDismissRequest = { preview = null }, fillHeight = false) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ScreenshotItemLayout(modifier = Modifier.fillMaxWidth(), screenshot = shot)
+                CyberButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.generic_close),
+                    onClick = { preview = null }
+                )
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        //kepala: ikon, judul, ringkasan, favorit
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (project != null) {
+                AddonIcon(
+                    modifier = Modifier.clip(nevShape(16.dp)),
+                    size = 44.dp,
+                    iconUrl = remember(project) { project.platformIconUrl() }
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = mcmod.getMcmodTitle(project.platformTitle(), context),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = project.platformSummary(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NevRed.Muted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            } else if (projectResult is DownloadAddonState.Error) {
+                CyberButton(
+                    modifier = Modifier.weight(1f),
+                    text = androidText(
+                        R.string.download_addon_failed_to_get_project,
+                        projectResult.message
+                    ).toAndroidString(context),
+                    onClick = { viewModel.getProject() }
+                )
+            } else {
+                Box(modifier = Modifier.weight(1f)) {
+                    LinearWavyProgressIndicator(modifier = Modifier.width(168.dp))
+                }
+            }
+            ClassesIdentifier(
+                classes = viewModel.classes,
+                iconSize = 16.dp,
+                textStyle = MaterialTheme.typography.labelMedium
+            )
+            val isFavorite = FavoriteProjectsRepository.isFavorite(platform, projectId)
+            FavoriteIdentifier(
+                isFavorite = isFavorite,
+                iconSize = 16.dp,
+                textStyle = MaterialTheme.typography.labelMedium,
+                onClick = {
+                    if (isFavorite) {
+                        FavoriteProjectsRepository.unfavorite(platform, projectId)
+                    } else {
+                        project?.let { FavoriteProjectsRepository.favorite(it, viewModel.classes) }
+                    }
+                }
+            )
+        }
+
+        //tautan proyek
+        if (project != null) {
+            val urls = remember(project, viewModel.classes) { project.platformUrls(viewModel.classes) }
+            if (!urls.isAllNull()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ProjectUrlsContent(
+                        platform = remember(project) { project.platform() },
+                        urls = urls,
+                        mcmod = mcmod,
+                        openLink = openLink
+                    )
+                }
+            }
+        }
+
+        when (val versions = viewModel.versionsResult) {
+            is DownloadAddonState.Getting -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        when (val state = viewModel.versionsLoading) {
+                            is DownloadAddonVersionLoading.None -> {}
+                            is DownloadAddonVersionLoading.StartLoadPage -> {
+                                Text(text = stringResource(R.string.download_addon_loading_page_data))
+                            }
+                            is DownloadAddonVersionLoading.LoadingPage -> {
+                                Text(text = stringResource(R.string.download_addon_loaded_chunk_page, state.chunk, state.page))
+                            }
+                        }
+                        LinearWavyProgressIndicator(modifier = Modifier.width(168.dp))
+                    }
+                }
+            }
+            is DownloadAddonState.Error -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CyberButton(
+                        text = androidText(
+                            R.string.download_addon_failed_to_get_versions,
+                            versions.message
+                        ).toAndroidString(context),
+                        onClick = { viewModel.getVersions() }
+                    )
+                }
+            }
+            is DownloadAddonState.Success -> {
+                val list = versions.result
+                //filter
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val autoVersion = remember(list, viewModel.classes) {
+                        if (viewModel.classes == PlatformClasses.MOD_PACK) {
+                            null
+                        } else {
+                            val candidates = list
+                                .filter { it.isAdapt }
+                                .flatMap { it.versions }
+                                .distinctBy { it.platformId() }
+                                .sortedByDescending { it.platformDatePublished() }
+                            candidates.firstOrNull { it.platformReleaseType() == PlatformReleaseType.RELEASE }
+                                ?: candidates.firstOrNull { it.platformReleaseType() == PlatformReleaseType.BETA }
+                                ?: candidates.firstOrNull()
+                        }
+                    }
+                    if (autoVersion != null) {
+                        CyberButton(
+                            text = stringResource(R.string.download_addon_auto_install_button),
+                            primary = true,
+                            onClick = { onItemClicked(autoVersion) }
+                        )
+                    }
+                    CyberButton(
+                        text = stringResource(R.string.download_addon_show_only_mc_release),
+                        icon = if (viewModel.showOnlyMCRelease) R.drawable.ic_check else null,
+                        primary = viewModel.showOnlyMCRelease,
+                        onClick = {
+                            viewModel.filterWith(showOnlyMCRelease = !viewModel.showOnlyMCRelease)
+                        }
+                    )
+                    SimpleTextInputField(
+                        modifier = Modifier.weight(1f),
+                        value = viewModel.searchMCVersion,
+                        onValueChange = { viewModel.filterWith(searchMCVersion = it) },
+                        shape = nevShape(16.dp),
+                        singleLine = true,
+                        textStyle = TextStyle(color = onCardColor()).copy(fontSize = 12.sp),
+                        hint = {
+                            Text(
+                                text = stringResource(R.string.download_addon_search_mc_versions),
+                                style = TextStyle(color = onCardColor()).copy(fontSize = 12.sp)
+                            )
+                        }
+                    )
+                }
+
+                var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+                val keyOf: (VersionInfoMap) -> String = { "${it.gameVersion}_${it.loader?.getDisplayName()}" }
+                val selected = list.firstOrNull { keyOf(it) == selectedKey }
+                    ?: list.firstOrNull { it.isAdapt }
+                    ?: list.firstOrNull()
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    val railState = rememberLazyListState()
+                    LaunchedEffect(Unit) {
+                        val index = list.indexOfFirst { it.isAdapt }
+                        if (index >= 0) railState.scrollToItem(index)
+                    }
+                    LazyColumn(
+                        modifier = Modifier.width(170.dp).fillMaxHeight(),
+                        state = railState,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        items(list, key = keyOf) { info ->
+                            val installed = installedChecker != null &&
+                                    info.versions.any { installedChecker(it) != null }
+                            CyberPanel(
+                                modifier = Modifier.fillMaxWidth(),
+                                selected = info === selected,
+                                onClick = { selectedKey = keyOf(info) }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = info.gameVersion,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1
+                                        )
+                                        info.loader?.let { loader ->
+                                            Text(
+                                                text = loader.getDisplayName(),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                    if (installed) {
+                                        Icon(
+                                            modifier = Modifier.size(14.dp),
+                                            painter = painterResource(R.drawable.ic_check),
+                                            contentDescription = null
+                                        )
+                                    } else if (info.isAdapt) {
+                                        Text(text = "★", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    Text(
+                                        text = info.versions.size.toString(),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    val fileState = rememberLazyListState()
+                    LaunchedEffect(selected?.let(keyOf)) {
+                        fileState.scrollToItem(0)
+                    }
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        state = fileState,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(selected?.versions.orEmpty()) { version ->
+                            CyberAddonFile(
+                                version = version,
+                                installed = installedChecker?.invoke(version),
+                                onClick = { onItemClicked(version) }
+                            )
+                        }
+                        if (screenshots.isNotEmpty()) {
+                            item {
+                                LazyRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(screenshots) { shot ->
+                                        AsyncImage(
+                                            modifier = Modifier
+                                                .width(150.dp)
+                                                .height(84.dp)
+                                                .clip(nevShape(16.dp))
+                                                .background(NevRed.PanelDeep)
+                                                .clickable { preview = shot },
+                                            model = shot.imageUrl,
+                                            contentDescription = shot.title,
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Satu file proyek: jenis rilis, nama, jumlah unduhan, umur, tombol Pasang. */
+@Composable
+private fun CyberAddonFile(
+    version: PlatformVersion,
+    installed: InstalledMod?,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val releaseType = remember(version) { version.platformReleaseType() }
+    CyberPanel(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier
+                    .border(1.dp, releaseType.color, nevShape(12.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                text = releaseType.name.take(1),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = releaseType.color
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = remember(version) { version.platformDisplayName() },
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(releaseType.textRes) + "  ·  ⭳ " +
+                            formatNumberByLocale(context, remember(version) { version.platformDownloadCount() }) +
+                            "  ·  " + getTimeAgo(context = context, pastInstant = remember(version) { version.platformDatePublished() }),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NevRed.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (installed != null) {
+                Icon(
+                    modifier = Modifier.size(18.dp),
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = installed.versionName,
+                    tint = NevRed.AccentText
+                )
+            }
+            CyberButton(
+                text = stringResource(R.string.cyber_addon_install),
+                icon = R.drawable.ic_download,
+                primary = true,
+                onClick = onClick
+            )
         }
     }
 }

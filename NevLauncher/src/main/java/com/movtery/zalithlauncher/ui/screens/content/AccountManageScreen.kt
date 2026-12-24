@@ -18,6 +18,14 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
+import com.movtery.zalithlauncher.game.account.AccountType
+import com.movtery.zalithlauncher.game.account.getAccountTypeName
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.movtery.zalithlauncher.ui.components.CyberButton
+import com.movtery.zalithlauncher.ui.components.CyberPanel
 import com.movtery.zalithlauncher.ui.theme.glassAlpha
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -254,7 +262,9 @@ private fun AccountManageContent(
     operationUiState: AccountManageViewModel.OperationUiState,
     actions: AccountActions,
 ) {
-    Row(
+    if (LocalNevStyle.current.cyber) {
+        CyberAccountContent(isVisible, profileUiState, operationUiState, actions)
+    } else Row(
         modifier = Modifier.fillMaxSize()
     ) {
         ActionsLayout(
@@ -441,6 +451,181 @@ private fun ActionsLayout(
                 color = NevRed.OnPanel.copy(alpha = if (canWardrobe) 1f else 0.4f),
                 maxLines = 1
             )
+        }
+    }
+}
+
+/** Daftar Akun gaya Cyber: profil di kiri, model di tengah, aksi di kanan, daftar akun di bawah. */
+@Composable
+private fun CyberAccountContent(
+    isVisible: Boolean,
+    profileUiState: AccountManageViewModel.ProfileUiState,
+    operationUiState: AccountManageViewModel.OperationUiState,
+    actions: AccountActions
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val context = LocalContext.current
+    val accounts = profileUiState.accounts
+    val currentAccount = profileUiState.currentAccount
+
+    AccountOperation(operationUiState.accountOp, actions)
+    AccountSkinOperation(
+        accountSkinOperation = operationUiState.accountSkinOp,
+        skinDialogState = operationUiState.accountSkinDialogState,
+        accountCapes = profileUiState.accountCapeOpMap,
+        actions = actions
+    )
+
+    val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
+    val armModel = currentAccount?.skinModelType?.toArmModel()
+    val skinStamp = currentAccount?.getSkinFile()?.lastModified()
+    val capeStamp = currentAccount?.getCapeFile()?.lastModified()
+    val skinBytes by produceState<ByteArray?>(null, currentAccount, refreshWardrobe, skinStamp, armModel) {
+        value = withContext(Dispatchers.IO) {
+            currentAccount?.getSkinFile()?.takeIf { it.exists() }?.inputStream()?.use { it.readBytes() }
+        }
+    }
+    val capeBytes by produceState<ByteArray?>(null, currentAccount, refreshWardrobe, capeStamp) {
+        value = withContext(Dispatchers.IO) {
+            currentAccount?.getCapeFile()?.takeIf { it.exists() }?.inputStream()?.use { it.readBytes() }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animated(ctx),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                CyberAccountTitle(
+                    text = currentAccount?.username ?: stringResource(R.string.account_no_account),
+                    label = stringResource(R.string.account_cyber_active_profile)
+                )
+            }
+            CyberPanel(modifier = Modifier.weight(1.6f).fillMaxHeight()) {
+                PetModelView(
+                    modifier = Modifier.fillMaxSize(),
+                    skin = skinBytes,
+                    cape = capeBytes,
+                    arm = armModel,
+                    yaw = Math.toRadians(35.0).toFloat()
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val account = currentAccount
+                val canWardrobe = account != null &&
+                        account.isSkinChangeAllowed() && !account.isAuthServerAccount()
+                CyberButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.account_wardrobe),
+                    icon = R.drawable.ic_checkroom,
+                    primary = true,
+                    enabled = canWardrobe,
+                    onClick = {
+                        account?.let {
+                            actions.onIntent(
+                                AccountManageIntent.UpdateAccountSkinOp(AccountSkinOperation.ChangeSkin(it))
+                            )
+                        }
+                    }
+                )
+                CyberButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.account_local_uuid_copy),
+                    icon = R.drawable.ic_copy_all_outlined,
+                    enabled = account != null,
+                    onClick = {
+                        account?.let { copyText(COPY_LABEL_ACCOUNT_UUID, it.profileId, context, true) }
+                    }
+                )
+                CyberButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.generic_refresh),
+                    icon = R.drawable.ic_refresh,
+                    enabled = account != null && account.accountType != AccountType.LOCAL.tag,
+                    onClick = {
+                        account?.let { actions.onIntent(AccountManageIntent.RefreshAccount(it)) }
+                    }
+                )
+                CyberButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.generic_delete),
+                    icon = R.drawable.ic_delete_outlined,
+                    enabled = account != null,
+                    onClick = {
+                        account?.let {
+                            actions.onIntent(
+                                AccountManageIntent.UpdateAccountOp(AccountOperation.Delete(it))
+                            )
+                        }
+                    }
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.account_cyber_list_title) + " · " + accounts.size,
+            style = MaterialTheme.typography.labelSmall,
+            color = NevRed.Muted,
+            letterSpacing = 2.sp
+        )
+        LazyRow(
+            modifier = Modifier.fillMaxWidth().height(58.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(accounts, key = { it.uniqueUUID }) { account ->
+                val selected = currentAccount?.uniqueUUID == account.uniqueUUID
+                CyberPanel(
+                    modifier = Modifier.width(190.dp).fillMaxHeight(),
+                    selected = selected,
+                    onClick = { if (!selected) AccountsManager.setCurrentAccount(account) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PlayerFace(account = account, avatarSize = 36.dp)
+                        Column {
+                            Text(
+                                text = account.username,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = getAccountTypeName(account),
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+            item {
+                CyberButton(
+                    modifier = Modifier.fillMaxHeight(),
+                    text = stringResource(R.string.account_add_new_account),
+                    icon = R.drawable.ic_add,
+                    primary = true,
+                    onClick = {
+                        actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+                    }
+                )
+            }
         }
     }
 }

@@ -17,6 +17,15 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.draw.alpha
+import com.movtery.zalithlauncher.ui.theme.NevRed
+import com.movtery.zalithlauncher.ui.components.CyberButton
+import com.movtery.zalithlauncher.ui.components.CyberPanel
+import com.movtery.zalithlauncher.ui.components.CyberHeader
+import com.movtery.zalithlauncher.ui.components.CyberDialog
 import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 
@@ -366,6 +375,11 @@ fun TitleTaskFlowDialog(
     onCancel: () -> Unit = {},
     logOutput: TaskLogOutput? = null
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        CyberTaskFlowDialog(title, tasks, onCancel, logOutput)
+        return
+    }
+
     Dialog(
         onDismissRequest = {},
         properties = DialogProperties(
@@ -431,6 +445,156 @@ fun TitleTaskFlowDialog(
                         MarqueeText(text = stringResource(R.string.generic_cancel))
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Jendela proses gaya Cyber: persen besar, daftar semua langkah, detail langkah berjalan. */
+@Composable
+private fun CyberTaskFlowDialog(
+    title: String,
+    tasks: List<TitledTask>,
+    onCancel: () -> Unit,
+    logOutput: TaskLogOutput?
+) {
+    val stages = tasks.map { key(it.task.id) { it.task.stage.collectAsStateWithLifecycle() } }
+    val progresses = tasks.map { key(it.task.id) { it.task.progress.collectAsStateWithLifecycle() } }
+
+    val total = tasks.size.coerceAtLeast(1)
+    val overall = (tasks.indices.sumOf { i ->
+        when (stages[i].value) {
+            TaskStage.COMPLETED -> 1.0
+            TaskStage.RUNNING -> progresses[i].value.coerceAtLeast(0f).toDouble()
+            TaskStage.PREPARING -> 0.0
+        }
+    }.toFloat() / total).coerceIn(0f, 1f)
+    val allDone = tasks.isNotEmpty() && stages.all { it.value == TaskStage.COMPLETED }
+    val activeIndex = stages.indexOfFirst { it.value == TaskStage.RUNNING }.takeIf { it >= 0 }
+        ?: stages.indexOfFirst { it.value == TaskStage.PREPARING }.takeIf { it >= 0 }
+        ?: tasks.lastIndex
+    val active = tasks.getOrNull(activeIndex)
+    val animated by animateFloatAsState(targetValue = overall, label = "CyberTaskProgress")
+
+    CyberDialog(onDismissRequest = {}, dismissOnClickOutside = false) {
+        CyberHeader(
+            kicker = stringResource(R.string.download_task_flow_label),
+            title = title,
+            trailing = {
+                Text(
+                    text = "${(animated * 100).toInt()}%",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = NevRed.AccentText
+                )
+            }
+        )
+        //bar bersegmen
+        Row(
+            modifier = Modifier.fillMaxWidth().height(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            val segments = 40
+            repeat(segments) { i ->
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(
+                            if (i < (animated * segments).toInt()) MaterialTheme.colorScheme.primary
+                            else NevRed.SurfaceHigh
+                        )
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            val listState = rememberLazyListState()
+            LaunchedEffect(activeIndex) {
+                if (activeIndex >= 0) listState.animateScrollToItem(activeIndex)
+            }
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                state = listState,
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                itemsIndexed(tasks) { index, item ->
+                    val stage = stages.getOrNull(index)?.value ?: TaskStage.PREPARING
+                    CyberPanel(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(if (stage == TaskStage.PREPARING && index != activeIndex) 0.55f else 1f),
+                        selected = index == activeIndex && !allDone
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = when {
+                                    stage == TaskStage.COMPLETED -> "✓"
+                                    index == activeIndex -> "●"
+                                    else -> "○"
+                                },
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            AndroidStringText(
+                                modifier = Modifier.weight(1f),
+                                text = item.title,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${index + 1} / ${tasks.size}",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CyberPanel(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.cyber_task_running),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = NevRed.Muted,
+                            letterSpacing = 2.sp
+                        )
+                        if (active != null) {
+                            key(active.task.id) {
+                                ActiveTaskStatus(task = active.task, allDone = allDone)
+                            }
+                        }
+                    }
+                }
+                if (logOutput != null) {
+                    TaskLogCard(
+                        logOutput = logOutput,
+                        modifier = Modifier.weight(1f).fillMaxWidth()
+                    )
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+                CyberButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.generic_cancel),
+                    icon = R.drawable.ic_close,
+                    onClick = onCancel
+                )
             }
         }
     }

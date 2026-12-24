@@ -18,6 +18,13 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.text.style.TextOverflow
+import com.movtery.zalithlauncher.ui.components.CyberButton
+import com.movtery.zalithlauncher.ui.components.CyberPanel
+import com.movtery.zalithlauncher.utils.formatDate
+import java.util.Date
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.size
@@ -182,6 +189,23 @@ fun FileSelectorScreen(
         currentKey = backScreenViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) { isVisible ->
+        if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+            CyberFileSelector(
+                isVisible = isVisible,
+                startPath = key.startPath,
+                currentPath = currentPath,
+                files = files,
+                selectFile = key.selectFile,
+                updatePath = { currentPath = it },
+                createDir = { operation = SelectorOperation.CreateDir },
+                selectDir = {
+                    val path = currentPath
+                    key.onSelected(path)
+                    back()
+                }
+            )
+            return@BaseScreen
+        }
         Row(
             modifier = Modifier
                 .padding(all = 12.dp)
@@ -466,6 +490,151 @@ private fun FuturisticToolTile(
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+/** Pilih Lokasi gaya Cyber: jejak folder di atas, kisi folder, bilah pilih di bawah. */
+@Composable
+private fun CyberFileSelector(
+    isVisible: Boolean,
+    startPath: String,
+    currentPath: String,
+    files: List<File>,
+    selectFile: Boolean,
+    updatePath: (String) -> Unit,
+    createDir: () -> Unit,
+    selectDir: () -> Unit
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    //jejak folder: dari akar sampai folder sekarang
+    val crumbs = remember(currentPath) {
+        generateSequence(File(currentPath)) { it.parentFile }
+            .filter { it.name.isNotEmpty() }
+            .toList()
+            .asReversed()
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animated(ctx, from = AnimatedDirection.Right),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val crumbScroll = rememberScrollState()
+            LaunchedEffect(currentPath, crumbScroll.maxValue) {
+                crumbScroll.scrollTo(crumbScroll.maxValue)
+            }
+            Row(
+                modifier = Modifier.weight(1f).horizontalScroll(crumbScroll),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                crumbs.forEach { dir ->
+                    CyberButton(
+                        text = dir.name,
+                        primary = dir.absolutePath == currentPath,
+                        //tidak boleh naik melewati folder awal
+                        enabled = dir.absolutePath == startPath ||
+                                dir.absolutePath.startsWith(startPath.trimEnd('/') + "/"),
+                        onClick = { updatePath(dir.absolutePath) }
+                    )
+                }
+            }
+            CyberButton(
+                text = stringResource(R.string.files_create_dir),
+                icon = R.drawable.ic_create_new_folder_filled,
+                onClick = createDir
+            )
+        }
+
+        if (files.isNotEmpty()) {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 150.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(files, key = { it.absolutePath }) { file ->
+                    CyberPanel(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            if (!selectFile && file.isDirectory) updatePath(file.absolutePath)
+                        }
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(22.dp),
+                                painter = painterResource(
+                                    if (file.isDirectory) R.drawable.ic_folder_outlined
+                                    else R.drawable.ic_description_outlined
+                                ),
+                                contentDescription = null,
+                                tint = NevRed.AccentText
+                            )
+                            MarqueeText(
+                                text = file.name,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Text(
+                                text = formatDate(
+                                    date = Date(file.lastModified()),
+                                    pattern = stringResource(R.string.date_format)
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NevRed.Muted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                ScalingLabel(text = stringResource(R.string.files_no_selectable_content))
+            }
+        }
+
+        CyberPanel(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.padding(start = 14.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.files_current_path, currentPath),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                CyberButton(
+                    text = stringResource(R.string.files_back_to_parent),
+                    icon = R.drawable.ic_arrow_back,
+                    enabled = currentPath != startPath,
+                    onClick = {
+                        File(currentPath).parentFile?.let { updatePath(it.absolutePath) }
+                    }
+                )
+                CyberButton(
+                    text = stringResource(R.string.files_select_dir),
+                    icon = R.drawable.ic_check,
+                    primary = true,
+                    onClick = selectDir
+                )
+            }
         }
     }
 }

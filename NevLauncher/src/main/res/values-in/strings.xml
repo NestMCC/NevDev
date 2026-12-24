@@ -1858,4 +1858,8 @@
     <string name="game_menu_section_screen">Layar</string>
     <string name="settings_game_cyber_version_java">VERSI DAN JAVA</string>
     <string name="settings_game_cyber_log_mod">LOG DAN MOD</string>
+    <string name="cyber_select">Pilih</string>
+    <string name="cyber_cape_use">Pakai</string>
+    <string name="cyber_task_running">Sedang berjalan</string>
+    <string name="cyber_addon_install">Pasang</string>
 </resources>

@@ -3466,4 +3466,8 @@
     <string name="game_menu_section_screen">Screen</string>
     <string name="settings_game_cyber_version_java">VERSION AND JAVA</string>
     <string name="settings_game_cyber_log_mod">LOG AND MOD</string>
+    <string name="cyber_select">Select</string>
+    <string name="cyber_cape_use">Use</string>
+    <string name="cyber_task_running">Running now</string>
+    <string name="cyber_addon_install">Install</string>
 </resources>
