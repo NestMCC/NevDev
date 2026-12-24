@@ -1394,7 +1394,7 @@ private fun GameSectionLabel(text: String) {
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         letterSpacing = 4.sp,
-        color = MaterialTheme.colorScheme.primary
+        color = NevRed.AccentText
     )
 }
 

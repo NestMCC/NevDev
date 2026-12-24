@@ -908,6 +908,23 @@ private fun solidDark(base: Color): ColorScheme {
     )
 }
 
+/**
+ * Gradasi Gelap-Terang: tombol memakai warna pilihan tingkat sedang dengan teks putih
+ * (bawaan Material menghasilkan warna utama hampir putih).
+ */
+private fun deepDark(scheme: ColorScheme, base: Color): ColorScheme {
+    val mid = androidx.compose.ui.graphics.lerp(Color.Black, base, 0.62f)
+    val light = androidx.compose.ui.graphics.lerp(base, Color.White, 0.45f)
+    return scheme.copy(
+        primary = mid, onPrimary = Color.White,
+        primaryContainer = mid, onPrimaryContainer = Color.White,
+        secondary = light, onSecondary = Color.Black,
+        secondaryContainer = mid, onSecondaryContainer = Color.White,
+        tertiary = light, onTertiary = Color.Black,
+        tertiaryContainer = mid, onTertiaryContainer = Color.White,
+    )
+}
+
 private fun customDark(
     color: Color,
     style: PaletteStyle,
@@ -975,6 +992,9 @@ fun NevLauncherTheme(
                 )
                 else -> if (accentOf(colorTheme)?.second == AccentTone.SOLID) {
                     solidDark(Color(accentOf(colorTheme)!!.first.base))
+                } else if (accentOf(colorTheme)?.second == AccentTone.DEEP) {
+                    val seed = seedThemeOf(colorTheme)!!
+                    deepDark(customDark(seed.seed, seed.style), Color(accentOf(colorTheme)!!.first.base))
                 } else seedThemeOf(colorTheme)?.let { customDark(it.seed, it.style) } ?: embermireDark
             }
 

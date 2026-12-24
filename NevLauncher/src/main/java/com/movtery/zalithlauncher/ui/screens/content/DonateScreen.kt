@@ -63,7 +63,7 @@ fun DonateScreen(
                 Icon(
                     painter = painterResource(R.drawable.ic_favorite_filled),
                     contentDescription = null,
-                    tint = NevRed.GradientStart
+                    tint = NevRed.AccentText
                 )
                 Text(
                     text = stringResource(R.string.donate_title),

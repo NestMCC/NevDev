@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.theme.NevRed
 import android.os.Build
 import android.os.Vibrator
 import androidx.compose.animation.AnimatedVisibility
@@ -184,7 +185,7 @@ private fun VersionConfigs(
         Text(
             modifier = Modifier.padding(all = 8.dp),
             text = stringResource(R.string.versions_config_version_settings),
-            color = MaterialTheme.colorScheme.primary,
+            color = NevRed.AccentText,
             style = MaterialTheme.typography.labelLarge
         )
 
@@ -365,7 +366,7 @@ private fun GameConfigs(
         Text(
             modifier = Modifier.padding(all = 8.dp),
             text = stringResource(R.string.versions_config_game_settings),
-            color = MaterialTheme.colorScheme.primary,
+            color = NevRed.AccentText,
             style = MaterialTheme.typography.labelLarge
         )
 
@@ -475,7 +476,7 @@ private fun SupportConfigs(
         Text(
             modifier = Modifier.padding(all = 8.dp),
             text = stringResource(R.string.versions_config_support_settings),
-            color = MaterialTheme.colorScheme.primary,
+            color = NevRed.AccentText,
             style = MaterialTheme.typography.labelLarge
         )
 

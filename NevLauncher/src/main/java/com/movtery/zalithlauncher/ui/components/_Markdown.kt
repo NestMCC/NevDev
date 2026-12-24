@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.ui.theme.NevRed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,7 +82,7 @@ fun MarkdownView(
 fun defaultRichTextStyle(
     influencedByBackground: Boolean = true,
     codeBackground: Color = cardColor(influencedByBackground),
-    headingColor: Color = MaterialTheme.colorScheme.primary,
+    headingColor: Color = NevRed.AccentText,
     tableColor: Color = MaterialTheme.colorScheme.outlineVariant,
     linkColor: Color = MaterialTheme.colorScheme.secondary,
     linkBackgroundColor: Color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),

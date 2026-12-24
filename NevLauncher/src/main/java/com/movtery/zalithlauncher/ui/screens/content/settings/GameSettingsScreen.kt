@@ -374,6 +374,6 @@ private fun CyberGroupLabel(text: String) {
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
         letterSpacing = 3.sp,
-        color = NevRed.GradientStart
+        color = NevRed.AccentText
     )
 }

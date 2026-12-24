@@ -45,6 +45,9 @@ object NevRed {
     /** Teks/ikon di atas gradasi. */
     val OnGradient: Color
         @Composable get() = MaterialTheme.colorScheme.onPrimary
+    /** Warna aksen untuk teks/ikon di latar gelap (pada Gelap-Terang warna utama terlalu gelap untuk teks). */
+    val AccentText: Color
+        @Composable get() = if (isDeepTone()) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
     val Panel: Color
         @Composable get() = glass(MaterialTheme.colorScheme.surfaceContainer, 0.08f)
     val PanelDeep: Color
@@ -983,3 +986,8 @@ fun Color.glassAlpha(alpha: Float): Color =
 @Composable
 fun isSolidTone(): Boolean =
     accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.SOLID
+
+/** Warna gradasi Gelap-Terang sedang dipakai. */
+@Composable
+fun isDeepTone(): Boolean =
+    accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.DEEP

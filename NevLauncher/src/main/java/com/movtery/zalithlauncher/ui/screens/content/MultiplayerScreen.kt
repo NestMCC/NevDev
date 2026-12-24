@@ -645,7 +645,7 @@ private fun CyberStepColumn(
                     text = (index + 1).toString().padStart(2, '0'),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = NevRed.GradientStart
+                    color = NevRed.AccentText
                 )
                 BodyText(step.trim().removePrefix("-").trim())
             }

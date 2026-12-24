@@ -28,6 +28,13 @@ private fun glassButtonColors(colors: ButtonColors): ButtonColors =
         contentColor = androidx.compose.ui.graphics.Color.White
     ) else colors
 
+/** Gelap-Terang: tombol berisi diberi garis tepi terang agar tidak menyatu dengan kartu gradasi. */
+@Composable
+private fun deepBorder(border: BorderStroke?, enabled: Boolean): BorderStroke? =
+    if (border == null && enabled && isDeepTone())
+        BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f))
+    else border
+
 @Composable
 fun Button(
     onClick: () -> Unit,
@@ -49,7 +56,7 @@ fun Button(
     shape = resolveButtonShape(shape),
     colors = glassButtonColors(colors),
     elevation = elevation,
-    border = border,
+    border = deepBorder(border, enabled),
     contentPadding = contentPadding,
     interactionSource = src,
     content = content
@@ -77,7 +84,7 @@ fun FilledTonalButton(
     shape = resolveButtonShape(shape),
     colors = glassButtonColors(colors),
     elevation = elevation,
-    border = border,
+    border = deepBorder(border, enabled),
     contentPadding = contentPadding,
     interactionSource = src,
     content = content
@@ -131,7 +138,8 @@ fun TextButton(
     modifier = modifier.liquidButton(src, shape),
     enabled = enabled,
     shape = resolveButtonShape(shape),
-    colors = colors,
+    //warna utama Gelap-Terang terlalu gelap untuk teks di latar gelap
+    colors = if (isDeepTone()) colors.copy(contentColor = NevRed.AccentText) else colors,
     elevation = elevation,
     border = border,
     contentPadding = contentPadding,

@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.ui.theme.NevRed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -99,7 +100,7 @@ fun CrashAnalysisDialog(
                     Text(
                         text = stringResource(R.string.crash_ai_local_header),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+                        color = NevRed.AccentText
                     )
                     findings.forEach { f ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -122,7 +123,7 @@ fun CrashAnalysisDialog(
                     Text(
                         text = stringResource(R.string.crash_ai_ai_header),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = NevRed.AccentText,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                     Text(

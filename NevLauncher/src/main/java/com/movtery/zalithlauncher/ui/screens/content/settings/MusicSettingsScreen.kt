@@ -17,6 +17,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.theme.NevRed
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -235,7 +236,7 @@ private fun PlaylistCard(
                                 modifier = Modifier.size(18.dp),
                                 painter = painterResource(R.drawable.ic_music_note_filled),
                                 contentDescription = null,
-                                tint = if (selected) MaterialTheme.colorScheme.primary
+                                tint = if (selected) NevRed.AccentText
                                 else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
@@ -244,7 +245,7 @@ private fun PlaylistCard(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (selected) MaterialTheme.colorScheme.primary
+                                color = if (selected) NevRed.AccentText
                                 else MaterialTheme.colorScheme.onSurface
                             )
                         }

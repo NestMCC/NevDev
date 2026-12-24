@@ -17,6 +17,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.theme.NevRed
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -221,7 +222,7 @@ private fun DesignThemeCard(
         Text(
             text = stringResource(theme.nameRes),
             style = MaterialTheme.typography.titleSmall,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            color = if (selected) NevRed.AccentText else MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(theme.descRes),
