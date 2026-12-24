@@ -352,7 +352,7 @@ private fun <E> SuggestionsText(
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
             value = value,
             onValueChange = onValueChange,
-            shape = fieldShape,
+            shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) com.movtery.zalithlauncher.ui.theme.nevShape(20.dp) else fieldShape,
             colors = nevTextFieldColors(),
             label = {
                 Text(text = label)
@@ -384,7 +384,9 @@ private fun <E> SuggestionsText(
             onDismissRequest = {
                 focusManager.clearFocus(false)
             },
-            shape = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+                com.movtery.zalithlauncher.ui.theme.nevShape(20.dp)
+            } else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
                 com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(10.dp)
             } else RoundedCornerShape(
                 topStart = 0.dp, topEnd = 0.dp,
@@ -420,7 +422,7 @@ private fun <E> SuggestionsText(
 @Composable
 fun BaseFilterLayout(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) com.movtery.zalithlauncher.ui.theme.nevShape(20.dp) else RoundedCornerShape(20.dp),
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),

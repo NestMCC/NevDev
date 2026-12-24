@@ -248,7 +248,7 @@ fun ResultListLayout(
 private fun PageController(
     modifier: Modifier = Modifier,
     page: AddonPage,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = com.movtery.zalithlauncher.ui.theme.nevPillShape(),
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
@@ -878,7 +878,10 @@ fun ResultProjectWideCard(
     onClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val shape = RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(28.dp, 22.dp))
+    //Cyber: bentuk, garis tepi, dan warna judul sama dengan kartu seri di tab Game
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+    val shape = if (cyber) com.movtery.zalithlauncher.ui.theme.nevShape(28.dp)
+    else RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(28.dp, 22.dp))
     val accent = NevRed.GradientStart
 
     val scale = remember { Animatable(initialValue = 0.95f) }
@@ -896,7 +899,8 @@ fun ResultProjectWideCard(
         color = Color.Transparent,
         contentColor = NevRed.OnPanel,
         //Hero (kotak): polos tanpa gradasi
-        border = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) com.movtery.zalithlauncher.ui.theme.boxyBorder() else BorderStroke(
+        border = if (cyber) BorderStroke(if (isInstalled) 2.dp else 1.dp, if (isInstalled) accent else NevRed.Outline)
+        else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) com.movtery.zalithlauncher.ui.theme.boxyBorder() else BorderStroke(
             1.5.dp,
             androidx.compose.ui.graphics.Brush.linearGradient(listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.35f)))
         )
@@ -937,7 +941,7 @@ fun ResultProjectWideCard(
                         MarqueeText(
                             modifier = Modifier.weight(1f),
                             text = title,
-                            color = accent,
+                            color = if (cyber) androidx.compose.ui.graphics.Color.White else accent,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                         )
                         PlatformIdentifier(platform = platform)
