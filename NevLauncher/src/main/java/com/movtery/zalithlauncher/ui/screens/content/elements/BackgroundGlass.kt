@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import android.graphics.Matrix
 import android.os.Build
 import androidx.compose.runtime.Composable
@@ -75,6 +76,7 @@ fun Modifier.backgroundGlass(
 ): Modifier {
     if (AllSettings.backgroundBlurType.state == BackgroundBlur.Background) return this
     if (!enabled) return this
+    if (isSolidTone()) return this
     val background = LocalBackgroundViewModel.current?.takeIf { it.isValid } ?: return this
     if (blur <= 0 || AllSettings.launcherBackgroundOpacity.state >= 100) return this
     return this then GlassElement(blur, color, background)

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -1442,12 +1443,13 @@ private fun DashboardHome(
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         shape = MaterialTheme.shapes.extraLarge
                     ) {
+                        val solidTone = isSolidTone()
                         BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .background(
                                     Brush.horizontalGradient(
-                                        0f to primary.copy(alpha = 0.40f),
+                                        0f to if (solidTone) Color.Transparent else primary.copy(alpha = 0.40f),
                                         1f to Color.Transparent
                                     )
                                 )

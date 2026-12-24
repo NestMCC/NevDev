@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -44,6 +45,7 @@ fun influencedByBackgroundColor(
     influencedAlpha: Float = AllSettings.launcherBackgroundOpacity.state.toFloat() / 100f,
     enabled: Boolean = true
 ): Color {
+    if (isSolidTone()) return color
     return influencedByBackground(
         value = color,
         influenced = color.copy(alpha = influencedAlpha),

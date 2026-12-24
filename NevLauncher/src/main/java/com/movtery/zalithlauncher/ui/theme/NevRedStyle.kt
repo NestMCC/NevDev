@@ -976,4 +976,10 @@ fun NevActionButton(
  */
 @Composable
 fun Color.glassAlpha(alpha: Float): Color =
-    if (LocalNevStyle.current.liquid) copy(alpha = minOf(this.alpha, alpha)) else copy(alpha = alpha)
+    if (LocalNevStyle.current.liquid) copy(alpha = minOf(this.alpha, alpha))
+    else if (isSolidTone()) copy(alpha = 1f) else copy(alpha = alpha)
+
+/** true: warna "Polos" dipilih, semua permukaan harus solid satu warna (tanpa bening dan tanpa hitam). */
+@Composable
+fun isSolidTone(): Boolean =
+    accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.SOLID

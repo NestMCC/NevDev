@@ -17,6 +17,7 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 
 import android.net.Uri
@@ -543,7 +544,7 @@ private fun TaskFlowListColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(pillShape)
-                    .background(colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                    .background(colorScheme.surfaceVariant.copy(alpha = if (isSolidTone()) 1f else 0.45f))
                     .border(1.dp, colorScheme.outlineVariant, pillShape)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -580,7 +581,7 @@ private fun TaskFlowListColumn(
                 .fillMaxWidth()
                 .height(12.dp)
                 .clip(barShape)
-                .background(colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                .background(colorScheme.surfaceVariant.copy(alpha = if (isSolidTone()) 1f else 0.45f))
                 .border(1.dp, colorScheme.outlineVariant, barShape)
         ) {
             if (animatedOverall > 0f) {

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -192,7 +193,7 @@ private fun TabMenu(
             .padding(top = 8.dp)
             .animated(ctx, from = AnimatedDirection.Top)
             .border(1.dp, com.movtery.zalithlauncher.ui.theme.NevRed.Outline)
-            .background(androidx.compose.ui.graphics.Color.Black)
+            .background(if (isSolidTone()) com.movtery.zalithlauncher.ui.theme.NevRed.PanelDeep else androidx.compose.ui.graphics.Color.Black)
             .horizontalScroll(scrollState)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -55,7 +56,7 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 /** Menerapkan opasitas panel dari gaya desain aktif (kaca pada gaya Cryogenic). */
 @Composable
 private fun Color.styledAlpha(): Color =
-    if (com.movtery.zalithlauncher.ui.theme.isBoxy() || AllSettings.launcherPanelColor.state != 0) this else copy(alpha = alpha * LocalNevStyle.current.cardAlpha)
+    if (isSolidTone() || com.movtery.zalithlauncher.ui.theme.isBoxy() || AllSettings.launcherPanelColor.state != 0) this else copy(alpha = alpha * LocalNevStyle.current.cardAlpha)
 
 @Composable
 private fun flatCardElevation() = CardDefaults.cardElevation(
