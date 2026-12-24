@@ -244,7 +244,8 @@ private fun MainMenu(
 
         //多人联机设置菜单
         SettingsCardColumn(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            connected = false
         ) {
             //启用多人联机
             if (LocalNevStyle.current.cyber) {

@@ -102,7 +102,8 @@ fun RendererSettingsScreen(
                 .fillMaxWidth()
                 .verticalScrollWithBar(state = rememberScrollState())
                 .padding(all = 12.dp),
-            isVisible = isVisible
+            isVisible = isVisible,
+            twoColumns = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
         ) {
             AnimatedItem { ctx ->
                 SettingsCardColumn(

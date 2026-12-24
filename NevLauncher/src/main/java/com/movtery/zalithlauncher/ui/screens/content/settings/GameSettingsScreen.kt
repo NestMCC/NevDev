@@ -307,16 +307,20 @@ fun GameSettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             CyberGroupLabel(stringResource(R.string.settings_game_cyber_version_java))
-                            versionGroup(Modifier.fillMaxWidth())
-                            javaGroup(Modifier.fillMaxWidth())
+                            SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
+                                versionGroup(Modifier.fillMaxWidth())
+                                javaGroup(Modifier.fillMaxWidth())
+                            }
                         }
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             CyberGroupLabel(stringResource(R.string.settings_game_cyber_log_mod))
-                            modGroup(Modifier.fillMaxWidth())
-                            logGroup(Modifier.fillMaxWidth())
+                            SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
+                                modGroup(Modifier.fillMaxWidth())
+                                logGroup(Modifier.fillMaxWidth())
+                            }
                         }
                     }
                 }

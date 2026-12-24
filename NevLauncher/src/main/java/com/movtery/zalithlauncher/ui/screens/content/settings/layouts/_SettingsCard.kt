@@ -18,6 +18,14 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings.layouts
 
+import com.movtery.zalithlauncher.ui.theme.nevShape
+import com.movtery.zalithlauncher.ui.theme.NevRed
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -213,6 +221,11 @@ fun SettingsCard(
     innerShape: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    if (LocalConnectedPanel.current) {
+        ConnectedRow(modifier = modifier, content = content)
+        return
+    }
+
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
@@ -232,6 +245,11 @@ fun SettingsCard(
     enabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    if (LocalConnectedPanel.current) {
+        ConnectedRow(modifier = modifier, onClick = onClick, enabled = enabled, content = content)
+        return
+    }
+
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
@@ -258,14 +276,7 @@ fun SettingsCard(
     trailingIcon: (@Composable RowScope.() -> Unit)? = null,
     enabled: Boolean = true
 ) {
-    val shape = rememberSettingsCardShape(position, outerShape, innerShape)
-
-    BackgroundCard(
-        modifier = modifier,
-        shape = shape,
-        onClick = onClick,
-        enabled = enabled
-    ) {
+    val row: @Composable ColumnScope.() -> Unit = {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -287,16 +298,80 @@ fun SettingsCard(
             }
         }
     }
+
+    if (LocalConnectedPanel.current) {
+        ConnectedRow(modifier = modifier, onClick = onClick, enabled = enabled, content = row)
+        return
+    }
+
+    BackgroundCard(
+        modifier = modifier,
+        shape = rememberSettingsCardShape(position, outerShape, innerShape),
+        onClick = onClick,
+        enabled = enabled,
+        content = row
+    )
 }
 
+/** true = kartu berada di dalam panel tersambung (tema Cyber). */
+private val LocalConnectedPanel = compositionLocalOf { false }
+
+/** Satu baris di dalam panel tersambung: tanpa kotak sendiri, hanya garis pemisah tipis. */
+@Composable
+private fun ConnectedRow(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val line = NevRed.Outline.copy(alpha = 0.5f)
+    val contentColor = LocalContentColor.current
+    CompositionLocalProvider(
+        LocalContentColor provides if (enabled) contentColor else contentColor.copy(alpha = 0.38f)
+    ) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    drawLine(
+                        color = line,
+                        start = Offset(12.dp.toPx(), 0f),
+                        end = Offset(size.width - 12.dp.toPx(), 0f),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+                .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier),
+            content = content
+        )
+    }
+}
+
+/**
+ * @param connected tema Cyber: semua kartu di dalamnya disambung menjadi satu panel
+ */
 @Composable
 fun SettingsCardColumn(
     modifier: Modifier = Modifier,
+    connected: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        content = content
-    )
+    when {
+        //sudah di dalam panel: cukup menyambung
+        LocalConnectedPanel.current -> Column(modifier = modifier, content = content)
+
+        connected && LocalNevStyle.current.cyber -> BackgroundCard(
+            modifier = modifier,
+            shape = nevShape(28.dp)
+        ) {
+            CompositionLocalProvider(LocalConnectedPanel provides true) {
+                content()
+            }
+        }
+
+        else -> Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content
+        )
+    }
 }

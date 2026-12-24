@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
 import androidx.compose.animation.core.DurationBasedAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.TweenSpec
@@ -233,6 +236,7 @@ fun AnimatedColumn(
     stagger: Boolean = true,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(12.dp),
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    twoColumns: Boolean = false,
     content: @Composable AnimatedColumnScope.() -> Unit
 ) {
     Column(
@@ -240,7 +244,39 @@ fun AnimatedColumn(
         verticalArrangement = verticalArrangement,
         horizontalAlignment = horizontalAlignment
     ) {
-        AnimatedColumnScopeImpl(this, isVisible, stagger).content()
+        val scope = AnimatedColumnScopeImpl(this, isVisible, stagger)
+        if (twoColumns) TwoColumnsLayout { scope.content() }
+        else scope.content()
+    }
+}
+
+/**
+ * Dua kolom sama lebar; anak dibagi bergantian (kiri, kanan, kiri, ...) sehingga
+ * posisinya tidak berpindah saat ada kartu yang dibuka. Lebar sempit = satu kolom.
+ */
+@Composable
+private fun TwoColumnsLayout(content: @Composable () -> Unit) {
+    Layout(
+        modifier = Modifier.fillMaxWidth(),
+        content = content
+    ) { measurables, constraints ->
+        val gap = 12.dp.roundToPx()
+        val columns = if (constraints.maxWidth >= 600.dp.roundToPx()) 2 else 1
+        val width = (constraints.maxWidth - gap * (columns - 1)) / columns
+        val heights = IntArray(columns)
+        var shown = 0
+        val positions = measurables.map { measurable ->
+            val placeable = measurable.measure(Constraints(minWidth = 0, maxWidth = width))
+            //anak kosong (mis. dialog) tidak ikut giliran kolom
+            if (placeable.height == 0) return@map Triple(placeable, 0, 0)
+            val column = shown++ % columns
+            val y = if (heights[column] == 0) 0 else heights[column] + gap
+            heights[column] = y + placeable.height
+            Triple(placeable, column * (width + gap), y)
+        }
+        layout(constraints.maxWidth, heights.max()) {
+            positions.forEach { (placeable, x, y) -> placeable.placeRelative(x, y) }
+        }
     }
 }
 
