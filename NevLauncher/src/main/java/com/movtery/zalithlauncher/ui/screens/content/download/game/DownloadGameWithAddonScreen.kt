@@ -547,22 +547,22 @@ fun DownloadGameWithAddonScreen(
                     val addon = viewModel.currentAddon
                     val lists = viewModel.addonList
                     val changed: () -> Unit = { viewModel.refreshIcon() }
-                    OptiFineList(m, addon, lists, onValueChanged = changed) { viewModel.reloadOptiFine() }
-                    ForgeList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadForge() }
+                    OptiFineList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = changed) { viewModel.reloadOptiFine() }
+                    ForgeList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { changed() }) { viewModel.reloadForge() }
                     if (loaderSupports.isNeoForgeSupports) {
-                        NeoForgeList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadNeoForge() }
+                        NeoForgeList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { changed() }) { viewModel.reloadNeoForge() }
                     }
                     if (loaderSupports.isFabricSupports) {
-                        FabricList(m, addon, lists, onValueChanged = { v -> onFabric(v != null) }) { viewModel.reloadFabric() }
-                        FabricAPIList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadFabricAPI() }
+                        FabricList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { v -> onFabric(v != null) }) { viewModel.reloadFabric() }
+                        FabricAPIList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { changed() }) { viewModel.reloadFabricAPI() }
                     }
                     if (loaderSupports.isLegacyFabricSupports) {
-                        LegacyFabricList(m, addon, lists, onValueChanged = { v -> onLegacyFabric(v != null) }) { viewModel.reloadLegacyFabric() }
-                        LegacyFabricAPIList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadLegacyFabricAPI() }
+                        LegacyFabricList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { v -> onLegacyFabric(v != null) }) { viewModel.reloadLegacyFabric() }
+                        LegacyFabricAPIList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { changed() }) { viewModel.reloadLegacyFabricAPI() }
                     }
                     if (loaderSupports.isQuiltSupports) {
-                        QuiltList(m, addon, lists, onValueChanged = { v -> onQuilt(v != null) }) { viewModel.reloadQuilt() }
-                        QuiltAPIList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadQuiltAPI() }
+                        QuiltList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { v -> onQuilt(v != null) }) { viewModel.reloadQuilt() }
+                        QuiltAPIList(modifier = m, currentAddon = addon, addonList = lists, onValueChanged = { changed() }) { viewModel.reloadQuiltAPI() }
                     }
                 }
 
