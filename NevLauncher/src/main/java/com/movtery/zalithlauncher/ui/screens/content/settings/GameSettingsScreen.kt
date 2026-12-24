@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.Column
+import com.movtery.zalithlauncher.ui.theme.NevRed
+import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -85,11 +90,9 @@ fun GameSettingsScreen(
                 .padding(all = 12.dp),
             isVisible = isVisible
         ) {
-            AnimatedItem { ctx ->
+            val versionGroup: @Composable (Modifier) -> Unit = { groupModifier ->
                 SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
+                    modifier = groupModifier
                 ) {
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -117,11 +120,9 @@ fun GameSettingsScreen(
                 }
             }
 
-            AnimatedItem { ctx ->
+            val javaGroup: @Composable (Modifier) -> Unit = { groupModifier ->
                 SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
+                    modifier = groupModifier
                 ) {
                     val runtimes = remember { RuntimesManager.getRuntimes() }
 
@@ -242,11 +243,9 @@ fun GameSettingsScreen(
                 }
             }
 
-            AnimatedItem { ctx ->
+            val modGroup: @Composable (Modifier) -> Unit = { groupModifier ->
                 SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
+                    modifier = groupModifier
                 ) {
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -258,11 +257,9 @@ fun GameSettingsScreen(
                 }
             }
 
-            AnimatedItem { ctx ->
+            val logGroup: @Composable (Modifier) -> Unit = { groupModifier ->
                 SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
+                    modifier = groupModifier
                 ) {
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -294,6 +291,40 @@ fun GameSettingsScreen(
                         fineTuningControl = true
                     )
                 }
+            }
+
+            if (LocalNevStyle.current.cyber) {
+                //Cyber: dua panel berdampingan
+                AnimatedItem { ctx ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animated(ctx),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            CyberGroupLabel(stringResource(R.string.settings_game_cyber_version_java))
+                            versionGroup(Modifier.fillMaxWidth())
+                            javaGroup(Modifier.fillMaxWidth())
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            CyberGroupLabel(stringResource(R.string.settings_game_cyber_log_mod))
+                            modGroup(Modifier.fillMaxWidth())
+                            logGroup(Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            } else {
+                AnimatedItem { ctx -> versionGroup(Modifier.fillMaxWidth().animated(ctx)) }
+                AnimatedItem { ctx -> javaGroup(Modifier.fillMaxWidth().animated(ctx)) }
+                AnimatedItem { ctx -> modGroup(Modifier.fillMaxWidth().animated(ctx)) }
+                AnimatedItem { ctx -> logGroup(Modifier.fillMaxWidth().animated(ctx)) }
             }
         }
     }
@@ -331,4 +362,14 @@ private fun NativePluginSummaryLayout(plugin: NativePlugin) {
             }
         }
     }
+}
+@Composable
+private fun CyberGroupLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 3.sp,
+        color = NevRed.GradientStart
+    )
 }

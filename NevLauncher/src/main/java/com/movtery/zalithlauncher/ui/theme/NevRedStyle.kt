@@ -615,6 +615,38 @@ fun NevPillTab(
     icon: @Composable () -> Unit,
     label: @Composable () -> Unit
 ) {
+    if (LocalNevStyle.current.cyber) {
+        //Cyber: tab ringkas bersudut terpotong, yang terpilih berisi neon penuh
+        val tabShape = nevShape(18.dp)
+        val accent = NevRed.GradientStart
+        val content = if (selected) NevRed.OnGradient else NevRed.OnPanel
+        Surface(
+            onClick = onClick,
+            modifier = modifier.semantics { role = Role.Tab },
+            shape = tabShape,
+            color = if (selected) accent else NevRed.Panel.glassAlpha(0.8f),
+            border = BorderStroke(1.dp, if (selected) accent else NevRed.Outline)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides content
+                ) {
+                    Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) { icon() }
+                    androidx.compose.material3.ProvideTextStyle(
+                        MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                    ) {
+                        label()
+                    }
+                }
+            }
+        }
+        return
+    }
+
     if (isBoxy()) {
         //gaya kotak: chip kotak berlengkung tipis, ikon + teks sebaris, semua bergaris tepi
         val chipShape = nevShape(10.dp)

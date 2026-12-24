@@ -964,11 +964,12 @@ private fun VersionBrowser(
         return
     }
 
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     LazyVerticalGrid(
         modifier = modifier,
         state = gridState,
-        columns = GridCells.Adaptive(minSize = 300.dp),
+        columns = GridCells.Adaptive(minSize = if (cyber) 250.dp else 300.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -979,7 +980,8 @@ private fun VersionBrowser(
                 group = group,
                 accent = GROUP_ACCENTS[index % GROUP_ACCENTS.size],
                 coverUrl = group.coverUrl(covers),
-                onClick = { onOpenGroup(group.id) }
+                onClick = { onOpenGroup(group.id) },
+                highlighted = index == 0
             )
         }
     }
@@ -991,9 +993,12 @@ private fun VersionGroupCard(
     accent: Color,
     coverUrl: String?,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false
 ) {
-    val shape = RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(28.dp, 22.dp))
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+    val shape = if (cyber) com.movtery.zalithlauncher.ui.theme.nevShape(28.dp)
+    else RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(28.dp, 22.dp))
     val scale = remember { Animatable(initialValue = 0.95f) }
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
@@ -1002,12 +1007,15 @@ private fun VersionGroupCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(2.25f)
+            .aspectRatio(if (cyber) 1.9f else 2.25f)
             .graphicsLayer(scaleX = scale.value, scaleY = scale.value),
         onClick = onClick,
         shape = shape,
         color = Color.Transparent,
-        border = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) com.movtery.zalithlauncher.ui.theme.boxyBorder() else androidx.compose.foundation.BorderStroke(
+        border = if (cyber) androidx.compose.foundation.BorderStroke(
+            if (highlighted) 2.dp else 1.dp,
+            if (highlighted) NevRed.GradientStart else NevRed.Outline
+        ) else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) com.movtery.zalithlauncher.ui.theme.boxyBorder() else androidx.compose.foundation.BorderStroke(
             1.5.dp,
             Brush.linearGradient(listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.35f)))
         )
@@ -1059,7 +1067,8 @@ private fun VersionGroupCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "MC // ${groupTypeName(group.type).uppercase()}",
+                        text = if (cyber && highlighted) stringResource(R.string.download_game_group_badge_latest).uppercase()
+                        else "MC // ${groupTypeName(group.type).uppercase()}",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         color = accent.copy(alpha = 0.9f),

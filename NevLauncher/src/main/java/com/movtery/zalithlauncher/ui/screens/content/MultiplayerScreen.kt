@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.size
+import com.movtery.zalithlauncher.ui.theme.CircleShape
+import com.movtery.zalithlauncher.ui.theme.nevShape
+import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -223,30 +228,40 @@ private fun MainMenu(
 //            )
 //        }
 
+        val onToggleTerracotta: (Boolean) -> Unit = { value ->
+            if (value) {
+                when {
+                    AllSettings.terracottaNoticeVer.getValue() < Terracotta.TERRACOTTA_USER_NOTICE_VERSION -> {
+                        //未阅读公告
+                        operation = MultiplayerOperation.Notice
+                    }
+                    !NotificationManager.checkNotificationEnabled(context) -> {
+                        operation = MultiplayerOperation.WarningNotification
+                    }
+                }
+            }
+        }
+
         //多人联机设置菜单
         SettingsCardColumn(
             modifier = Modifier.fillMaxWidth()
         ) {
             //启用多人联机
-            SwitchSettingsCard(
+            if (LocalNevStyle.current.cyber) {
+                CyberPowerCard(
+                    checked = AllSettings.enableTerracotta.state,
+                    onToggle = { value ->
+                        AllSettings.enableTerracotta.save(value)
+                        onToggleTerracotta(value)
+                    }
+                )
+            } else SwitchSettingsCard(
                 modifier = Modifier.fillMaxWidth(),
                 position = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CardPosition.Single else CardPosition.Top,
                 unit = AllSettings.enableTerracotta,
                 title = stringResource(R.string.terracotta_enable),
                 verticalAlignment = Alignment.CenterVertically,
-                onCheckedChange = { value ->
-                    if (value) {
-                        when {
-                            AllSettings.terracottaNoticeVer.getValue() < Terracotta.TERRACOTTA_USER_NOTICE_VERSION -> {
-                                //未阅读公告
-                                operation = MultiplayerOperation.Notice
-                            }
-                            !NotificationManager.checkNotificationEnabled(context) -> {
-                                operation = MultiplayerOperation.WarningNotification
-                            }
-                        }
-                    }
-                }
+                onCheckedChange = onToggleTerracotta
             )
 
             // 自定义服务器节点
@@ -357,7 +372,7 @@ private fun TutorialMenu(
         ) {
             tabs.forEachIndexed { index, item ->
                 val selected = index == selectedTabIndex
-                val tabShape = RoundedCornerShape(50)
+                val tabShape = if (LocalNevStyle.current.cyber) nevShape(18.dp) else RoundedCornerShape(50)
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -406,7 +421,26 @@ private fun TutorialMenu(
                 }
                 1 -> {
                     //房主教程
-                    DoubleTitleColumn(
+                    if (LocalNevStyle.current.cyber) {
+                        CyberStepColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            title = stringResource(R.string.terracotta_tutorial_host_tip),
+                            steps = listOf(
+                                stringResource(R.string.terracotta_tutorial_step_enable_multiplayer),
+                                stringResource(R.string.terracotta_tutorial_step_open_multiplayer_menu),
+                                stringResource(R.string.terracotta_tutorial_host_step_become_host),
+                                stringResource(R.string.terracotta_tutorial_host_step_open_lan),
+                                stringResource(R.string.terracotta_tutorial_step_vpn_permission),
+                                stringResource(R.string.terracotta_tutorial_host_step_copy_invite),
+                                stringResource(R.string.terracotta_tutorial_host_step_send_invite)
+                            ),
+                            noteTitle = stringResource(R.string.terracotta_tutorial_note_title),
+                            notes = listOf(
+                                stringResource(R.string.terracotta_tutorial_step_offline_account_support),
+                                stringResource(R.string.terracotta_tutorial_step_interoperability)
+                            )
+                        )
+                    } else DoubleTitleColumn(
                         modifier = Modifier.fillMaxSize(),
                         firstTitle = stringResource(R.string.terracotta_tutorial_host_tip),
                         firstText = {
@@ -427,7 +461,25 @@ private fun TutorialMenu(
                 }
                 2 -> {
                     //房客教程
-                    DoubleTitleColumn(
+                    if (LocalNevStyle.current.cyber) {
+                        CyberStepColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            title = stringResource(R.string.terracotta_tutorial_guest_tip),
+                            steps = listOf(
+                                stringResource(R.string.terracotta_tutorial_step_enable_multiplayer),
+                                stringResource(R.string.terracotta_tutorial_step_open_multiplayer_menu),
+                                stringResource(R.string.terracotta_tutorial_guest_step_become_guest),
+                                stringResource(R.string.terracotta_tutorial_step_vpn_permission),
+                                stringResource(R.string.terracotta_tutorial_guest_step_join_room)
+                            ),
+                            noteTitle = stringResource(R.string.terracotta_tutorial_note_title),
+                            notes = listOf(
+                                stringResource(R.string.terracotta_tutorial_step_offline_account_support),
+                                stringResource(R.string.terracotta_tutorial_step_interoperability),
+                                stringResource(R.string.terracotta_tutorial_guest_step_alternate_server)
+                            )
+                        )
+                    } else DoubleTitleColumn(
                         modifier = Modifier.fillMaxSize(),
                         firstTitle = stringResource(R.string.terracotta_tutorial_guest_tip),
                         firstText = {
@@ -524,4 +576,84 @@ private fun BodyText(
         text = text,
         style = MaterialTheme.typography.bodySmall
     )
+}
+/** Cyber: kartu besar berisi tombol bulat untuk menyalakan / mematikan multiplayer. */
+@Composable
+private fun CyberPowerCard(
+    checked: Boolean,
+    onToggle: (Boolean) -> Unit
+) {
+    val accent = NevRed.GradientStart
+    BackgroundCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = nevShape(28.dp),
+        onClick = { onToggle(!checked) }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(78.dp)
+                    .clip(CircleShape)
+                    .background(if (checked) accent else Color.Transparent)
+                    .border(3.dp, accent, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (checked) "ON" else "OFF",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp,
+                    color = if (checked) NevRed.OnGradient else accent
+                )
+            }
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.terracotta_enable),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+/** Cyber: panduan sebagai langkah bernomor. */
+@Composable
+private fun CyberStepColumn(
+    title: String,
+    steps: List<String>,
+    noteTitle: String,
+    notes: List<String>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .verticalScrollWithBar(rememberScrollState())
+            .padding(all = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
+        steps.forEachIndexed { index, step ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = (index + 1).toString().padStart(2, '0'),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = NevRed.GradientStart
+                )
+                BodyText(step.trim().removePrefix("-").trim())
+            }
+        }
+        Text(
+            modifier = Modifier.padding(top = 6.dp),
+            text = noteTitle,
+            style = MaterialTheme.typography.titleSmall
+        )
+        notes.forEach { BodyText(it) }
+    }
 }
