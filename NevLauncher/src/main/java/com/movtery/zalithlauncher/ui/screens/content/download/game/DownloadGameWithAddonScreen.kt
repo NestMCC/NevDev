@@ -22,6 +22,8 @@ import com.movtery.zalithlauncher.ui.theme.glassAlpha
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -310,18 +312,7 @@ fun DownloadGameWithAddonScreen(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 600.dp
 
-                val sidePanel: @Composable (Modifier) -> Unit = { hm ->
-                    ScreenHeader(
-                modifier = hm,
-                compact = !wide,
-                itemContainerColor = cardColor(),
-                itemContentColor = onCardColor(),
-                gameVersion = key.gameVersion,
-                gameType = key.type,
-                currentAddon = viewModel.currentAddon,
-                refreshIcon = viewModel.refreshIcon,
-                refreshErrorCheck = refreshErrorCheck,
-                onInstall = { customVersionName ->
+                val install: (String) -> Unit = { customVersionName ->
                     onInstall(
                         GameDownloadInfo(
                             gameVersion = key.gameVersion,
@@ -345,8 +336,37 @@ fun DownloadGameWithAddonScreen(
                         )
                     )
                 }
+
+                val sidePanel: @Composable (Modifier) -> Unit = { hm ->
+                    ScreenHeader(
+                modifier = hm,
+                compact = !wide,
+                itemContainerColor = cardColor(),
+                itemContentColor = onCardColor(),
+                gameVersion = key.gameVersion,
+                gameType = key.type,
+                currentAddon = viewModel.currentAddon,
+                refreshIcon = viewModel.refreshIcon,
+                refreshErrorCheck = refreshErrorCheck,
+                onInstall = install
             )
 
+                }
+
+                //memilih Fabric secara manual otomatis memilih API terbaru
+                val onFabric: (Boolean) -> Unit = { chosen ->
+                    viewModel.refreshIcon()
+                    if (chosen) viewModel.currentAddon.fabricAPIVersion.value = viewModel.addonList.fabricAPIList?.firstOrNull()
+                }
+                //memilih LegacyFabric secara manual otomatis memilih API terbaru
+                val onLegacyFabric: (Boolean) -> Unit = { chosen ->
+                    viewModel.refreshIcon()
+                    if (chosen) viewModel.currentAddon.legacyFabricAPIVersion.value = viewModel.addonList.legacyFabricAPIList?.firstOrNull()
+                }
+                //memilih Quilt secara manual otomatis memilih API terbaru
+                val onQuilt: (Boolean) -> Unit = { chosen ->
+                    viewModel.refreshIcon()
+                    if (chosen) viewModel.currentAddon.quiltAPIVersion.value = viewModel.addonList.quiltAPIList?.firstOrNull()
                 }
 
                 val addonList: @Composable (Modifier) -> Unit = { m ->
@@ -415,16 +435,7 @@ fun DownloadGameWithAddonScreen(
                             FabricList(
                                 modifier = Modifier.fillMaxWidth(),
                                 currentAddon = viewModel.currentAddon,
-                                onValueChanged = { version ->
-                                    viewModel.refreshIcon()
-                                    //如果用户手动选择了 Fabric
-                                    if (version != null) {
-                                        //这里将会自动选择最新的 Fabric API
-                                        val lastAPIVersion =
-                                            viewModel.addonList.fabricAPIList?.firstOrNull()
-                                        viewModel.currentAddon.fabricAPIVersion.value = lastAPIVersion
-                                    }
-                                },
+                                onValueChanged = { version -> onFabric(version != null) },
                                 addonList = viewModel.addonList
                             ) { viewModel.reloadFabric() }
                         }
@@ -468,16 +479,7 @@ fun DownloadGameWithAddonScreen(
                             LegacyFabricList(
                                 modifier = Modifier.fillMaxWidth(),
                                 currentAddon = viewModel.currentAddon,
-                                onValueChanged = { version ->
-                                    viewModel.refreshIcon()
-                                    //如果用户手动选择了 Legacy Fabric
-                                    if (version != null) {
-                                        //这里将会自动选择最新的 Legacy Fabric API
-                                        val lastAPIVersion =
-                                            viewModel.addonList.legacyFabricAPIList?.firstOrNull()
-                                        viewModel.currentAddon.legacyFabricAPIVersion.value = lastAPIVersion
-                                    }
-                                },
+                                onValueChanged = { version -> onLegacyFabric(version != null) },
                                 addonList = viewModel.addonList
                             ) { viewModel.reloadLegacyFabric() }
                         }
@@ -521,16 +523,7 @@ fun DownloadGameWithAddonScreen(
                             QuiltList(
                                 modifier = Modifier.fillMaxWidth(),
                                 currentAddon = viewModel.currentAddon,
-                                onValueChanged = { version ->
-                                    viewModel.refreshIcon()
-                                    //如果用户手动选择了 Quilt
-                                    if (version != null) {
-                                        //这里将会自动选择最新的 Quilted Fabric API
-                                        val lastAPIVersion =
-                                            viewModel.addonList.quiltAPIList?.firstOrNull()
-                                        viewModel.currentAddon.quiltAPIVersion.value = lastAPIVersion
-                                    }
-                                },
+                                onValueChanged = { version -> onQuilt(version != null) },
                                 addonList = viewModel.addonList
                             ) { viewModel.reloadQuilt() }
                         }
@@ -550,7 +543,60 @@ fun DownloadGameWithAddonScreen(
             }
                 }
 
-                if (wide && !com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+                val loaderCards: @Composable (Modifier) -> Unit = { m ->
+                    val addon = viewModel.currentAddon
+                    val lists = viewModel.addonList
+                    val changed: () -> Unit = { viewModel.refreshIcon() }
+                    OptiFineList(m, addon, lists, onValueChanged = changed) { viewModel.reloadOptiFine() }
+                    ForgeList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadForge() }
+                    if (loaderSupports.isNeoForgeSupports) {
+                        NeoForgeList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadNeoForge() }
+                    }
+                    if (loaderSupports.isFabricSupports) {
+                        FabricList(m, addon, lists, onValueChanged = { v -> onFabric(v != null) }) { viewModel.reloadFabric() }
+                        FabricAPIList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadFabricAPI() }
+                    }
+                    if (loaderSupports.isLegacyFabricSupports) {
+                        LegacyFabricList(m, addon, lists, onValueChanged = { v -> onLegacyFabric(v != null) }) { viewModel.reloadLegacyFabric() }
+                        LegacyFabricAPIList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadLegacyFabricAPI() }
+                    }
+                    if (loaderSupports.isQuiltSupports) {
+                        QuiltList(m, addon, lists, onValueChanged = { v -> onQuilt(v != null) }) { viewModel.reloadQuilt() }
+                        QuiltAPIList(m, addon, lists, onValueChanged = { changed() }) { viewModel.reloadQuiltAPI() }
+                    }
+                }
+
+                //API yang belum dipilih padahal loadernya sudah
+                val missingApis = with(viewModel.currentAddon) {
+                    val lists = viewModel.addonList
+                    listOfNotNull(
+                        ModLoader.FABRIC_API.displayName.takeIf {
+                            fabricVersion.value != null && fabricAPIState == AddonState.None &&
+                                    !lists.fabricAPIList.isNullOrEmpty() && fabricAPIVersion.value == null
+                        },
+                        ModLoader.LEGACY_FABRIC_API.displayName.takeIf {
+                            legacyFabricVersion.value != null && legacyFabricAPIState == AddonState.None &&
+                                    !lists.legacyFabricAPIList.isNullOrEmpty() && legacyFabricAPIVersion.value == null
+                        },
+                        ModLoader.QUILT_API.displayName.takeIf {
+                            quiltVersion.value != null && quiltAPIState == AddonState.None &&
+                                    !lists.quiltAPIList.isNullOrEmpty() && quiltAPIVersion.value == null
+                        }
+                    )
+                }
+
+                if (wide && com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+                    CyberInstallLayout(
+                        gameVersion = key.gameVersion,
+                        gameType = key.type,
+                        currentAddon = viewModel.currentAddon,
+                        refreshIcon = viewModel.refreshIcon,
+                        refreshErrorCheck = refreshErrorCheck,
+                        missingApis = missingApis,
+                        onInstall = install,
+                        cards = loaderCards
+                    )
+                } else if (wide && !com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
                     Row(
                         modifier = Modifier.fillMaxSize(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -907,6 +953,149 @@ private fun LegacyScreenHeader(
                 }
             }
         )
+    }
+}
+
+/** Pasang versi gaya Cyber: judul + nama versi di atas, kartu loader berjajar, bilah Pasang di bawah. */
+@Composable
+private fun CyberInstallLayout(
+    gameVersion: String,
+    gameType: MinecraftVersion.Type,
+    currentAddon: CurrentAddon,
+    refreshIcon: Any?,
+    refreshErrorCheck: Any?,
+    missingApis: List<String>,
+    onInstall: (String) -> Unit,
+    cards: @Composable (Modifier) -> Unit
+) {
+    var nameValue by remember { mutableStateOf(gameVersion) }
+    var editedByUser by remember { mutableStateOf(false) }
+
+    AutoChangeVersionName(
+        gameVersion = gameVersion,
+        currentAddon = currentAddon,
+        editedByUser = editedByUser,
+        changeValue = { nameValue = it }
+    )
+
+    val emptyError = stringResource(R.string.generic_cannot_empty)
+    val existsError = stringResource(R.string.versions_manage_install_exists)
+    val filenameInvalidMessage = key(nameValue) { isFilenameInvalid(nameValue) }
+    val isVersionExists = remember(nameValue, refreshErrorCheck) { isVersionExists(nameValue, true) }
+    val isError = nameValue.isEmpty() || filenameInvalidMessage != null || isVersionExists
+
+    val chosen = with(currentAddon) {
+        listOfNotNull(
+            optifineVersion.value?.let { "${ModLoader.OPTIFINE.displayName} ${it.realVersion}" },
+            forgeVersion.value?.let { "${ModLoader.FORGE.displayName} ${it.versionName}" },
+            neoforgeVersion.value?.let { "${ModLoader.NEOFORGE.displayName} ${it.versionName}" },
+            fabricVersion.value?.let { "${ModLoader.FABRIC.displayName} ${it.version}" },
+            legacyFabricVersion.value?.let { "${ModLoader.LEGACY_FABRIC.displayName} ${it.version}" },
+            quiltVersion.value?.let { "${ModLoader.QUILT.displayName} ${it.version}" }
+        )
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.download_game_install_label).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontFamily = FontFamily.Monospace,
+                    color = NevRed.AccentText,
+                    maxLines = 1
+                )
+                Text(
+                    text = gameVersion,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                SimpleTextInputField(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, NevRed.Outline, com.movtery.zalithlauncher.ui.theme.nevShape(20.dp)),
+                    value = nameValue,
+                    onValueChange = {
+                        nameValue = it
+                        editedByUser = true
+                    },
+                    color = NevRed.PanelDeep,
+                    contentColor = onCardColor(),
+                    contextPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    singleLine = true,
+                    hint = {
+                        Text(
+                            text = stringResource(R.string.download_game_version_name),
+                            style = TextStyle(color = onCardColor()).copy(fontSize = 14.sp)
+                        )
+                    }
+                )
+                if (isError) {
+                    Text(
+                        text = filenameInvalidMessage ?: (if (isVersionExists) existsError else emptyError),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
+
+        missingApis.forEach {
+            AddonWarningItem(text = stringResource(R.string.download_game_addon_warning_api, it))
+        }
+
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val cardWidth = ((maxWidth - 40.dp) / 6).coerceAtLeast(132.dp)
+            Row(
+                modifier = Modifier.fillMaxSize().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CompositionLocalProvider(LocalAddonCardMode provides true) {
+                    cards(Modifier.width(cardWidth).fillMaxHeight())
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(NevRed.SurfaceHigh, com.movtery.zalithlauncher.ui.theme.nevShape(28.dp))
+                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            VersionIconPreview(
+                modifier = Modifier.size(32.dp),
+                currentAddon = currentAddon,
+                gameType = gameType,
+                refreshIcon = refreshIcon
+            )
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(
+                    R.string.settings_element_selected,
+                    (listOf("Minecraft $gameVersion") + chosen).joinToString(" + ")
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2
+            )
+            NevActionButton(
+                text = stringResource(R.string.download_game_install_button),
+                painter = painterResource(R.drawable.ic_download_2_filled),
+                enabled = !isError,
+                cornerRadius = 24.dp,
+                onClick = { if (!isError) onInstall(nameValue) }
+            )
+        }
     }
 }
 

@@ -212,6 +212,14 @@ fun <E> AddonListLayout(
     contentColor: Color = onCardColor(),
     blur: Int = AllSettings.backgroundBlur.state,
 ) {
+    //Cyber (pasang versi): kartu tegak
+    if (LocalAddonCardMode.current) {
+        CyberAddonCard(
+            modifier, state, items, current, incompatibleSet, checkIncompatible, triggerCheckIncompatible,
+            error, iconPainter, title, getItemText, summary, onValueChange, onReload
+        )
+        return
+    }
     //tampilan daftar bawaan hanya untuk desain Nev Lava; tema lain tetap tampilan sebelumnya
     if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
         NevAddonListLayout(

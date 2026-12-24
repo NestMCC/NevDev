@@ -57,6 +57,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.items
@@ -1386,6 +1388,10 @@ private fun LegacyVersionGroupDetail(
     onVersionSelect: (MinecraftVersion) -> Unit,
     openLink: (url: String) -> Unit
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        CyberVersionShowcase(modifier, group, accent, coverUrl, onClose, onVersionSelect, openLink)
+        return
+    }
     val latestId = group.latest.version.id
     NevPanelFrame(
         modifier = modifier
@@ -1464,6 +1470,174 @@ private fun LegacyVersionGroupDetail(
                     list(Modifier.weight(1f).fillMaxWidth())
                 }
             }
+        }
+    }
+}
+
+/** Daftar versi gaya Cyber: gambar seri memenuhi layar, versi terbaru besar, versi lain berjajar di bawah. */
+@Composable
+private fun CyberVersionShowcase(
+    modifier: Modifier = Modifier,
+    group: VersionGroup,
+    accent: Color,
+    coverUrl: String?,
+    onClose: () -> Unit,
+    onVersionSelect: (MinecraftVersion) -> Unit,
+    openLink: (url: String) -> Unit
+) {
+    val latest = group.latest
+    val others = group.versions.filter { it.version.id != latest.version.id }
+    val base = NevRed.PanelDeep
+    val shape = com.movtery.zalithlauncher.ui.theme.nevShape(28.dp)
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .clip(shape)
+            .background(base)
+            .border(1.dp, NevRed.Outline, shape)
+    ) {
+        if (coverUrl != null) {
+            AsyncImage(
+                modifier = Modifier.fillMaxSize(),
+                model = coverUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            DefaultCover(modifier = Modifier.fillMaxSize(), seed = group.id, accent = accent)
+        }
+        //peredup dari kiri dan bawah agar teks tetap terbaca
+        Box(modifier = Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(base.copy(alpha = 0.95f), base.copy(alpha = 0.25f)))))
+        Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, base.copy(alpha = 0.95f)))))
+
+        Column(
+            modifier = Modifier.fillMaxSize().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Surface(
+                onClick = onClose,
+                shape = com.movtery.zalithlauncher.ui.theme.nevShape(16.dp),
+                color = base.copy(alpha = 0.8f),
+                contentColor = Color.White,
+                border = androidx.compose.foundation.BorderStroke(1.dp, NevRed.OutlineBright)
+            ) {
+                Text(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    text = "‹  " + stringResource(R.string.generic_close).uppercase(),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = listOfNotNull(group.key, group.displayTitle(), stringResource(R.string.download_game_group_count, group.versions.size))
+                        .joinToString("  ·  "),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontFamily = FontFamily.Monospace,
+                    color = Color.White.copy(alpha = 0.85f)
+                )
+                Text(
+                    text = latest.version.id,
+                    style = MaterialTheme.typography.displayMedium,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    maxLines = 1
+                )
+                Text(
+                    text = stringResource(R.string.download_game_group_badge_latest).uppercase() + "  ·  " +
+                            formatDate(input = latest.version.releaseTime, pattern = stringResource(R.string.date_format)),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.85f)
+                )
+                Spacer(modifier = Modifier.size(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    NevActionButton(
+                        text = stringResource(R.string.download_game_install_button),
+                        painter = painterResource(R.drawable.ic_download_2_filled),
+                        onClick = { onVersionSelect(latest) }
+                    )
+                    CyberWikiButton(latest, openLink)
+                }
+            }
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(others, key = { it.version.id }) { version ->
+                    Surface(
+                        modifier = Modifier.width(150.dp),
+                        onClick = { onVersionSelect(version) },
+                        shape = com.movtery.zalithlauncher.ui.theme.nevShape(24.dp),
+                        color = base,
+                        contentColor = Color.White,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, NevRed.Outline)
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            Text(
+                                text = version.version.id,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                modifier = Modifier.alpha(0.7f),
+                                text = formatDate(input = version.version.releaseTime, pattern = stringResource(R.string.date_format)),
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                CyberWikiButton(version, openLink)
+                                Box(
+                                    modifier = Modifier
+                                        .background(NevRed.Gradient, com.movtery.zalithlauncher.ui.theme.nevShape(14.dp))
+                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(20.dp),
+                                        painter = painterResource(R.drawable.ic_download_2_filled),
+                                        contentDescription = stringResource(R.string.download_game_install_button),
+                                        tint = NevRed.OnGradient
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CyberWikiButton(version: MinecraftVersion, openLink: (url: String) -> Unit) {
+    val (_, _, wikiUrl, _) = getVersionComponents(version)
+    wikiUrl?.let { url ->
+        IconButton(
+            modifier = Modifier
+                .size(36.dp)
+                .border(1.dp, NevRed.Outline, com.movtery.zalithlauncher.ui.theme.nevShape(14.dp)),
+            onClick = { openLink(url) }
+        ) {
+            Icon(
+                modifier = Modifier.size(20.dp),
+                painter = painterResource(R.drawable.ic_link),
+                contentDescription = "Wiki",
+                tint = Color.White
+            )
         }
     }
 }
