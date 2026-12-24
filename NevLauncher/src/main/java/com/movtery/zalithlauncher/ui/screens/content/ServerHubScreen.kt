@@ -354,7 +354,7 @@ private fun <T> FilterDropdown(
             onClick = { expanded = true },
             shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp) else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) CircleShape else RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) MaterialTheme.colorScheme.primary.copy(alpha = 0.75f) else NevRed.Outline),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) Color(0xFF05080F).copy(alpha = 0.62f) else if (isSolidTone()) NevRed.PanelDeep else Color.Black, contentColor = Color.White)
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = if (isSolidTone()) NevRed.PanelDeep else if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) Color(0xFF05080F).copy(alpha = 0.62f) else Color.Black, contentColor = Color.White)
         ) {
             Text(text = label, maxLines = 1)
             Icon(
