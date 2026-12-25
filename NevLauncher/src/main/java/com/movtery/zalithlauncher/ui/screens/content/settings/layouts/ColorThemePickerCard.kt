@@ -53,6 +53,8 @@ import com.movtery.zalithlauncher.ui.theme.AccentHue
 import com.movtery.zalithlauncher.ui.theme.AccentTone
 import com.movtery.zalithlauncher.ui.theme.pickerEntries
 import com.movtery.zalithlauncher.ui.theme.accentOf
+import com.movtery.zalithlauncher.ui.theme.activeColorTheme
+import com.movtery.zalithlauncher.ui.theme.nativeColorTheme
 import com.movtery.zalithlauncher.ui.theme.accentTypeOf
 import com.movtery.zalithlauncher.ui.theme.themeSwatchColor
 
@@ -99,12 +101,14 @@ fun ColorThemePickerCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                //warna Hero khusus gaya Hero; gaya lain: warna bawaan gayanya
+                val native = nativeColorTheme(AllSettings.launcherDesignStyle.state)
                 ThemeChip(
-                    type = ColorThemeType.HERO,
-                    label = themeLabel(ColorThemeType.HERO),
-                    selected = selected == ColorThemeType.HERO,
+                    type = native,
+                    label = if (native == ColorThemeType.HERO) themeLabel(native) else stringResource(R.string.theme_color_native),
+                    selected = activeColorTheme() == native,
                     enabled = true,
-                    onClick = { AllSettings.launcherColorTheme.save(ColorThemeType.HERO) }
+                    onClick = { AllSettings.launcherColorTheme.save(native) }
                 )
                 AccentHue.entries.forEach { hue ->
                     val type = accentTypeOf(hue, tone)

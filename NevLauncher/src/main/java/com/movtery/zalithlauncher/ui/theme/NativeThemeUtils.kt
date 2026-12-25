@@ -173,7 +173,7 @@ private fun buildColorScheme(seedColor: Int, darkTheme: Boolean): NativeColorSch
 }
 
 private fun getSeedColor(context: Context, darkTheme: Boolean): Int {
-    return when (AllSettings.launcherColorTheme.state) {
+    return when (activeColorTheme()) {
         ColorThemeType.DYNAMIC -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -190,7 +190,7 @@ private fun getSeedColor(context: Context, darkTheme: Boolean): Int {
             }
         }
         ColorThemeType.CUSTOM -> AllSettings.launcherCustomColor.state
-        else -> getPredefinedSeedColor(AllSettings.launcherColorTheme.state, darkTheme)
+        else -> getPredefinedSeedColor(activeColorTheme(), darkTheme)
     }
 }
 

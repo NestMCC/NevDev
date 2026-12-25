@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import androidx.compose.ui.draw.shadow
 import com.movtery.zalithlauncher.ui.theme.glassAlpha
 import com.movtery.zalithlauncher.ui.theme.nevGlow
 import com.movtery.zalithlauncher.ui.theme.cyberBackdrop
@@ -1325,7 +1326,9 @@ private fun ModernDock(items: List<DockItem>) {
     ) {
         Row(
             modifier = Modifier
-                .background(NevRed.PanelDeep, androidx.compose.foundation.shape.CircleShape)
+                .shadow(10.dp, androidx.compose.foundation.shape.CircleShape)
+                .background(com.movtery.zalithlauncher.ui.theme.panelDepthBrush(), androidx.compose.foundation.shape.CircleShape)
+                .border(1.dp, com.movtery.zalithlauncher.ui.theme.topHighlight(), androidx.compose.foundation.shape.CircleShape)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -1334,7 +1337,10 @@ private fun ModernDock(items: List<DockItem>) {
                 Row(
                     modifier = Modifier
                         .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(if (item.selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                        .background(
+                            if (item.selected) com.movtery.zalithlauncher.ui.theme.accentDepthBrush()
+                            else androidx.compose.ui.graphics.SolidColor(Color.Transparent)
+                        )
                         .clickable(onClick = item.onClick)
                         .height(36.dp)
                         .padding(horizontal = 14.dp),

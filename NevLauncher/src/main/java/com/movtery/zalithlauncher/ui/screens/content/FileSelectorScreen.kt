@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.TintIcon
+import com.movtery.zalithlauncher.ui.components.IconTint
+import com.movtery.zalithlauncher.ui.components.DepthTile
 import com.movtery.zalithlauncher.ui.components.HeroBlock
 import com.movtery.zalithlauncher.ui.components.HeroButton
 import androidx.compose.foundation.horizontalScroll
@@ -570,6 +573,67 @@ private fun CyberFileSelector(
                 icon = R.drawable.ic_create_new_folder_filled,
                 onClick = createDir
             )
+        }
+
+        if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+            //Default: satu panel berisi ubin folder lima kolom, tombol aksi di bawahnya
+            CyberPanel(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                if (files.isNotEmpty()) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(5),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(files, key = { it.absolutePath }) { file ->
+                            DepthTile(
+                                title = file.name,
+                                subtitle = formatDate(
+                                    date = Date(file.lastModified()),
+                                    pattern = stringResource(R.string.date_format)
+                                ),
+                                leading = {
+                                    TintIcon(
+                                        icon = if (file.isDirectory) R.drawable.ic_folder_outlined
+                                        else R.drawable.ic_description_outlined,
+                                        tint = if (file.isDirectory) IconTint.Gold else IconTint.Teal
+                                    )
+                                },
+                                onClick = {
+                                    if (!selectFile && file.isDirectory) updatePath(file.absolutePath)
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        ScalingLabel(text = stringResource(R.string.files_no_selectable_content))
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CyberButton(
+                    text = stringResource(R.string.files_back_to_parent),
+                    icon = R.drawable.ic_arrow_back,
+                    enabled = currentPath != startPath,
+                    onClick = {
+                        File(currentPath).parentFile?.let { updatePath(it.absolutePath) }
+                    }
+                )
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
+                CyberButton(
+                    text = stringResource(R.string.files_select_dir),
+                    icon = R.drawable.ic_check,
+                    primary = true,
+                    onClick = selectDir
+                )
+            }
+            return@Column
         }
 
         if (files.isNotEmpty()) {

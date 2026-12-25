@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.CyberPanel
+import com.movtery.zalithlauncher.ui.components.CyberButton
 import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
 import com.movtery.zalithlauncher.ui.components.HeroBlock
 import com.movtery.zalithlauncher.ui.components.HeroButton
@@ -121,6 +123,14 @@ fun MultiplayerScreen(
             return@BaseScreen
         }
         val modern = com.movtery.zalithlauncher.ui.theme.isNevDesign()
+        if (modern) {
+            NevMultiplayer(
+                isVisible = isVisible,
+                eventViewModel = eventViewModel,
+                onShareLogs = shareLogs
+            )
+            return@BaseScreen
+        }
         AnimatedRow(
             modifier = Modifier.fillMaxSize().then(if (modern) Modifier.padding(horizontal = 12.dp) else Modifier),
             isVisible = isVisible,
@@ -397,7 +407,7 @@ private fun TutorialMenu(
         ) {
             tabs.forEachIndexed { index, item ->
                 val selected = index == selectedTabIndex
-                val tabShape = if (com.movtery.zalithlauncher.ui.theme.isModern()) nevShape(18.dp) else RoundedCornerShape(50)
+                val tabShape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) nevShape(18.dp) else RoundedCornerShape(50)
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -867,6 +877,158 @@ private fun HeroGuideColumn(
                 fontWeight = FontWeight.Black
             )
             lines.forEach { BodyText(it) }
+        }
+    }
+}
+
+/** Multiplayer gaya Default: tombol daya besar di kiri, panduan dan node server di kanan. */
+@Composable
+private fun NevMultiplayer(
+    isVisible: Boolean,
+    eventViewModel: EventViewModel,
+    onShareLogs: () -> Unit
+) {
+    val context = LocalContext.current
+    var operation by remember { mutableStateOf<MultiplayerOperation>(MultiplayerOperation.None) }
+
+    MultiplayerOperation(
+        operation = operation,
+        onChange = { operation = it },
+        onNoticeRead = {
+            AllSettings.terracottaNoticeVer.save(Terracotta.TERRACOTTA_USER_NOTICE_VERSION)
+            operation = if (!NotificationManager.checkNotificationEnabled(context)) {
+                MultiplayerOperation.WarningNotification
+            } else {
+                MultiplayerOperation.None
+            }
+        },
+        onNoticeRefused = {
+            AllSettings.enableTerracotta.save(false)
+            operation = MultiplayerOperation.None
+        }
+    )
+
+    val enabled = AllSettings.enableTerracotta.state
+    val toggle: () -> Unit = {
+        val value = !AllSettings.enableTerracotta.state
+        AllSettings.enableTerracotta.save(value)
+        if (value) {
+            when {
+                AllSettings.terracottaNoticeVer.getValue() < Terracotta.TERRACOTTA_USER_NOTICE_VERSION -> {
+                    operation = MultiplayerOperation.Notice
+                }
+                !NotificationManager.checkNotificationEnabled(context) -> {
+                    operation = MultiplayerOperation.WarningNotification
+                }
+            }
+        }
+    }
+
+    val ctx = com.movtery.zalithlauncher.ui.components.rememberAnimatedContext(isVisible = isVisible)
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp)
+            .animated(ctx, from = AnimatedDirection.Right),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        CyberPanel(
+            modifier = Modifier
+                .weight(0.35f)
+                .fillMaxHeight()
+                .padding(vertical = 12.dp),
+            onClick = toggle
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(96.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (enabled) com.movtery.zalithlauncher.ui.theme.accentDepthBrush()
+                            else com.movtery.zalithlauncher.ui.theme.tileDepthBrush()
+                        )
+                        .border(1.dp, com.movtery.zalithlauncher.ui.theme.topHighlight(), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    //lambang daya digambar sendiri: lingkaran terbuka + garis tegak
+                    val tint = if (enabled) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel
+                    androidx.compose.foundation.Canvas(modifier = Modifier.size(40.dp)) {
+                        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                            width = 4.dp.toPx(),
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round
+                        )
+                        drawArc(color = tint, startAngle = -55f, sweepAngle = 290f, useCenter = false, style = stroke)
+                        drawLine(
+                            color = tint,
+                            start = androidx.compose.ui.geometry.Offset(size.width / 2, -2.dp.toPx()),
+                            end = androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.45f),
+                            strokeWidth = 4.dp.toPx(),
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(if (enabled) R.string.mp_power_on else R.string.mp_power_off),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.mp_power_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NevRed.Muted
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CyberButton(
+                        text = stringResource(R.string.mp_log_core),
+                        enabled = enabled,
+                        onClick = onShareLogs
+                    )
+                    CyberButton(
+                        text = stringResource(R.string.terracotta_easytier),
+                        onClick = {
+                            eventViewModel.sendEvent(EventViewModel.Event.OpenLink(URL_EASYTIER))
+                        }
+                    )
+                }
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(0.65f)
+                .fillMaxHeight()
+        ) {
+            TutorialMenu(modifier = Modifier.weight(1f).fillMaxWidth())
+            SwitchSettingsCard(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                position = CardPosition.Single,
+                unit = AllSettings.enableTerracottaNodes,
+                title = stringResource(R.string.terracotta_custom_note_list),
+                verticalAlignment = Alignment.CenterVertically,
+                enabled = enabled,
+                columnLayout = {
+                    AnimatedVisibility(
+                        visible = enabled && AllSettings.enableTerracottaNodes.state,
+                    ) {
+                        OwnOutlinedTextField(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = AllSettings.terracottaNodes.state,
+                            onValueChange = { value -> AllSettings.terracottaNodes.save(value) },
+                            label = { Text(text = stringResource(R.string.terracotta_custom_note_list_hint)) },
+                            textStyle = MaterialTheme.typography.labelMedium,
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.large,
+                        )
+                    }
+                }
+            )
         }
     }
 }

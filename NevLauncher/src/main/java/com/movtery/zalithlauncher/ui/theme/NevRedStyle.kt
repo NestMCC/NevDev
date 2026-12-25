@@ -47,7 +47,7 @@ object NevRed {
         @Composable get() = MaterialTheme.colorScheme.onPrimary
     /** Warna aksen untuk teks/ikon di latar gelap (pada Gelap-Terang warna utama terlalu gelap untuk teks). */
     val AccentText: Color
-        @Composable get() = if (isDeepTone()) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+        @Composable get() = if (isDeepTone() || (isLayered() && accentOf(activeColorTheme()) != null)) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
     val Panel: Color
         @Composable get() = glass(MaterialTheme.colorScheme.surfaceContainer, 0.08f)
     val PanelDeep: Color
@@ -418,8 +418,8 @@ val NevCardBorder: BorderStroke
         //Hero: blok polos, garis tepi tipis dan samar
         BorderStroke(1.dp, NevRed.Outline.copy(alpha = 0.6f))
     } else if (isNevDesign()) {
-        //Default: panel rata, garis tepi nyaris tak terlihat
-        BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
+        //Default: kilau tipis di tepi atas, meredup ke bawah
+        BorderStroke(1.dp, topHighlight())
     } else if (isNevGradient()) {
         //Nev: bingkai gradasi aksen (sama dengan kartu daftar mod/versi)
         if (LocalNevStyle.current.futuristic) {
@@ -457,7 +457,8 @@ val LocalNevGradientCards = androidx.compose.runtime.compositionLocalOf { true }
 
 /** true: desain Nev dan gradasi aksen kartu/dialog/panel sedang aktif. */
 @Composable
-fun isNevGradient(): Boolean = (isNevDesign() || LocalNevStyle.current.futuristic || LocalNevStyle.current.liquid) && LocalNevGradientCards.current
+fun isNevGradient(): Boolean = (isNevDesign() || LocalNevStyle.current.futuristic || LocalNevStyle.current.liquid ||
+        (LocalNevStyle.current.cyber && accentOf(activeColorTheme()) != null)) && LocalNevGradientCards.current
 
 /** Warna dasar kartu gradasi: tembus pandang (kaca) pada tema Futuristik, solid pada Nev. */
 val NevCardBase: Color
@@ -465,18 +466,17 @@ val NevCardBase: Color
 
 /** Isi kartu gradasi: bagian atas berpendar warna aksen lalu memudar ke gelap (sama dengan kartu daftar mod/versi). */
 val NevCardFill: Brush
-    @Composable get() = if (accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.DEEP) {
+    @Composable get() = if (isBoxy() && accentOf(activeColorTheme())?.second == AccentTone.DEEP) {
         //gradasi Gelap-Terang: warna pilihan di atas memudar ke versi gelap warna yang sama di bawah (tanpa hitam, mis. merah -> merah gelap)
-        val base = Color(accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)!!.first.base)
+        val base = Color(accentOf(activeColorTheme())!!.first.base)
         Brush.verticalGradient(
             listOf(
                 base,
                 androidx.compose.ui.graphics.lerp(Color.Black, base, 0.40f)
             )
         )
-    } else if (isNevDesign()) {
-        //Default: warna rata
-        Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+    } else if (isNevDesign() || ((LocalNevStyle.current.futuristic || LocalNevStyle.current.cyber) && accentOf(activeColorTheme()) != null)) {
+        panelDepthBrush()
     } else if (LocalNevStyle.current.liquid) {
         //Liquid Glass: kilau kaca diagonal, terang di sudut atas-kiri, bening di tengah, kilau tipis di bawah-kanan
         Brush.linearGradient(
@@ -980,9 +980,34 @@ fun Color.glassAlpha(alpha: Float): Color =
 /** true: warna "Polos" dipilih, semua permukaan harus solid satu warna (tanpa bening dan tanpa hitam). */
 @Composable
 fun isSolidTone(): Boolean =
-    accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.SOLID
+    accentOf(activeColorTheme())?.second == AccentTone.SOLID
 
 /** Warna gradasi Gelap-Terang sedang dipakai. */
 @Composable
 fun isDeepTone(): Boolean =
-    accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.DEEP
+    accentOf(activeColorTheme())?.second == AccentTone.DEEP
+
+/** Gaya berlapis (Default, Futuristik, Cyber). Hero dan Liquid punya tampilan sendiri. */
+@Composable
+fun isLayered(): Boolean = !isBoxy() && !LocalNevStyle.current.liquid
+
+/** Kilau tipis di tepi atas panel/kotak. */
+fun topHighlight(): Brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.03f)))
+
+/** Isi panel: terang di atas, menggelap ke bawah (warna yang sama, tidak bening). */
+@Composable
+fun panelDepthBrush(): Brush = MaterialTheme.colorScheme.let {
+    Brush.verticalGradient(listOf(it.surfaceContainerHigh, it.surfaceContainerLow, it.surfaceContainerLowest))
+}
+
+/** Isi kotak di dalam panel: satu tingkat lebih terang dari panel. */
+@Composable
+fun tileDepthBrush(): Brush = MaterialTheme.colorScheme.let {
+    Brush.verticalGradient(listOf(it.surfaceContainerHighest, it.surfaceContainerHigh))
+}
+
+/** Isi tombol aktif: kilau lembut dari warna utama. */
+@Composable
+fun accentDepthBrush(): Brush = MaterialTheme.colorScheme.primary.let {
+    Brush.verticalGradient(listOf(lerp(it, Color.White, 0.14f), it))
+}

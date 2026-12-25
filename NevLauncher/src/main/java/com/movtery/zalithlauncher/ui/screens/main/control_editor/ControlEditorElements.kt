@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
+import com.movtery.zalithlauncher.ui.components.TintIcon
+import com.movtery.zalithlauncher.ui.components.IconTint
+import com.movtery.zalithlauncher.ui.components.DepthTile
+import androidx.compose.runtime.mutableStateOf
 import com.movtery.zalithlauncher.ui.components.HeroBlock
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.text.style.TextOverflow
@@ -305,16 +309,27 @@ fun EditorMenu(
             )
         }
 
+        //Default: dua panel terpisah berlapis
+        val nevPanels = com.movtery.zalithlauncher.ui.theme.isNevDesign()
+        val panelModifier = if (nevPanels) {
+            Modifier
+                .clip(RoundedCornerShape(20.dp))
+                .background(com.movtery.zalithlauncher.ui.theme.panelDepthBrush())
+        } else Modifier
+
         //Dua bagian dalam satu panel: menu editor di kiri, lapisan kontrol di kanan
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .then(if (nevPanels) Modifier.padding(8.dp) else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(if (nevPanels) 8.dp else 0.dp)
         ) {
             Column(
                 modifier = Modifier
-                    .weight(if (com.movtery.zalithlauncher.ui.theme.isBoxy()) 1.5f else 1f)
+                    .weight(if (com.movtery.zalithlauncher.ui.theme.isBoxy() || nevPanels) 1.4f else 1f)
                     .fillMaxHeight()
+                    .then(panelModifier)
             ) {
                 EditorSectionTitle(
                     iconRes = R.drawable.ic_edit_filled,
@@ -358,6 +373,7 @@ fun EditorMenu(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
+                    .then(panelModifier)
             ) {
                 EditorSectionTitle(
                     iconRes = R.drawable.ic_dashboard_filled,
@@ -452,7 +468,7 @@ private fun EditorSectionTitle(
         modifier = Modifier
             .fillMaxWidth()
             .height(44.dp)
-            .background(NevRed.PanelDeep)
+            .background(if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) Color.Transparent else NevRed.PanelDeep)
             .padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -508,14 +524,18 @@ private fun EditorMenuContent(
 ) {
     val listState = rememberLazyListState()
     val hero = com.movtery.zalithlauncher.ui.theme.isBoxy()
+    val nev = com.movtery.zalithlauncher.ui.theme.isNevDesign()
+    //Default: opsi pratinjau (mouse, gamepad, skenario) diringkas jadi satu baris yang bisa dibuka
+    var previewOptions by remember { mutableStateOf(false) }
+    val showPreviewOptions = !nev || previewOptions || isPreviewMode
     LazyColumn(
         modifier = modifier
             .guideLazyList(listState) { key ->
                 when (key) {
                     GuideKeys.Editor.Step.CreateLayer -> "add_button"
-                    GuideKeys.Editor.Step.AddStyles -> if (hero) "style_cabinet" else "joystick_style_list"
+                    GuideKeys.Editor.Step.AddStyles -> if (hero || nev) "style_cabinet" else "joystick_style_list"
                     GuideKeys.Editor.Step.StyleCabinet -> "style_cabinet"
-                    GuideKeys.Editor.Step.Preview -> "using_gamepad"
+                    GuideKeys.Editor.Step.Preview -> if (showPreviewOptions) "using_gamepad" else "preview_control_layout"
                     GuideKeys.Editor.Step.Save -> "save_and_exit"
                     else -> null
                 }
@@ -525,7 +545,37 @@ private fun EditorMenuContent(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (hero) {
+        if (nev) {
+            item(key = "add_button") {
+                NevEditorTiles(
+                    listOf(
+                        NevEditorAction(R.string.control_editor_menu_new_widget_button, R.drawable.ic_add, IconTint.Blue, GuideKeys.Editor.Step.AddButtons, addNewButton),
+                        NevEditorAction(R.string.control_editor_menu_new_widget_text, R.drawable.ic_text_snippet_filled, IconTint.Green, GuideKeys.Editor.Step.AddButtons, addNewText),
+                        NevEditorAction(R.string.control_editor_menu_new_widget_joystick, R.drawable.ic_add, IconTint.Gold, GuideKeys.Editor.Step.AddButtons, addNewJoystick)
+                    ),
+                    enabled = isPreviewMode.not()
+                )
+            }
+            item(key = "style_cabinet") {
+                NevEditorTiles(
+                    listOf(
+                        NevEditorAction(R.string.control_editor_edit_style_config, R.drawable.ic_styler, IconTint.Purple, GuideKeys.Editor.Step.AddStyles) {
+                            openStyleList()
+                            closeScreen()
+                        },
+                        NevEditorAction(R.string.control_editor_edit_joystick_style_list, R.drawable.ic_styler, IconTint.Pink, GuideKeys.Editor.Step.AddStyles) {
+                            openJoystickStyleList()
+                            closeScreen()
+                        },
+                        NevEditorAction(R.string.control_editor_style_cabinet, R.drawable.ic_dashboard_filled, IconTint.Teal, GuideKeys.Editor.Step.StyleCabinet) {
+                            openStyleCabinet()
+                            closeScreen()
+                        }
+                    ),
+                    enabled = isPreviewMode.not()
+                )
+            }
+        } else if (hero) {
             item(key = "add_button") {
                 EditorTileRow {
                     listOf(
@@ -703,8 +753,18 @@ private fun EditorMenuContent(
             )
         }
 
+        if (nev) item(key = "preview_options") {
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.editor_more_preview) + if (showPreviewOptions) "  ▴" else "  ▾",
+                onClick = { previewOptions = !previewOptions },
+                color = color,
+                contentColor = contentColor,
+            )
+        }
+
         //预览场景
-        item(key = "preview_scenario") {
+        if (showPreviewOptions) item(key = "preview_scenario") {
             MenuListLayout(
                 modifier = Modifier
                     .guideNode(
@@ -726,7 +786,7 @@ private fun EditorMenuContent(
         }
 
         //正在使用实体鼠标
-        item(key = "using_physical_mouse") {
+        if (showPreviewOptions) item(key = "using_physical_mouse") {
             MenuSwitchButton(
                 modifier = Modifier
                     .guideNode(
@@ -749,7 +809,7 @@ private fun EditorMenuContent(
         }
 
         //正在使用手柄
-        item(key = "using_gamepad") {
+        if (showPreviewOptions) item(key = "using_gamepad") {
             MenuSwitchButton(
                 modifier = Modifier
                     .guideNode(
@@ -1089,4 +1149,36 @@ private fun EditorHeaderPill(
         fontWeight = if (filled) FontWeight.Bold else FontWeight.Medium,
         color = if (filled) Color.White else if (danger) Color(0xFFFF9090) else NevRed.OnPanel
     )
+}
+
+private class NevEditorAction(
+    val textRes: Int,
+    val icon: Int,
+    val tint: Color,
+    val guideKey: com.movtery.guide.GuideKey,
+    val action: () -> Unit
+)
+
+/** Default: tiga ubin sebaris dengan ikon berwarna di samping judul. */
+@Composable
+private fun NevEditorTiles(actions: List<NevEditorAction>, enabled: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        actions.forEach { item ->
+            DepthTile(
+                modifier = Modifier
+                    .guideNode(key = item.guideKey, holeRadius = 16.dp)
+                    .weight(1f)
+                    .fillMaxHeight(),
+                title = stringResource(item.textRes),
+                enabled = enabled,
+                leading = { TintIcon(item.icon, item.tint) },
+                onClick = item.action
+            )
+        }
+    }
 }

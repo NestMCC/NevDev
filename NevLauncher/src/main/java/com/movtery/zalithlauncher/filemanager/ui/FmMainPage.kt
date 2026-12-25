@@ -228,7 +228,7 @@ fun FmMainPage(
                     canBack = uiState.canNavigateBack,
                     canForward = uiState.canNavigateForward,
                     horizontal = horizontal,
-                    extra = if (horizontal) {
+                    extra = if (horizontal && !com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
                         {
                             com.movtery.zalithlauncher.filemanager.ui.components.FmCyberActions(
                                 multiSelect = uiState.multiSelect,
@@ -490,17 +490,27 @@ private fun EntryList(
     if (isLandscape) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             //Cyber: kartu berjarak lebih lega (tiap berkas kartu terpisah bersudut neon)
-            val gap = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) 3.dp else 2.dp
+            val nev = com.movtery.zalithlauncher.ui.theme.isNevDesign()
+            val gap = if (nev || com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) 3.dp else 2.dp
             val minColumnSize = 280.dp
             // 与 GridCells.Adaptive 相同的列数公式，保证条目方位与实际网格一致
             //Cyber: daftar berkas satu kolom, tersusun ke bawah (seperti usulan); gaya lain tetap grid adaptif
-            val columns = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 1 else floor(
+            val columns = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 1 else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) 3 else floor(
                 (maxWidth - 24.dp + gap).value / (minColumnSize + gap).value
             ).toInt().coerceAtLeast(1)
             LazyVerticalGrid(
                 state = gridState,
                 columns = GridCells.Fixed(columns),
-                modifier = Modifier.fillMaxSize(),
+                //Default: daftar berada di dalam satu panel
+                modifier = if (nev) {
+                    Modifier
+                        .fillMaxSize()
+                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
+                        .background(
+                            com.movtery.zalithlauncher.ui.theme.panelDepthBrush(),
+                            com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(22.dp)
+                        )
+                } else Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalArrangement = Arrangement.spacedBy(gap)

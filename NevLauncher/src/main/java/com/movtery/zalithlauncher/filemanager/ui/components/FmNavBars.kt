@@ -260,6 +260,16 @@ internal fun RailItem(
     val shape = nevShape(14.dp)
     val tint = MaterialTheme.colorScheme.primary
     val label = stringResource(labelRes)
+    if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        //Default: tombol pil timbul (ikon + label)
+        com.movtery.zalithlauncher.ui.components.CyberButton(
+            text = label,
+            onClick = onClick,
+            enabled = enabled,
+            primary = labelRes == R.string.control_editor_layers_create
+        )
+        return
+    }
     if (cyber) {
         //Cyber: tombol bulat neon berkaca + label huruf besar di bawahnya (seperti tombol di beranda)
         Column(

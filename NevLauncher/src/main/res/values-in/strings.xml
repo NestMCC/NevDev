@@ -1858,4 +1858,11 @@
     <string name="versions_list_heading">Daftar versi</string>
     <string name="default_tile_on">Nyala</string>
     <string name="default_tile_off">Mati</string>
+    <string name="theme_color_native">Bawaan</string>
+    <string name="mp_power_off">Multiplayer mati</string>
+    <string name="mp_power_on">Multiplayer nyala</string>
+    <string name="mp_power_hint">Ketuk untuk menyalakan / mematikan</string>
+    <string name="mp_log_core">Log Core</string>
+    <string name="cape_visible_hint">Terlihat di game untukmu</string>
+    <string name="editor_more_preview">Mouse fisik · Gamepad · Skenario</string>
 </resources>

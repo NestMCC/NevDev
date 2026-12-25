@@ -31,7 +31,7 @@ private fun glassButtonColors(colors: ButtonColors): ButtonColors =
 /** Gelap-Terang: tombol berisi diberi garis tepi terang agar tidak menyatu dengan kartu gradasi. */
 @Composable
 private fun deepBorder(border: BorderStroke?, enabled: Boolean): BorderStroke? =
-    if (border == null && enabled && isDeepTone())
+    if (border == null && enabled && isDeepTone() && isBoxy())
         BorderStroke(1.5.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f))
     else border
 

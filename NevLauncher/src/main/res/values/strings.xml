@@ -3466,4 +3466,11 @@
     <string name="versions_list_heading">Version list</string>
     <string name="default_tile_on">On</string>
     <string name="default_tile_off">Off</string>
+    <string name="theme_color_native">Default</string>
+    <string name="mp_power_off">Multiplayer off</string>
+    <string name="mp_power_on">Multiplayer on</string>
+    <string name="mp_power_hint">Tap to toggle</string>
+    <string name="mp_log_core">Core log</string>
+    <string name="cape_visible_hint">Visible to you in game</string>
+    <string name="editor_more_preview">Physical mouse · Gamepad · Scenario</string>
 </resources>

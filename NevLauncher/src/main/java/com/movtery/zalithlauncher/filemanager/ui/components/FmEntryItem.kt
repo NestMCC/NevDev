@@ -116,8 +116,8 @@ fun FmEntryItem(
                 triggerable = true,
                 onTriggered = onSwipeTrigger
             ),
-        shape = shape,
-        color = fmCardColor(),
+        shape = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(16.dp) else shape,
+        color = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) com.movtery.zalithlauncher.ui.theme.NevRed.SurfaceHigh else fmCardColor(),
         border = NevCardBorder,
         shadowElevation = 6.dp * swipeState.dragFraction
     ) {
@@ -149,7 +149,15 @@ fun FmEntryItem(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             //图标
-            FmIcons.IconFor(
+            if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+                //Default: ikon dalam kotak berwarna (folder kuning, berkas toska)
+                com.movtery.zalithlauncher.ui.components.TintIcon(
+                    modifier = Modifier.alpha(contentAlpha),
+                    icon = if (entry.isDirectory) R.drawable.ic_folder_outlined else R.drawable.ic_description_outlined,
+                    tint = if (entry.isDirectory) com.movtery.zalithlauncher.ui.components.IconTint.Gold
+                    else com.movtery.zalithlauncher.ui.components.IconTint.Teal
+                )
+            } else FmIcons.IconFor(
                 modifier = Modifier.alpha(contentAlpha),
                 name = entry.name,
                 isDirectory = entry.isDirectory,

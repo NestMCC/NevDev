@@ -20,6 +20,9 @@ package com.movtery.zalithlauncher.ui.screens.content.elements
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
+import com.movtery.zalithlauncher.ui.components.TintIcon
+import com.movtery.zalithlauncher.ui.components.IconTint
+import com.movtery.zalithlauncher.ui.components.DepthTile
 import com.movtery.zalithlauncher.ui.components.CyberButton
 import com.movtery.zalithlauncher.ui.components.CyberPanel
 import com.movtery.zalithlauncher.ui.components.CyberHeader
@@ -1811,7 +1814,8 @@ fun ChangeSkinDialog(
     }
 
     if (com.movtery.zalithlauncher.ui.theme.isModern()) {
-        CyberDialog(onDismissRequest = onDismissRequest) {
+        val compact = com.movtery.zalithlauncher.ui.theme.isNevDesign()
+        CyberDialog(onDismissRequest = onDismissRequest, widthFraction = if (compact) 0.8f else 0.92f) {
             CyberHeader(
                 kicker = "LEMARI // " + account.username.uppercase(),
                 title = stringResource(R.string.account_wardrobe),
@@ -1837,7 +1841,7 @@ fun ChangeSkinDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                        val tileWidth = (maxWidth - 8.dp) / 2
+                        val tileWidth = (maxWidth - 10.dp) / 2
                         androidx.compose.runtime.CompositionLocalProvider(
                             LocalSkinTileWidth provides tileWidth
                         ) {
@@ -2159,7 +2163,11 @@ fun SelectCapeDialog(
     }
 
     if (com.movtery.zalithlauncher.ui.theme.isModern()) {
-        CyberCapeDialog(capes, selectedCape, capeLocals, density, onSelected, onDismiss)
+        if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+            NevCapeDialog(capes, selectedCape, capeLocals, density, onSelected, onDismiss)
+        } else {
+            CyberCapeDialog(capes, selectedCape, capeLocals, density, onSelected, onDismiss)
+        }
         return
     }
 
@@ -2284,7 +2292,10 @@ private fun CapeGridCard(
             .fillMaxWidth()
             .then(if (selected) Modifier.nevGlow(shape, 10.dp, 0.9f) else Modifier)
             .clip(shape)
-            .background(NevRed.Panel)
+            .background(
+                if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) com.movtery.zalithlauncher.ui.theme.tileDepthBrush()
+                else androidx.compose.ui.graphics.SolidColor(NevRed.Panel)
+            )
             .border(
                 if (selected) BorderStroke(
                     2.dp,
@@ -2534,6 +2545,29 @@ private fun SkinActionRow(
 ) {
     val accent = NevRed.GradientStart
     val tileWidth = LocalSkinTileWidth.current
+    if (tileWidth != null && com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        //Default: ubin timbul dengan ikon berwarna
+        val tint = skinTileTint(title)
+        DepthTile(
+            modifier = Modifier.width(tileWidth),
+            title = title,
+            enabled = enabled,
+            onClick = onClick,
+            leading = {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(tint.copy(alpha = 0.22f), RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.material3.LocalContentColor provides tint
+                    ) { icon() }
+                }
+            }
+        )
+        return
+    }
     if (tileWidth != null) {
         //Cyber: kotak besar dua kolom
         CyberPanel(
@@ -2603,6 +2637,13 @@ private fun CyberLoginMenu(
     onAddAuthServer: () -> Unit,
     onDeleteAuthServer: (server: AuthServer) -> Unit,
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        NevLoginMenu(
+            onDismissRequest, onMicrosoftLogin, onLocalLogin, authServers,
+            onAuthServerLogin, onAddAuthServer, onDeleteAuthServer
+        )
+        return
+    }
     CyberDialog(onDismissRequest = onDismissRequest) {
         CyberHeader(
             kicker = "AKUN // BARU",
@@ -2774,6 +2815,145 @@ private fun CyberCapeDialog(
                         onClick = { picked = cape }
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Warna ikon tiap aksi lemari. */
+@Composable
+private fun skinTileTint(title: String): Color = when (title) {
+    stringResource(R.string.account_change_skin) -> IconTint.Blue
+    stringResource(R.string.account_skin_source_title) -> IconTint.Purple
+    stringResource(R.string.account_change_cape_import) -> IconTint.Green
+    stringResource(R.string.generic_reset) -> IconTint.Red
+    else -> IconTint.Gold
+}
+
+/** Tambah akun gaya Default: dialog ringkas berisi ubin dua kolom. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun NevLoginMenu(
+    onDismissRequest: () -> Unit,
+    onMicrosoftLogin: () -> Unit,
+    onLocalLogin: () -> Unit,
+    authServers: List<AuthServer>,
+    onAuthServerLogin: (server: AuthServer) -> Unit,
+    onAddAuthServer: () -> Unit,
+    onDeleteAuthServer: (server: AuthServer) -> Unit,
+) {
+    CyberDialog(onDismissRequest = onDismissRequest, fillHeight = false, widthFraction = 0.6f) {
+        CyberHeader(
+            kicker = "",
+            title = stringResource(R.string.account_add_new_account),
+            onClose = onDismissRequest
+        )
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val width = (maxWidth - 10.dp) / 2
+            val login: (() -> Unit) -> () -> Unit = { action ->
+                {
+                    action()
+                    onDismissRequest()
+                }
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val tile = Modifier.width(width)
+                DepthTile(
+                    modifier = tile,
+                    title = stringResource(R.string.account_type_microsoft),
+                    leading = { TintIcon(R.drawable.ic_login, IconTint.Blue) },
+                    onClick = login(onMicrosoftLogin)
+                )
+                DepthTile(
+                    modifier = tile,
+                    title = ElyBy.NAME,
+                    leading = { TintIcon(R.drawable.ic_login, IconTint.Green) },
+                    onClick = login { onAuthServerLogin(ElyBy.server) }
+                )
+                DepthTile(
+                    modifier = tile,
+                    title = stringResource(R.string.account_type_local),
+                    leading = { TintIcon(R.drawable.ic_login, IconTint.Gold) },
+                    onClick = login(onLocalLogin)
+                )
+                authServers.filterNot { ElyBy.isElyBy(it) }.forEach { server ->
+                    DepthTile(
+                        modifier = tile,
+                        title = server.serverName,
+                        leading = { TintIcon(R.drawable.ic_login, IconTint.Teal) },
+                        onClick = login { onAuthServerLogin(server) },
+                        trailing = {
+                            IconButton(modifier = Modifier.size(32.dp), onClick = { onDeleteAuthServer(server) }) {
+                                Icon(
+                                    modifier = Modifier.size(18.dp),
+                                    painter = painterResource(R.drawable.ic_delete_outlined),
+                                    contentDescription = stringResource(R.string.generic_delete)
+                                )
+                            }
+                        }
+                    )
+                }
+                DepthTile(
+                    modifier = tile,
+                    title = stringResource(R.string.account_add_new_server_button),
+                    leading = { TintIcon(R.drawable.ic_add, IconTint.Purple) },
+                    onClick = login(onAddAuthServer)
+                )
+            }
+        }
+    }
+}
+
+/** Pilih jubah gaya Default: kisi penuh, tombol Pakai di kepala. */
+@Composable
+private fun NevCapeDialog(
+    capes: List<PlayerProfile.Cape>,
+    selectedCape: PlayerProfile.Cape?,
+    capeLocals: Map<PlayerProfile.Cape, com.movtery.zalithlauncher.ui.AndroidStringText>,
+    density: Density,
+    onSelected: (PlayerProfile.Cape) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var picked by remember(selectedCape) { mutableStateOf(selectedCape ?: EmptyCape) }
+    CyberDialog(onDismissRequest = onDismiss) {
+        CyberHeader(
+            kicker = "",
+            title = stringResource(R.string.account_change_cape_select_cape),
+            onClose = onDismiss,
+            trailing = {
+                Text(
+                    text = stringResource(R.string.cape_visible_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NevRed.Muted,
+                    maxLines = 1
+                )
+                CyberButton(
+                    text = stringResource(R.string.cyber_cape_use),
+                    icon = R.drawable.ic_check,
+                    primary = true,
+                    onClick = { onSelected(picked) }
+                )
+            }
+        )
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(minSize = 92.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(capes.size) { index ->
+                val cape = capes[index]
+                CapeGridCard(
+                    selected = cape == picked,
+                    cape = cape,
+                    name = capeLocals[cape] ?: androidText(cape.alias),
+                    density = density,
+                    onClick = { picked = cape }
+                )
             }
         }
     }

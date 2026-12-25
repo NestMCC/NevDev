@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.filemanager.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.padding
@@ -100,7 +101,35 @@ fun FmAppBar(
     TopAppBar(
         //Cyber: tanpa garis neon lurus di bawah bar; bingkai HUD layar penuh sudah ada di akar layar
         colors = fmTopbarColors(),
+        navigationIcon = {
+            //Default: tombol kembali bulat seperti halaman lain
+            if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+                IconButton(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .background(com.movtery.zalithlauncher.ui.theme.tileDepthBrush(), androidx.compose.foundation.shape.CircleShape),
+                    onClick = onExit
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.fm_nav_back)
+                    )
+                }
+            }
+        },
         title = {
+          Row(
+              verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+              horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
+          ) {
+            if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+                Text(
+                    modifier = Modifier.padding(start = 8.dp),
+                    text = "File",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -127,6 +156,7 @@ fun FmAppBar(
                     texts = countsTexts
                 )
             }
+          }
         },
         actions = {
             if (clipboardPresent) {

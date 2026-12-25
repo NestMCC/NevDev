@@ -909,6 +909,36 @@ private fun solidDark(base: Color): ColorScheme {
 }
 
 /**
+ * Warna berlapis untuk gaya Default, Futuristik, dan Cyber: tiap tingkat permukaan (latar, panel, kotak)
+ * satu tingkat lebih terang dari warna yang sama. [solid] = Polos (rentang lebih sempit, tanpa mendekati hitam).
+ */
+private fun layeredDark(base: Color, solid: Boolean): ColorScheme {
+    fun tone(f: Float) = androidx.compose.ui.graphics.lerp(Color.Black, base, f)
+    fun pick(polos: Float, deep: Float) = tone(if (solid) polos else deep)
+    val onBase = if (base.luminance() > 0.38f) Color.Black else Color.White
+    val light = androidx.compose.ui.graphics.lerp(base, Color.White, 0.45f)
+    return darkColorScheme(
+        primary = base, onPrimary = onBase,
+        primaryContainer = tone(0.70f), onPrimaryContainer = Color.White,
+        secondary = light, onSecondary = Color.Black,
+        secondaryContainer = tone(0.62f), onSecondaryContainer = Color.White,
+        tertiary = light, onTertiary = Color.Black,
+        tertiaryContainer = tone(0.62f), onTertiaryContainer = Color.White,
+        background = pick(0.28f, 0.14f), onBackground = Color.White,
+        surface = pick(0.28f, 0.14f), onSurface = Color.White,
+        surfaceVariant = pick(0.48f, 0.44f), onSurfaceVariant = Color.White.copy(alpha = 0.80f),
+        surfaceTint = base,
+        surfaceDim = pick(0.28f, 0.14f), surfaceBright = pick(0.62f, 0.62f),
+        surfaceContainerLowest = pick(0.34f, 0.21f),
+        surfaceContainerLow = pick(0.40f, 0.32f),
+        surfaceContainer = pick(0.43f, 0.36f),
+        surfaceContainerHigh = pick(0.51f, 0.49f),
+        surfaceContainerHighest = pick(0.58f, 0.60f),
+        outline = base.copy(alpha = 0.8f), outlineVariant = tone(0.70f),
+    )
+}
+
+/**
  * Gradasi Gelap-Terang: tombol memakai warna pilihan tingkat sedang dengan teks putih
  * (bawaan Material menghasilkan warna utama hampir putih).
  */
@@ -946,7 +976,9 @@ fun NevLauncherTheme(
     festivals: List<Festival> = emptyList(),
     content: @Composable () -> Unit
 ) {
-    val colorTheme = AllSettings.launcherColorTheme.state
+    val colorTheme = activeColorTheme()
+    val designStyle = AllSettings.launcherDesignStyle.state
+    val hero = designStyle == DesignStyleType.HERO
     //Liquid Glass sekarang tema warna: gaya kaca bening berlaku di atas gaya desain apa pun
     val nevStyle = nevStyleFor(AllSettings.launcherDesignStyle.state).let {
         if (colorTheme == ColorThemeType.LIQUID) it.copy(liquid = true) else it
@@ -967,7 +999,7 @@ fun NevLauncherTheme(
 
     val context = LocalContext.current
 
-    val targetColorScheme = remember(darkTheme, colorTheme, customColor, customPaletteStyle) {
+    val targetColorScheme = remember(darkTheme, colorTheme, customColor, customPaletteStyle, hero) {
         when {
             colorTheme == ColorThemeType.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -990,7 +1022,10 @@ fun NevLauncherTheme(
                     color = customColor,
                     style = customPaletteStyle
                 )
-                else -> if (accentOf(colorTheme)?.second == AccentTone.SOLID) {
+                else -> if (!hero && accentOf(colorTheme) != null) {
+                    val (hue, tone) = accentOf(colorTheme)!!
+                    layeredDark(Color(hue.base), tone == AccentTone.SOLID)
+                } else if (accentOf(colorTheme)?.second == AccentTone.SOLID) {
                     solidDark(Color(accentOf(colorTheme)!!.first.base))
                 } else if (accentOf(colorTheme)?.second == AccentTone.DEEP) {
                     val seed = seedThemeOf(colorTheme)!!
@@ -1066,7 +1101,7 @@ fun NevLauncherTheme(
         LocalDensity provides scaledDensity,
         LocalNevStyle provides nevStyle,
         //warna Polos: kartu rata tanpa gradasi
-        LocalNevGradientCards provides (accentOf(colorTheme)?.second != AccentTone.SOLID),
+        LocalNevGradientCards provides (!hero || accentOf(colorTheme)?.second != AccentTone.SOLID),
         com.movtery.layer_controller.utils.LocalControlAccent provides
             (if (AllSettings.controlFollowTheme.state) currentDisplayScheme.primary else null),
         com.movtery.layer_controller.utils.LocalControlLiquid provides liquidOn,

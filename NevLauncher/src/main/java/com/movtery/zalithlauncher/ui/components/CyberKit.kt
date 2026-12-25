@@ -10,6 +10,8 @@
 package com.movtery.zalithlauncher.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -37,6 +39,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.theme.NevRed
+import com.movtery.zalithlauncher.ui.theme.accentDepthBrush
+import com.movtery.zalithlauncher.ui.theme.isLayered
+import com.movtery.zalithlauncher.ui.theme.panelDepthBrush
+import com.movtery.zalithlauncher.ui.theme.tileDepthBrush
+import com.movtery.zalithlauncher.ui.theme.topHighlight
 import com.movtery.zalithlauncher.ui.theme.isNevDesign
 import com.movtery.zalithlauncher.ui.theme.nevPillShape
 import com.movtery.zalithlauncher.ui.theme.nevShape
@@ -59,10 +66,13 @@ fun CyberButton(
         shape = if (isNevDesign()) nevPillShape() else nevShape(16.dp),
         color = if (primary) MaterialTheme.colorScheme.primary else NevRed.SurfaceHigh,
         contentColor = if (primary) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel,
-        border = if (isNevDesign()) null else BorderStroke(1.dp, if (primary) NevRed.OutlineBright else NevRed.Outline)
+        shadowElevation = if (isLayered()) 4.dp else 0.dp,
+        border = if (isNevDesign()) BorderStroke(1.dp, topHighlight()) else BorderStroke(1.dp, if (primary) NevRed.OutlineBright else NevRed.Outline)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            modifier = Modifier
+                .then(if (isLayered()) Modifier.background(if (primary) accentDepthBrush() else tileDepthBrush()) else Modifier)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -95,9 +105,16 @@ fun CyberPanel(
     content: @Composable () -> Unit
 ) {
     val shape = nevShape(24.dp)
+    val layered = isLayered()
     val color = if (selected) MaterialTheme.colorScheme.primary else NevRed.PanelDeep
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel
-    val border = if (isNevDesign()) null else BorderStroke(1.dp, if (selected) NevRed.OutlineBright else NevRed.Outline)
+    val border = if (isNevDesign()) BorderStroke(1.dp, topHighlight())
+    else BorderStroke(1.dp, if (selected) NevRed.OutlineBright else NevRed.Outline)
+    val brush = if (!layered) null else if (selected) accentDepthBrush() else panelDepthBrush()
+    val body: @Composable () -> Unit = {
+        if (brush == null) content()
+        else Box(modifier = Modifier.background(brush), propagateMinConstraints = true) { content() }
+    }
     if (onClick != null) {
         Surface(
             modifier = modifier,
@@ -105,8 +122,9 @@ fun CyberPanel(
             shape = shape,
             color = color,
             contentColor = contentColor,
+            shadowElevation = if (layered) 6.dp else 0.dp,
             border = border,
-            content = content
+            content = body
         )
     } else {
         Surface(
@@ -114,8 +132,9 @@ fun CyberPanel(
             shape = shape,
             color = color,
             contentColor = contentColor,
+            shadowElevation = if (layered) 6.dp else 0.dp,
             border = border,
-            content = content
+            content = body
         )
     }
 }
@@ -170,6 +189,7 @@ fun CyberDialog(
     onDismissRequest: () -> Unit,
     dismissOnClickOutside: Boolean = true,
     fillHeight: Boolean = true,
+    widthFraction: Float = 0.92f,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(
@@ -182,7 +202,7 @@ fun CyberDialog(
         Surface(
             modifier = Modifier
                 .padding(10.dp)
-                .fillMaxWidth(0.92f)
+                .fillMaxWidth(widthFraction)
                 .then(if (fillHeight) Modifier.fillMaxHeight(0.94f) else Modifier.heightIn(max = rememberDialogMaxHeight())),
             shape = nevShape(32.dp),
             color = NevRed.PanelDeep,
@@ -191,7 +211,9 @@ fun CyberDialog(
             shadowElevation = 6.dp
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier
+                    .then(if (isLayered()) Modifier.background(panelDepthBrush()) else Modifier)
+                    .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 content = content
             )

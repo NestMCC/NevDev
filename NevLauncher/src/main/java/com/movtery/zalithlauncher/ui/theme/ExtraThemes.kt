@@ -123,6 +123,25 @@ fun accentOf(type: ColorThemeType): Pair<AccentHue, AccentTone>? {
     return AccentHue.valueOf(parts[1]) to AccentTone.valueOf(parts[2])
 }
 
+/**
+ * Warna yang benar-benar dipakai. Warna Hero (hitam putih) khusus gaya Hero: di gaya lain
+ * diganti warna bawaan gaya itu, tanpa mengubah pilihan tersimpan.
+ */
+fun activeColorTheme(): ColorThemeType {
+    val color = AllSettings.launcherColorTheme.state
+    if (color != ColorThemeType.HERO) return color
+    return if (AllSettings.launcherDesignStyle.state == DesignStyleType.HERO) color
+    else nativeColorTheme(AllSettings.launcherDesignStyle.state)
+}
+
+/** Warna bawaan tiap gaya desain. */
+fun nativeColorTheme(style: DesignStyleType): ColorThemeType = when (style) {
+    DesignStyleType.HERO -> ColorThemeType.HERO
+    DesignStyleType.CRYOGENIC -> ColorThemeType.CRYOGENIC
+    DesignStyleType.CYBER -> ColorThemeType.CYBER
+    DesignStyleType.NEV, DesignStyleType.LIQUID -> ColorThemeType.NEV_LAVA
+}
+
 private val accentThemes: List<SeedTheme> = AccentHue.entries.flatMap { h ->
     AccentTone.entries.map { t -> SeedTheme(accentTypeOf(h, t), h.nameRes, accentSeed(h, t), t.style) }
 }

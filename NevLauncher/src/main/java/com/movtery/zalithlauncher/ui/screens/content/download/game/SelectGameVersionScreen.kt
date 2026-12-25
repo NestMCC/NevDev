@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
+import com.movtery.zalithlauncher.ui.components.IconTint
+import com.movtery.zalithlauncher.ui.components.CyberButton
+import com.movtery.zalithlauncher.ui.components.CyberPanel
 import com.movtery.zalithlauncher.ui.theme.glassAlpha
 import androidx.activity.compose.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -966,6 +969,27 @@ private fun VersionBrowser(
         return
     }
 
+    if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        //Default: kartu besar empat kolom, gambar di atas dan nama seri di bawah
+        LazyVerticalGrid(
+            modifier = modifier,
+            columns = GridCells.Fixed(4),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            gridItems(groups, key = { "nev-group-${it.id}" }) { group ->
+                NevSeriesCard(
+                    group = group,
+                    accent = GROUP_ACCENTS[groups.indexOf(group) % GROUP_ACCENTS.size],
+                    coverUrl = group.coverUrl(covers),
+                    onClick = { onOpenGroup(group.id) }
+                )
+            }
+        }
+        return
+    }
+
     val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     LazyVerticalGrid(
@@ -1142,7 +1166,9 @@ private fun VersionGroupDetail(
     openLink: (url: String) -> Unit
 ) {
     //daftar bawaan hanya untuk desain Nev Lava; tema lain tetap tampilan sebelumnya
-    if (com.movtery.zalithlauncher.ui.theme.isNevDesign() || com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+    if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        NevSeriesDetail(modifier, group, accent, coverUrl, onClose, onVersionSelect, openLink)
+    } else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
         NevVersionGroupDetail(modifier, group, accent, coverUrl, onClose, onVersionSelect, openLink)
     } else {
         LegacyVersionGroupDetail(modifier, group, accent, coverUrl, onClose, onVersionSelect, openLink)
@@ -1940,6 +1966,189 @@ private fun HeroLoaderPicker(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold
             )
+        }
+    }
+}
+
+/** Gambar seri: art game drop bawaan untuk rilis 1.13 ke atas, selain itu sampul yang ada. */
+@Composable
+private fun seriesArt(group: VersionGroup, coverUrl: String?): String? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val latest = group.latest.version.id
+    return remember(latest, coverUrl) {
+        val modern = group.type == MinecraftVersion.Type.Release &&
+                latest.split('.').let { it.size >= 2 && (it[0] != "1" || (it[1].toIntOrNull() ?: 0) >= 13) }
+        val asset = if (modern) com.movtery.zalithlauncher.game.version.DropBackground.assetFor(context, latest) else null
+        asset?.let { "file:///android_asset/$it" } ?: coverUrl
+    }
+}
+
+@Composable
+private fun NevSeriesImage(
+    group: VersionGroup,
+    accent: Color,
+    coverUrl: String?,
+    modifier: Modifier = Modifier
+) {
+    val art = seriesArt(group, coverUrl)
+    Box(modifier = modifier) {
+        if (art != null) {
+            AsyncImage(
+                modifier = Modifier.fillMaxSize(),
+                model = art,
+                contentDescription = null,
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            DefaultCover(modifier = Modifier.fillMaxSize(), seed = group.id, accent = accent)
+        }
+    }
+}
+
+@Composable
+private fun NevSeriesCard(
+    group: VersionGroup,
+    accent: Color,
+    coverUrl: String?,
+    onClick: () -> Unit
+) {
+    CyberPanel(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+        Column {
+            NevSeriesImage(group, accent, coverUrl, Modifier.fillMaxWidth().aspectRatio(1.5f))
+            Column(modifier = Modifier.padding(10.dp)) {
+                Text(
+                    text = listOfNotNull(group.key, group.displayTitle()).joinToString(" · "),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(R.string.download_game_group_count, group.versions.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NevRed.Muted,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** Detail seri gaya Default: versi terbaru di kiri, seluruh versi dalam satu panel di kanan. */
+@Composable
+private fun NevSeriesDetail(
+    modifier: Modifier,
+    group: VersionGroup,
+    accent: Color,
+    coverUrl: String?,
+    onClose: () -> Unit,
+    onVersionSelect: (MinecraftVersion) -> Unit,
+    openLink: (url: String) -> Unit
+) {
+    val latest = group.latest
+    Column(
+        modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = listOfNotNull(group.key, group.displayTitle()).joinToString(" · "),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            CyberButton(text = stringResource(R.string.generic_close), onClick = onClose)
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CyberPanel(modifier = Modifier.weight(0.34f).fillMaxHeight()) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    NevSeriesImage(
+                        group, accent, coverUrl,
+                        Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(14.dp))
+                    )
+                    Text(
+                        text = latest.version.id,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = groupTypeName(latest.type) + " · " + formatDate(
+                            input = latest.version.releaseTime,
+                            pattern = stringResource(R.string.date_format)
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NevRed.Muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    CyberButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.cyber_addon_install),
+                        icon = R.drawable.ic_download,
+                        primary = true,
+                        onClick = { onVersionSelect(latest) }
+                    )
+                }
+            }
+            CyberPanel(modifier = Modifier.weight(0.66f).fillMaxHeight()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)
+                ) {
+                    items(group.versions, key = { it.version.id }) { version ->
+                        val (_, _, wikiUrl, _) = getVersionComponents(version)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onVersionSelect(version) }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = if (version.version.id == latest.version.id) {
+                                    version.version.id + " · " + stringResource(R.string.download_game_group_badge_latest)
+                                } else version.version.id,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                            Text(
+                                modifier = Modifier
+                                    .background(IconTint.Green.copy(alpha = 0.18f), RoundedCornerShape(50))
+                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                                text = groupTypeName(version.type),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = IconTint.Green,
+                                maxLines = 1
+                            )
+                            wikiUrl?.let { url ->
+                                IconButton(modifier = Modifier.size(28.dp), onClick = { openLink(url) }) {
+                                    Icon(
+                                        modifier = Modifier.size(18.dp),
+                                        painter = painterResource(R.drawable.ic_link),
+                                        contentDescription = "Wiki"
+                                    )
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = NevRed.Outline.copy(alpha = 0.35f))
+                    }
+                }
+            }
         }
     }
 }
