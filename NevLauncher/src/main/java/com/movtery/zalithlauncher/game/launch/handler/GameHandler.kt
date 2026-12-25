@@ -122,8 +122,8 @@ class GameHandler(
                 }
             }
 
-            runCatching { installNevtimasion() }
-                .onFailure { com.movtery.zalithlauncher.utils.logging.Logger.warning("GameHandler", "Failed to install Nevtimasion", it) }
+            runCatching { removeBundledMods() }
+                .onFailure { com.movtery.zalithlauncher.utils.logging.Logger.warning("GameHandler", "Failed to remove bundled mods", it) }
 
             set("overrideWidth", screenSize.width.toString())
             set("overrideHeight", screenSize.height.toString())
@@ -146,38 +146,11 @@ class GameHandler(
         super.execute(surface, screenSize, scope)
     }
 
-    /**
-     * Pasang mod Nevtimasion (bawaan APK) pada instance Fabric 26.2, 1.21.11, 1.21.1, atau 1.20.1; di instance lain atau bila saklar
-     * dimatikan, salinan pasangan launcher dihapus. Mod buatan pemain sendiri tidak disentuh.
-     */
-    private fun installNevtimasion() {
+    /** Hapus salinan mod yang dulu dipasang otomatis oleh launcher. Mod pasangan pemain sendiri tidak disentuh. */
+    private fun removeBundledMods() {
         val modsDir = java.io.File(version.getGameDir(), "mods")
-        //sisa OptiFlow yang dulu dipasang launcher
         java.io.File(modsDir, "optiflow-nev.jar").delete()
-
-        val target = java.io.File(modsDir, "nevtimasion-nev.jar")
-        val info = version.getVersionInfo() ?: return
-        //satu jar per versi Minecraft; null = belum didukung
-        val asset = when {
-            !info.hasLoader(com.movtery.zalithlauncher.game.addons.modloader.ModLoader.FABRIC) -> null
-            info.minecraftVersion == "26.2" || info.minecraftVersion.startsWith("26.2.") -> "nevtimasion/nevtimasion.jar"
-            info.minecraftVersion == "1.21.11" -> "nevtimasion/nevtimasion-1.21.11.jar"
-            info.minecraftVersion == "1.21.1" -> "nevtimasion/nevtimasion-1.21.1.jar"
-            info.minecraftVersion == "1.20.1" -> "nevtimasion/nevtimasion-1.20.1.jar"
-            else -> null
-        }
-        val ownCopy = modsDir.listFiles()?.any {
-            it.name.contains("nevtimasion", ignoreCase = true) && it.name != target.name
-        } == true
-
-        if (!AllSettings.installNevtimasion.getValue() || asset == null || ownCopy) {
-            target.delete()
-            return
-        }
-        modsDir.mkdirs()
-        activity.assets.open(asset).use { input ->
-            target.outputStream().use { out -> input.copyTo(out) }
-        }
+        java.io.File(modsDir, "nevtimasion-nev.jar").delete()
     }
 
     override fun onPause() {

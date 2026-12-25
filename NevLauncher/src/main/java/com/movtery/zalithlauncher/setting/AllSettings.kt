@@ -187,11 +187,6 @@ object AllSettings : SettingsRegistry() {
     val worldBackupMax = intSetting("worldBackupMax", 10, 0..100)
 
     /**
-     * Pasang mod optimasi Nevtimasion otomatis pada instance Fabric 26.2
-     */
-    val installNevtimasion = boolSetting("installNevtimasion", true)
-
-    /**
      * 已禁用的原生库插件列表
      */
     val disableNativeLibPlugins = stringListSetting("nativeLibPlugins", emptyList())
@@ -441,12 +436,6 @@ object AllSettings : SettingsRegistry() {
      * 自定义颜色主题色
      */
     val launcherCustomColor = intSetting("launcherCustomColor", Color.Blue.toArgb())
-
-    /** Warna dasar panel/kartu (solid). 0 = pakai warna tema. */
-    val launcherPanelColor = intSetting("launcherPanelColor", 0)
-
-    /** Warna garis tepi panel/kartu. 0 = pakai warna tema. */
-    val launcherBorderColor = intSetting("launcherBorderColor", 0)
 
     /**
      * 自定义颜色配色风格

@@ -3414,8 +3414,6 @@
     <string name="cyber_nav_menu">Menu</string>
     <string name="game_installing_java">Installing Java %1$d (one time only)…</string>
     <string name="multirt_install_internal">Install Java %1$d (Internal)</string>
-    <string name="settings_game_nevtimasion_title">Install Nevtimasion mod automatically</string>
-    <string name="settings_game_nevtimasion_summary">FPS optimization mod for Fabric 26.2, 1.21.11, 1.21.1, and 1.20.1. Configure it in game from the Nevtimasion button in the pause menu.</string>
     <string name="theme_hue_red">Red</string>
     <string name="theme_hue_orange">Orange</string>
     <string name="theme_hue_yellow">Yellow</string>
@@ -3449,11 +3447,6 @@
     <string name="account_skin_source_bad_value">Skin Value does not contain a SKIN texture</string>
     <string name="account_skin_source_empty">Fill in a Direct Link, Texture URL, or Skin Value</string>
     <string name="account_skin_source_bad_url">The skin link must start with http:// or https://</string>
-    <string name="settings_launcher_panel_color_title">Panel base color</string>
-    <string name="settings_launcher_panel_color_summary">Solid color for panels and cards (default: follows the theme)</string>
-    <string name="settings_launcher_border_color_title">Panel border color</string>
-    <string name="settings_launcher_border_color_summary">Border line color for panels and cards (default: follows the theme)</string>
-    <string name="settings_launcher_panel_color_reset">Reset panel colors</string>
     <string name="cyber_home_playing_as">Playing as %1$s</string>
     <string name="cyber_home_customize">Change skin</string>
     <string name="cyber_home_disclaimer">Not an official Mojang or Microsoft product</string>
@@ -3465,7 +3458,7 @@
     <string name="game_menu_section_info">On-screen info</string>
     <string name="game_menu_section_screen">Screen</string>
     <string name="settings_game_cyber_version_java">VERSION AND JAVA</string>
-    <string name="settings_game_cyber_log_mod">LOG AND MOD</string>
+    <string name="settings_game_cyber_log_mod">Log</string>
     <string name="cyber_select">Select</string>
     <string name="cyber_cape_use">Use</string>
     <string name="cyber_task_running">Running now</string>

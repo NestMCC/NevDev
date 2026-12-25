@@ -1806,8 +1806,6 @@
     <string name="cyber_nav_menu">Menu</string>
     <string name="game_installing_java">Memasang Java %1$d (hanya sekali)…</string>
     <string name="multirt_install_internal">Pasang Java %1$d (Internal)</string>
-    <string name="settings_game_nevtimasion_title">Pasang mod Nevtimasion otomatis</string>
-    <string name="settings_game_nevtimasion_summary">Mod optimasi FPS untuk Fabric 26.2, 1.21.11, 1.21.1, dan 1.20.1. Atur di dalam game lewat tombol Nevtimasion di menu jeda.</string>
     <string name="theme_hue_red">Merah</string>
     <string name="theme_hue_orange">Oranye</string>
     <string name="theme_hue_yellow">Kuning</string>
@@ -1841,11 +1839,6 @@
     <string name="account_skin_source_bad_value">Skin Value tidak berisi tekstur SKIN</string>
     <string name="account_skin_source_empty">Isi Direct Link, Texture URL, atau Skin Value</string>
     <string name="account_skin_source_bad_url">Tautan skin harus diawali http:// atau https://</string>
-    <string name="settings_launcher_panel_color_title">Warna dasar panel</string>
-    <string name="settings_launcher_panel_color_summary">Warna solid panel dan kartu (bawaan: mengikuti tema)</string>
-    <string name="settings_launcher_border_color_title">Warna garis tepi panel</string>
-    <string name="settings_launcher_border_color_summary">Warna garis tepi panel dan kartu (bawaan: mengikuti tema)</string>
-    <string name="settings_launcher_panel_color_reset">Atur ulang warna panel</string>
     <string name="cyber_home_playing_as">Bermain sebagai %1$s</string>
     <string name="cyber_home_customize">Ubah skin</string>
     <string name="cyber_home_disclaimer">Bukan produk resmi Mojang atau Microsoft</string>
@@ -1857,7 +1850,7 @@
     <string name="game_menu_section_info">Info di layar</string>
     <string name="game_menu_section_screen">Layar</string>
     <string name="settings_game_cyber_version_java">VERSI DAN JAVA</string>
-    <string name="settings_game_cyber_log_mod">LOG DAN MOD</string>
+    <string name="settings_game_cyber_log_mod">Log</string>
     <string name="cyber_select">Pilih</string>
     <string name="cyber_cape_use">Pakai</string>
     <string name="cyber_task_running">Sedang berjalan</string>

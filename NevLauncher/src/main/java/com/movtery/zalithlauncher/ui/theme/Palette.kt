@@ -42,10 +42,7 @@ fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 @Composable
 fun cardColor(
     influencedByBackground: Boolean = true
-): Color = if (com.movtery.zalithlauncher.setting.AllSettings.launcherPanelColor.state != 0) {
-    //warna dasar panel pilihan pengguna (solid)
-    Color(com.movtery.zalithlauncher.setting.AllSettings.launcherPanelColor.state)
-} else if (isSolidTone()) {
+): Color = if (isSolidTone()) {
     //Polos: satu warna yang sama dengan kartu Server Hub
     NevRed.PanelDeep
 } else if (LocalNevStyle.current.liquid) {

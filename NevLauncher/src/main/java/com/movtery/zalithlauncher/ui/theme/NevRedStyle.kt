@@ -398,13 +398,7 @@ fun nevTextFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.
 
 /** Border gradasi merah menyala untuk kartu. */
 val NevCardBorder: BorderStroke
-    @Composable get() = if (com.movtery.zalithlauncher.setting.AllSettings.launcherBorderColor.state != 0) {
-        //garis tepi pilihan pengguna (polos)
-        BorderStroke(
-            maxOf(LocalNevStyle.current.cardBorderWidth, 1.5.dp),
-            Color(com.movtery.zalithlauncher.setting.AllSettings.launcherBorderColor.state)
-        )
-    } else if (LocalNevStyle.current.liquid) {
+    @Composable get() = if (LocalNevStyle.current.liquid) {
         //Liquid: tepi kaca putih bening
         BorderStroke(
             1.dp,
@@ -464,16 +458,11 @@ fun isNevGradient(): Boolean = (isNevDesign() || LocalNevStyle.current.futuristi
 
 /** Warna dasar kartu gradasi: tembus pandang (kaca) pada tema Futuristik, solid pada Nev. */
 val NevCardBase: Color
-    @Composable get() = if (com.movtery.zalithlauncher.setting.AllSettings.launcherPanelColor.state != 0) {
-        Color(com.movtery.zalithlauncher.setting.AllSettings.launcherPanelColor.state)
-    } else if (LocalNevStyle.current.futuristic) NevRed.PanelDeep.copy(alpha = 0.62f) else NevRed.PanelDeep
+    @Composable get() = if (LocalNevStyle.current.futuristic) NevRed.PanelDeep.copy(alpha = 0.62f) else NevRed.PanelDeep
 
 /** Isi kartu gradasi: bagian atas berpendar warna aksen lalu memudar ke gelap (sama dengan kartu daftar mod/versi). */
 val NevCardFill: Brush
-    @Composable get() = if (com.movtery.zalithlauncher.setting.AllSettings.launcherPanelColor.state != 0) {
-        //warna dasar pilihan pengguna: polos, tanpa gradasi
-        Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
-    } else if (accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.DEEP) {
+    @Composable get() = if (accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)?.second == AccentTone.DEEP) {
         //gradasi Gelap-Terang: warna pilihan di atas memudar ke versi gelap warna yang sama di bawah (tanpa hitam, mis. merah -> merah gelap)
         val base = Color(accentOf(com.movtery.zalithlauncher.setting.AllSettings.launcherColorTheme.state)!!.first.base)
         Brush.verticalGradient(

@@ -1330,23 +1330,53 @@ private fun HeroTextNav(
         horizontalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         items.forEach { item ->
-            Text(
+            val style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp
+            )
+            val label = item.label.uppercase()
+            Column(
                 modifier = Modifier
+                    .width(androidx.compose.foundation.layout.IntrinsicSize.Max)
                     .clip(RoundedCornerShape(6.dp))
                     .clickable(onClick = { if (!item.selected) item.action() })
-                    .padding(vertical = 6.dp),
-                text = item.label.uppercase(),
-                style = MaterialTheme.typography.labelLarge.copy(
-                    shadow = androidx.compose.ui.graphics.Shadow(
-                        color = Color.Black.copy(alpha = 0.7f),
-                        blurRadius = 6f
+                    .padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Box {
+                    //tepi gelap di sekeliling huruf agar terbaca di atas gambar latar
+                    Text(
+                        text = label,
+                        style = style.copy(
+                            drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+                                width = with(androidx.compose.ui.platform.LocalDensity.current) { 3.dp.toPx() },
+                                join = androidx.compose.ui.graphics.StrokeJoin.Round
+                            ),
+                            shadow = androidx.compose.ui.graphics.Shadow(
+                                color = Color.Black,
+                                blurRadius = 14f
+                            )
+                        ),
+                        color = Color.Black.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        softWrap = false
                     )
-                ),
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp,
-                color = if (item.selected) NevRed.GradientStart else LocalContentColor.current.copy(alpha = 0.92f),
-                maxLines = 1
-            )
+                    Text(
+                        text = label,
+                        style = style,
+                        color = if (item.selected) NevRed.GradientStart else LocalContentColor.current,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+                //garis bawah menandai halaman yang sedang tampil
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .background(if (item.selected) NevRed.GradientStart else Color.Transparent)
+                )
+            }
         }
     }
 }

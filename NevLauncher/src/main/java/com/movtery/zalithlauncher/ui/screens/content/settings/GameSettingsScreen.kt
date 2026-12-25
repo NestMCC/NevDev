@@ -243,20 +243,6 @@ fun GameSettingsScreen(
                 }
             }
 
-            val modGroup: @Composable (Modifier) -> Unit = { groupModifier ->
-                SettingsCardColumn(
-                    modifier = groupModifier
-                ) {
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Single,
-                        unit = AllSettings.installNevtimasion,
-                        title = stringResource(R.string.settings_game_nevtimasion_title),
-                        summary = stringResource(R.string.settings_game_nevtimasion_summary)
-                    )
-                }
-            }
-
             val logGroup: @Composable (Modifier) -> Unit = { groupModifier ->
                 SettingsCardColumn(
                     modifier = groupModifier
@@ -318,7 +304,6 @@ fun GameSettingsScreen(
                         ) {
                             CyberGroupLabel(stringResource(R.string.settings_game_cyber_log_mod))
                             SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
-                                modGroup(Modifier.fillMaxWidth())
                                 logGroup(Modifier.fillMaxWidth())
                             }
                         }
@@ -327,7 +312,6 @@ fun GameSettingsScreen(
             } else {
                 AnimatedItem { ctx -> versionGroup(Modifier.fillMaxWidth().animated(ctx)) }
                 AnimatedItem { ctx -> javaGroup(Modifier.fillMaxWidth().animated(ctx)) }
-                AnimatedItem { ctx -> modGroup(Modifier.fillMaxWidth().animated(ctx)) }
                 AnimatedItem { ctx -> logGroup(Modifier.fillMaxWidth().animated(ctx)) }
             }
         }
