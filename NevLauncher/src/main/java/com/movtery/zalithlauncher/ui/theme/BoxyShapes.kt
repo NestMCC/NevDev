@@ -77,6 +77,7 @@ fun RoundedCornerShape(
 )
 
 /** Bentuk Material (Surface, tombol, dialog) mengikuti bentuk yang dipilih. */
+@androidx.compose.runtime.Composable
 fun boxyShapes(): Shapes = if (isNevDesign()) Shapes(
     //Default: semua panel bulat besar
     extraSmall = BaseRoundedCornerShape(8.dp),
