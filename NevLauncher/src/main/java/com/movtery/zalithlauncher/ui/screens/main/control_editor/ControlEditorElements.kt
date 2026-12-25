@@ -215,6 +215,7 @@ fun EditorMenu(
     onExit: () -> Unit
 ) {
     val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+    val pills = com.movtery.zalithlauncher.ui.theme.isModern()
     CenterMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
@@ -230,7 +231,7 @@ fun EditorMenu(
                 .background(MaterialTheme.colorScheme.primary)
         )
         //Header: logo N + judul, sama seperti menu dalam game
-        if (cyber) Row(
+        if (pills) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(NevRed.PanelDeep)
@@ -249,7 +250,7 @@ fun EditorMenu(
                     text = "NEV CONTROL EDITOR",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = androidx.compose.ui.unit.TextUnit(4f, androidx.compose.ui.unit.TextUnitType.Sp),
+                    letterSpacing = androidx.compose.ui.unit.TextUnit(if (cyber) 4f else 0f, androidx.compose.ui.unit.TextUnitType.Sp),
                     color = NevRed.OnPanel,
                     maxLines = 1
                 )
@@ -337,7 +338,7 @@ fun EditorMenu(
                     onSave = onSave,
                     saveAndExit = saveAndExit,
                     onExit = onExit,
-                    showSaveActions = !cyber
+                    showSaveActions = !pills
                 )
             }
 

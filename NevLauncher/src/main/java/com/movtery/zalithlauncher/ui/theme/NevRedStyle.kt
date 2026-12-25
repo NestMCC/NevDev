@@ -417,6 +417,9 @@ val NevCardBorder: BorderStroke
     } else if (isBoxy()) {
         //Hero: blok polos, garis tepi tipis dan samar
         BorderStroke(1.dp, NevRed.Outline.copy(alpha = 0.6f))
+    } else if (isNevDesign()) {
+        //Default: panel rata, garis tepi nyaris tak terlihat
+        BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
     } else if (isNevGradient()) {
         //Nev: bingkai gradasi aksen (sama dengan kartu daftar mod/versi)
         if (LocalNevStyle.current.futuristic) {
@@ -471,6 +474,9 @@ val NevCardFill: Brush
                 androidx.compose.ui.graphics.lerp(Color.Black, base, 0.40f)
             )
         )
+    } else if (isNevDesign()) {
+        //Default: warna rata
+        Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
     } else if (LocalNevStyle.current.liquid) {
         //Liquid Glass: kilau kaca diagonal, terang di sudut atas-kiri, bening di tengah, kilau tipis di bawah-kanan
         Brush.linearGradient(

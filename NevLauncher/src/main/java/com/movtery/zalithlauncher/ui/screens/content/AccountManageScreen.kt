@@ -267,7 +267,7 @@ private fun AccountManageContent(
 ) {
     if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
         HeroAccountContent(isVisible, profileUiState, operationUiState, actions)
-    } else if (LocalNevStyle.current.cyber) {
+    } else if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         CyberAccountContent(isVisible, profileUiState, operationUiState, actions)
     } else Row(
         modifier = Modifier.fillMaxSize()

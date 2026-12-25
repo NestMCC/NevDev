@@ -194,6 +194,7 @@ fun CenterMenuSubscreen(
     backgroundColor: Color = Color.Black.copy(alpha = 0.25f),
     widthFraction: Float = 0.62f,
     maxWidth: Dp = 640.dp,
+    alignment: Alignment = Alignment.Center,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val visible = state == MenuState.SHOW
@@ -219,7 +220,7 @@ fun CenterMenuSubscreen(
 
         Box(
             modifier = Modifier
-                .align(Alignment.Center)
+                .align(alignment)
                 .fillMaxWidth(fraction = widthFraction)
                 .widthIn(max = maxWidth)
                 .fillMaxHeight()
@@ -423,6 +424,35 @@ fun MenuSwitchButton(
     color: Color = itemColor(influencedByBackground),
     contentColor: Color = onItemColor(),
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        //Default: ubin, terisi warna utama saat menyala
+        MenuButtonLayout(
+            modifier = modifier,
+            shape = shape,
+            color = if (switch) MaterialTheme.colorScheme.primary else color,
+            contentColor = if (switch) MaterialTheme.colorScheme.onPrimary else contentColor,
+            enabled = enabled,
+            onClick = { onSwitch(!switch) }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .alpha(if (enabled) 1f else DisabledAlpha)
+            ) {
+                MarqueeText(
+                    text = text,
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text(
+                    text = stringResource(if (switch) R.string.default_tile_on else R.string.default_tile_off),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
+        return
+    }
+
     MenuButtonLayout(
         modifier = modifier,
         shape = shape,

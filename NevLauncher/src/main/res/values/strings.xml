@@ -3464,4 +3464,6 @@
     <string name="cyber_task_running">Running now</string>
     <string name="cyber_addon_install">Install</string>
     <string name="versions_list_heading">Version list</string>
+    <string name="default_tile_on">On</string>
+    <string name="default_tile_off">Off</string>
 </resources>

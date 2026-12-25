@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.shape.CircleShape
 import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -1434,176 +1435,127 @@ private fun DashboardHome(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                //kiri: banner + waktu bermain
+                //kiri: sambutan besar, tombol Main, versi, dan akun langsung di atas latar
+                val heading = MaterialTheme.typography.headlineMedium.copy(
+                    shadow = androidx.compose.ui.graphics.Shadow(color = Color.Black, blurRadius = 16f)
+                )
                 Column(
-                    modifier = Modifier.weight(1.5f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier
+                        .weight(1.7f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    BackgroundCard(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        shape = MaterialTheme.shapes.extraLarge
-                    ) {
-                        val solidTone = isSolidTone()
-                        BoxWithConstraints(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.horizontalGradient(
-                                        0f to if (solidTone) Color.Transparent else primary.copy(alpha = 0.40f),
-                                        1f to Color.Transparent
-                                    )
-                                )
-                        ) {
-                            //skala teks mengikuti ukuran banner (ikut ukuran launcher), supaya tidak kotak besar dengan teks kecil
-                            val s = minOf(maxHeight / 190.dp, maxWidth / 520.dp).coerceIn(1f, 2.4f)
-                            val unset = androidx.compose.ui.unit.TextUnit.Unspecified
-                            Column(
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .padding(horizontal = 18.dp * s, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp * s)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.dash_greeting, greetingPart()),
-                                    style = MaterialTheme.typography.labelLarge.copy(fontSize = (14f * s).sp, lineHeight = unset),
-                                    modifier = Modifier.alpha(0.85f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "MINECRAFT JAVA",
-                                    style = MaterialTheme.typography.headlineMedium.copy(fontSize = (28f * s).sp, lineHeight = unset),
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = (2f * s).sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = stringResource(R.string.dash_tagline_1),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = (16f * s).sp, lineHeight = unset),
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    text = stringResource(R.string.dash_tagline_2),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = (16f * s).sp, lineHeight = unset),
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    maxLines = 1
-                                )
-                                OutlinedButton(
-                                    onClick = { onLaunchGame(null) },
-                                    shape = MaterialTheme.shapes.small,
-                                    border = BorderStroke(1.dp, primary),
-                                    contentPadding = PaddingValues(horizontal = 16.dp * s, vertical = 6.dp * s)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.dash_start_playing),
-                                        style = MaterialTheme.typography.labelLarge.copy(fontSize = (14f * s).sp, lineHeight = unset)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    com.movtery.zalithlauncher.ui.screens.content.home.PlayTimeStatsCard(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        compact = true
+                    Text(
+                        text = stringResource(R.string.dash_greeting, greetingPart()),
+                        style = heading.copy(fontSize = 14.sp, lineHeight = 18.sp),
+                        color = Color.White,
+                        maxLines = 1
                     )
-                }
-
-                //kanan: akun + Main + versi, lalu Paket & Versi
-                Column(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    BackgroundCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.extraLarge
+                    Text(
+                        text = "MINECRAFT JAVA",
+                        style = heading.copy(fontSize = 38.sp, lineHeight = 42.sp),
+                        fontWeight = FontWeight.Black,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = stringResource(R.string.dash_tagline_1) + " " + stringResource(R.string.dash_tagline_2),
+                        style = heading.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(
-                            modifier = Modifier.padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        Surface(
+                            onClick = { onLaunchGame(null) },
+                            shape = CircleShape,
+                            color = primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .clickable(onClick = toAccountManageScreen),
+                                modifier = Modifier.padding(horizontal = 40.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                account?.let {
-                                    PlayerFace(account = it, avatarSize = 34.dp, refreshKey = refreshWardrobe)
-                                } ?: Icon(
-                                    modifier = Modifier.size(28.dp),
-                                    painter = painterResource(R.drawable.ic_add),
+                                Icon(
+                                    modifier = Modifier.size(26.dp),
+                                    painter = painterResource(R.drawable.ic_play_arrow_filled),
                                     contentDescription = null
                                 )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = account?.username ?: stringResource(R.string.account_add_new_account),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    account?.let {
-                                        Text(
-                                            modifier = Modifier.alpha(0.7f),
-                                            text = getAccountTypeName(it),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
+                                Text(
+                                    text = stringResource(R.string.main_play),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1
+                                )
                             }
-
-                            NevGradientButton(
-                                modifier = Modifier.fillMaxWidth(),
-                                onClick = { onLaunchGame(null) }
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        modifier = Modifier.size(22.dp),
-                                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                                        contentDescription = null
-                                    )
-                                    Text(
-                                        modifier = Modifier.padding(start = 6.dp),
-                                        text = stringResource(R.string.main_play),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-
-                            //versi yang sedang dipilih (pemilihan lewat daftar Paket & Versi di bawah, tanpa dropdown)
+                        }
+                        Surface(
+                            modifier = Modifier.weight(1f, fill = false),
+                            onClick = toVersionManageScreen,
+                            shape = CircleShape,
+                            color = NevRed.PanelDeep,
+                            contentColor = NevRed.OnPanel
+                        ) {
                             if (ready) {
                                 CommonVersionInfoLayout(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(MaterialTheme.shapes.medium)
-                                        .clickable(onClick = toVersionManageScreen)
-                                        .padding(horizontal = 2.dp, vertical = 2.dp),
+                                    modifier = Modifier.widthIn(max = 220.dp).padding(horizontal = 14.dp, vertical = 6.dp),
                                     version = version!!,
                                     iconSize = 28.dp
                                 )
                             } else {
                                 Text(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                                     text = stringResource(R.string.hero_empty_title),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.alpha(0.7f)
+                                    style = MaterialTheme.typography.labelLarge
                                 )
                             }
                         }
                     }
+                    Surface(
+                        onClick = toAccountManageScreen,
+                        shape = CircleShape,
+                        color = NevRed.PanelDeep,
+                        contentColor = NevRed.OnPanel
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 8.dp, top = 6.dp, end = 18.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            account?.let {
+                                PlayerFace(account = it, avatarSize = 30.dp, refreshKey = refreshWardrobe)
+                            } ?: Icon(
+                                modifier = Modifier.size(26.dp),
+                                painter = painterResource(R.drawable.ic_add),
+                                contentDescription = null
+                            )
+                            Text(
+                                text = account?.let { it.username + " · " + getAccountTypeName(it) }
+                                    ?: stringResource(R.string.account_add_new_account),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                //kanan: Waktu Bermain + Paket & Versi
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    com.movtery.zalithlauncher.ui.screens.content.home.PlayTimeStatsCard(
+                        modifier = Modifier.fillMaxWidth().weight(1.2f),
+                        compact = true
+                    )
 
                     //tinggi kartu mengikuti jumlah instance (tidak memenuhi sisa layar), tetap bisa discroll bila banyak
                     BackgroundCard(

@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.filemanager.ui.components
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxSize
 import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -148,6 +153,7 @@ fun FmAppBar(
             }
             //Cyber landscape: isi menu ⋮ dipindah ke baris tombol di atas daftar (FmCyberActions)
             val moreInline = LocalNevStyle.current.cyber && isLandscape
+            val drawer = com.movtery.zalithlauncher.ui.theme.isNevDesign()
             if (!moreInline) IconButton(onClick = { menuExpanded = true }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_more_vert),
@@ -156,19 +162,8 @@ fun FmAppBar(
             }
 
             // 下拉菜单
-            if (!moreInline) DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = {
-                    menuExpanded = false
-                    sortExpanded = false
-                },
-                shape = MaterialTheme.shapes.large,
-                containerColor = fmMenuContainerColor(),
-                tonalElevation = 0.dp,
-                border = fmMenuBorder(),
-                shadowElevation = 12.dp
-            ) {
-                DropdownMenuItem(
+            val menuItems: @Composable () -> Unit = {
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.generic_refresh))
                     },
@@ -184,7 +179,7 @@ fun FmAppBar(
                     }
                 )
 
-                DropdownMenuItem(
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.fm_import_file))
                     },
@@ -201,7 +196,7 @@ fun FmAppBar(
                     }
                 )
 
-                DropdownMenuItem(
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.fm_import_dir))
                     },
@@ -218,7 +213,7 @@ fun FmAppBar(
                     }
                 )
 
-                DropdownMenuItem(
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.fm_browse_external))
                     },
@@ -234,7 +229,7 @@ fun FmAppBar(
                     }
                 )
 
-                DropdownMenuItem(
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.generic_search))
                     },
@@ -258,7 +253,7 @@ fun FmAppBar(
                     onSortChange = onSortChange
                 )
 
-                DropdownMenuItem(
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.fm_show_hidden))
                     },
@@ -274,7 +269,7 @@ fun FmAppBar(
                     onClick = onToggleHidden
                 )
 
-                DropdownMenuItem(
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.fm_trash))
                     },
@@ -290,7 +285,7 @@ fun FmAppBar(
                     }
                 )
 
-                DropdownMenuItem(
+                FmMenuItem(
                     text = {
                         Text(stringResource(R.string.fm_exit))
                     },
@@ -305,6 +300,53 @@ fun FmAppBar(
                         onExit()
                     }
                 )
+            }
+            if (!moreInline && drawer && menuExpanded) {
+                //Default: menu jadi laci berubin di sisi kanan
+                androidx.compose.ui.window.Dialog(
+                    onDismissRequest = {
+                        menuExpanded = false
+                        sortExpanded = false
+                    },
+                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        androidx.compose.material3.Surface(
+                            modifier = Modifier.padding(8.dp).width(360.dp).heightIn(max = 520.dp),
+                            shape = MaterialTheme.shapes.extraLarge,
+                            color = fmMenuContainerColor()
+                        ) {
+                            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                            androidx.compose.foundation.layout.FlowRow(
+                                modifier = Modifier
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(10.dp),
+                                maxItemsInEachRow = 2,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                menuItems()
+                            }
+                        }
+                    }
+                }
+            }
+            if (!moreInline && !drawer) DropdownMenu(
+                expanded = menuExpanded,
+                onDismissRequest = {
+                    menuExpanded = false
+                    sortExpanded = false
+                },
+                shape = MaterialTheme.shapes.large,
+                containerColor = fmMenuContainerColor(),
+                tonalElevation = 0.dp,
+                border = fmMenuBorder(),
+                shadowElevation = 12.dp
+            ) {
+                menuItems()
             }
         }
     )
@@ -512,4 +554,42 @@ fun FmCyberActions(
     )
     RailItem(painterResource(R.drawable.ic_delete_filled), R.string.fm_trash, onOpenTrash)
     RailItem(painterResource(R.drawable.ic_exit_to_app), R.string.fm_exit, onExit)
+}
+
+@Composable
+private fun FmMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null
+) {
+    if (!com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        DropdownMenuItem(
+            text = text,
+            onClick = onClick,
+            enabled = enabled,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon
+        )
+        return
+    }
+    androidx.compose.material3.Surface(
+        modifier = Modifier.width(166.dp),
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
+        color = com.movtery.zalithlauncher.ui.theme.NevRed.SurfaceHigh,
+        contentColor = com.movtery.zalithlauncher.ui.theme.NevRed.OnPanel
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            leadingIcon?.invoke()
+            androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f)) { text() }
+            trailingIcon?.invoke()
+        }
+    }
 }

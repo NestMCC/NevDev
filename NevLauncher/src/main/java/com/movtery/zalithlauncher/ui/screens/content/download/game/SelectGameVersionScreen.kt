@@ -1388,7 +1388,7 @@ private fun LegacyVersionGroupDetail(
     onVersionSelect: (MinecraftVersion) -> Unit,
     openLink: (url: String) -> Unit
 ) {
-    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         CyberVersionShowcase(modifier, group, accent, coverUrl, onClose, onVersionSelect, openLink)
         return
     }

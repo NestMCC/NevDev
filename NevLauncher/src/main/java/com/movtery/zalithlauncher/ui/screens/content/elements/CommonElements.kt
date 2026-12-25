@@ -380,7 +380,7 @@ fun TitleTaskFlowDialog(
         HeroTaskFlowDialog(title, tasks, onCancel, logOutput)
         return
     }
-    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         CyberTaskFlowDialog(title, tasks, onCancel, logOutput)
         return
     }

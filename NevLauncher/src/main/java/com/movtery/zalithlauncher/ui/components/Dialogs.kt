@@ -690,6 +690,72 @@ fun NevAlertDialog(
     onDismiss: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+        //Default: ikon di tengah, judul, isi, lalu tombol kapsul
+        Dialog(onDismissRequest = onDismissRequest) {
+            Surface(
+                modifier = Modifier.heightIn(max = rememberDialogMaxHeight()),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+                color = NevRed.PanelDeep,
+                contentColor = NevRed.OnPanel,
+                shadowElevation = 8.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .androidx_fill(androidx.compose.foundation.shape.CircleShape, MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        androidx.compose.material3.Icon(
+                            modifier = Modifier.size(24.dp),
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_info_filled),
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            contentDescription = null
+                        )
+                    }
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    val scrollState = rememberScrollState()
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .verticalScrollWithBar(state = scrollState),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        content()
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (dismissText != null && onDismiss != null) {
+                            androidx.compose.material3.FilledTonalButton(
+                                modifier = Modifier.weight(1f),
+                                onClick = onDismiss
+                            ) {
+                                Text(text = dismissText, maxLines = 1)
+                            }
+                        }
+                        androidx.compose.material3.Button(
+                            modifier = Modifier.weight(1f),
+                            onClick = onConfirm
+                        ) {
+                            Text(text = confirmText, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)

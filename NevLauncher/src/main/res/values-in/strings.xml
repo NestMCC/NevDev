@@ -1856,4 +1856,6 @@
     <string name="cyber_task_running">Sedang berjalan</string>
     <string name="cyber_addon_install">Pasang</string>
     <string name="versions_list_heading">Daftar versi</string>
+    <string name="default_tile_on">Nyala</string>
+    <string name="default_tile_off">Mati</string>
 </resources>

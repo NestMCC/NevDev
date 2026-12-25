@@ -208,7 +208,7 @@ fun FileSelectorScreen(
             )
             return@BaseScreen
         }
-        if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        if (com.movtery.zalithlauncher.ui.theme.isModern()) {
             CyberFileSelector(
                 isVisible = isVisible,
                 startPath = key.startPath,

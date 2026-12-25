@@ -106,7 +106,7 @@ fun SettingsScreen(
             )
         }
 
-        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
             val ctx = rememberAnimatedContext(isVisible = isVisible)
             val currentKey = backStackViewModel.settingsScreen.currentKey
             Row(modifier = Modifier.fillMaxSize()) {

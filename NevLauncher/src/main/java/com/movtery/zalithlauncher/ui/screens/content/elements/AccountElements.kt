@@ -497,7 +497,7 @@ fun LoginMenuDialog(
     onAddAuthServer: () -> Unit,
     onDeleteAuthServer: (server: AuthServer) -> Unit,
 ) {
-    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         CyberLoginMenu(
             onDismissRequest, onMicrosoftLogin, onLocalLogin, authServers,
             onAuthServerLogin, onAddAuthServer, onDeleteAuthServer
@@ -1810,7 +1810,7 @@ fun ChangeSkinDialog(
         }
     }
 
-    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         CyberDialog(onDismissRequest = onDismissRequest) {
             CyberHeader(
                 kicker = "LEMARI // " + account.username.uppercase(),
@@ -2158,7 +2158,7 @@ fun SelectCapeDialog(
         }
     }
 
-    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         CyberCapeDialog(capes, selectedCape, capeLocals, density, onSelected, onDismiss)
         return
     }

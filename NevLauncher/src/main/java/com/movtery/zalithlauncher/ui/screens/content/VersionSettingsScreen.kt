@@ -151,7 +151,7 @@ fun VersionSettingsScreen(
                     submitError = submitError
                 )
             }
-            if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            if (com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     HeroTabRail(
                         isVisible = isVisible,

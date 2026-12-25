@@ -299,7 +299,7 @@ fun VersionsManageScreen(
         screenKey = NormalNavKey.VersionsManager,
         currentKey = backScreenViewModel.mainScreen.currentKey
     ) { isVisible ->
-        val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+        val cyber = com.movtery.zalithlauncher.ui.theme.isModern()
         val openFileSelector: (String) -> Unit = { startPath ->
             backScreenViewModel.mainScreen.backStack.navigateToFileSelector(
                 startPath = startPath,

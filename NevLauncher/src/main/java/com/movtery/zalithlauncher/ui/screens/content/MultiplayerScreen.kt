@@ -120,29 +120,40 @@ fun MultiplayerScreen(
             )
             return@BaseScreen
         }
+        val modern = com.movtery.zalithlauncher.ui.theme.isNevDesign()
         AnimatedRow(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(if (modern) Modifier.padding(horizontal = 12.dp) else Modifier),
             isVisible = isVisible,
             stagger = false, //同时进行
         ) {
-            AnimatedItem { ctx ->
-                TutorialMenu(
-                    modifier = Modifier
-                        .weight(0.5f)
-                        .animated(ctx, from = AnimatedDirection.Left)
-                        .padding(start = 12.dp)
-                )
+            val tutorial: @Composable () -> Unit = {
+                AnimatedItem { ctx ->
+                    TutorialMenu(
+                        modifier = Modifier
+                            .weight(if (modern) 0.65f else 0.5f)
+                            .animated(ctx, from = AnimatedDirection.Left)
+                            .padding(start = if (modern) 0.dp else 12.dp, end = if (modern) 12.dp else 0.dp)
+                    )
+                }
             }
-
-            AnimatedItem { ctx ->
-                MainMenu(
-                    modifier = Modifier
-                        .weight(0.5f)
-                        .animated(ctx, from = AnimatedDirection.Right)
-                        .padding(end = 12.dp),
-                    eventViewModel = eventViewModel,
-                    onShareLogs = shareLogs
-                )
+            val menu: @Composable () -> Unit = {
+                AnimatedItem { ctx ->
+                    MainMenu(
+                        modifier = Modifier
+                            .weight(if (modern) 0.35f else 0.5f)
+                            .animated(ctx, from = AnimatedDirection.Right)
+                            .padding(start = if (modern) 12.dp else 0.dp, end = if (modern) 0.dp else 12.dp),
+                        eventViewModel = eventViewModel,
+                        onShareLogs = shareLogs
+                    )
+                }
+            }
+            if (modern) {
+                menu()
+                tutorial()
+            } else {
+                tutorial()
+                menu()
             }
         }
     }
@@ -261,7 +272,7 @@ private fun MainMenu(
             connected = false
         ) {
             //启用多人联机
-            if (LocalNevStyle.current.cyber) {
+            if (com.movtery.zalithlauncher.ui.theme.isModern()) {
                 CyberPowerCard(
                     checked = AllSettings.enableTerracotta.state,
                     onToggle = { value ->
@@ -386,7 +397,7 @@ private fun TutorialMenu(
         ) {
             tabs.forEachIndexed { index, item ->
                 val selected = index == selectedTabIndex
-                val tabShape = if (LocalNevStyle.current.cyber) nevShape(18.dp) else RoundedCornerShape(50)
+                val tabShape = if (com.movtery.zalithlauncher.ui.theme.isModern()) nevShape(18.dp) else RoundedCornerShape(50)
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -435,7 +446,7 @@ private fun TutorialMenu(
                 }
                 1 -> {
                     //房主教程
-                    if (LocalNevStyle.current.cyber) {
+                    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
                         CyberStepColumn(
                             modifier = Modifier.fillMaxSize(),
                             title = stringResource(R.string.terracotta_tutorial_host_tip),
@@ -475,7 +486,7 @@ private fun TutorialMenu(
                 }
                 2 -> {
                     //房客教程
-                    if (LocalNevStyle.current.cyber) {
+                    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
                         CyberStepColumn(
                             modifier = Modifier.fillMaxSize(),
                             title = stringResource(R.string.terracotta_tutorial_guest_tip),

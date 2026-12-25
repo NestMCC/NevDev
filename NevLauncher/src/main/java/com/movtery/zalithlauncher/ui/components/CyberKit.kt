@@ -37,6 +37,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.theme.NevRed
+import com.movtery.zalithlauncher.ui.theme.isNevDesign
+import com.movtery.zalithlauncher.ui.theme.nevPillShape
 import com.movtery.zalithlauncher.ui.theme.nevShape
 
 /** Tombol sudut terpotong. [primary] = berisi warna utama. */
@@ -54,10 +56,10 @@ fun CyberButton(
         modifier = modifier.alpha(if (enabled) 1f else 0.4f),
         onClick = onClick,
         enabled = enabled,
-        shape = nevShape(16.dp),
+        shape = if (isNevDesign()) nevPillShape() else nevShape(16.dp),
         color = if (primary) MaterialTheme.colorScheme.primary else NevRed.SurfaceHigh,
         contentColor = if (primary) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel,
-        border = BorderStroke(1.dp, if (primary) NevRed.OutlineBright else NevRed.Outline)
+        border = if (isNevDesign()) null else BorderStroke(1.dp, if (primary) NevRed.OutlineBright else NevRed.Outline)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -95,7 +97,7 @@ fun CyberPanel(
     val shape = nevShape(24.dp)
     val color = if (selected) MaterialTheme.colorScheme.primary else NevRed.PanelDeep
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel
-    val border = BorderStroke(1.dp, if (selected) NevRed.OutlineBright else NevRed.Outline)
+    val border = if (isNevDesign()) null else BorderStroke(1.dp, if (selected) NevRed.OutlineBright else NevRed.Outline)
     if (onClick != null) {
         Surface(
             modifier = modifier,
@@ -132,8 +134,9 @@ fun CyberHeader(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val modern = isNevDesign()
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            if (!modern) Text(
                 text = kicker,
                 style = MaterialTheme.typography.labelSmall,
                 color = NevRed.Muted,
@@ -141,10 +144,10 @@ fun CyberHeader(
                 maxLines = 1
             )
             Text(
-                text = title.uppercase(),
-                style = MaterialTheme.typography.titleMedium,
+                text = if (modern) title else title.uppercase(),
+                style = if (modern) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 3.sp,
+                letterSpacing = if (modern) 0.sp else 3.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -184,7 +187,7 @@ fun CyberDialog(
             shape = nevShape(32.dp),
             color = NevRed.PanelDeep,
             contentColor = NevRed.OnPanel,
-            border = BorderStroke(1.dp, NevRed.OutlineBright),
+            border = if (isNevDesign()) null else BorderStroke(1.dp, NevRed.OutlineBright),
             shadowElevation = 6.dp
         ) {
             Column(

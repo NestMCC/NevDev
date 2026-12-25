@@ -39,7 +39,7 @@ fun isNevDesign(): Boolean = AllSettings.launcherDesignStyle.state == DesignStyl
 /** Radius kartu daftar: persegi panjang (kecil) pada tema Nev, [default] pada tema lain. */
 @Composable
 fun nevRectRadius(default: androidx.compose.ui.unit.Dp, rect: androidx.compose.ui.unit.Dp = 8.dp): androidx.compose.ui.unit.Dp =
-    if (isNevDesign()) rect else default
+    default
 
 /** Apakah bentuk kotak berlengkung tipis sedang aktif. */
 fun isBoxy(): Boolean = AllSettings.launcherDesignStyle.state == DesignStyleType.HERO
@@ -77,7 +77,14 @@ fun RoundedCornerShape(
 )
 
 /** Bentuk Material (Surface, tombol, dialog) mengikuti bentuk yang dipilih. */
-fun boxyShapes(): Shapes = if (!isBoxy()) Shapes() else when (AllSettings.launcherShape.state) {
+fun boxyShapes(): Shapes = if (isNevDesign()) Shapes(
+    //Default: semua panel bulat besar
+    extraSmall = BaseRoundedCornerShape(8.dp),
+    small = BaseRoundedCornerShape(12.dp),
+    medium = BaseRoundedCornerShape(18.dp),
+    large = BaseRoundedCornerShape(22.dp),
+    extraLarge = BaseRoundedCornerShape(26.dp)
+) else if (!isBoxy()) Shapes() else when (AllSettings.launcherShape.state) {
     LauncherShape.Round -> Shapes()
     LauncherShape.Semi -> Shapes(
         extraSmall = BaseRoundedCornerShape(3.dp),
@@ -106,3 +113,7 @@ val CircleShape: BaseRoundedCornerShape
 /** Garis tepi untuk permukaan (Surface) di gaya kotak; null di gaya lain. */
 @androidx.compose.runtime.Composable
 fun boxyBorder(): androidx.compose.foundation.BorderStroke? = if (isBoxy()) NevCardBorder else null
+
+/** Tata letak "modern" (kartu besar, panel menyambung): dipakai gaya Cyber dan Default. */
+@androidx.compose.runtime.Composable
+fun isModern(): Boolean = LocalNevStyle.current.cyber || isNevDesign()

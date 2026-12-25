@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.ui.theme.NevRed
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
+import com.movtery.zalithlauncher.ui.theme.isNevDesign
 
 /** Blok solid gaya Hero; [selected] mengisinya dengan warna utama. */
 @Composable
@@ -51,7 +52,7 @@ fun HeroBlock(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(if (isNevDesign()) 18.dp else 10.dp)
     val container = if (selected) MaterialTheme.colorScheme.primary else color
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel
     if (onClick != null) {
@@ -132,7 +133,8 @@ fun HeroHeading(
     subtitle: String? = null,
     trailing: @Composable () -> Unit = {}
 ) {
-    HeroBlock(modifier = modifier.fillMaxWidth()) {
+    val modern = isNevDesign()
+    HeroBlock(modifier = modifier.fillMaxWidth(), color = if (modern) Color.Transparent else NevRed.PanelDeep) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -140,7 +142,7 @@ fun HeroHeading(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title.uppercase(),
+                    text = if (modern) title else title.uppercase(),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Black,
                     maxLines = 1,
@@ -191,13 +193,20 @@ fun HeroRail(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val modern = isNevDesign()
     Surface(
-        modifier = modifier.width(132.dp).fillMaxHeight(),
+        modifier = modifier
+            .then(if (modern) Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp) else Modifier)
+            .width(if (modern) 148.dp else 132.dp)
+            .fillMaxHeight(),
+        shape = if (modern) RoundedCornerShape(22.dp) else androidx.compose.ui.graphics.RectangleShape,
         color = NevRed.PanelDeep,
         contentColor = NevRed.OnPanel
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(if (modern) 8.dp else 0.dp),
             content = content
         )
     }
@@ -214,6 +223,7 @@ fun HeroRailItem(
     HeroBlock(
         modifier = modifier.fillMaxWidth(),
         selected = selected,
+        color = if (isNevDesign()) Color.Transparent else NevRed.PanelDeep,
         onClick = onClick
     ) {
         Row(

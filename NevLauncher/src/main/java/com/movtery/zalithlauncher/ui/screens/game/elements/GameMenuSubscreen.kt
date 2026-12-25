@@ -151,9 +151,11 @@ fun GameMenuSubscreen(
     onShowToast: (AndroidStringText, Int) -> Unit
 ) {
     val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+    val drawer = com.movtery.zalithlauncher.ui.theme.isNevDesign()
     CenterMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
+        alignment = if (drawer) Alignment.CenterEnd else Alignment.Center,
         shape = if (cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 20.dp, bottomEnd = 20.dp)
         else com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(21.dp),
         widthFraction = if (cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 0.9f else 0.62f,
@@ -469,7 +471,7 @@ private fun GameActionContent(
 ) {
     val context = LocalContext.current
     //Cyber dan Hero: isi dikelompokkan dan tombol berpasangan
-    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()
+    val cyber = com.movtery.zalithlauncher.ui.theme.isModern() || com.movtery.zalithlauncher.ui.theme.isBoxy()
     val listState = rememberLazyListState()
     LazyColumn(
         modifier = modifier.lazyScrollWithBar(listState),
@@ -1454,7 +1456,7 @@ private fun GameSectionLabel(text: String) {
         text = text.uppercase(),
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 4.sp,
+        letterSpacing = if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) 1.sp else 4.sp,
         color = NevRed.AccentText
     )
 }

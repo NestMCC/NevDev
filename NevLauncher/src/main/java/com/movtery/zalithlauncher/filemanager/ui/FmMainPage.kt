@@ -213,7 +213,7 @@ fun FmMainPage(
         contentColor = fmOnBackgroundColor(),
     ) { inner ->
         if (isLandscape) {
-            val cyberTop = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+            val cyberTop = com.movtery.zalithlauncher.ui.theme.isModern()
             val navRail: @Composable (Boolean) -> Unit = { horizontal ->
                 FmNavRail(
                     multiSelect = uiState.multiSelect,

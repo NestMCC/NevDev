@@ -254,8 +254,22 @@ fun MainScreen(
             eventViewModel.sendToast(androidText(R.string.components_wait_toast))
         }
     }
+    //Default: menu utama berupa dok melayang di bawah layar
+    val nevDock = com.movtery.zalithlauncher.ui.theme.isNevDesign() && !bottomDock
     val rail: @Composable () -> Unit = {
-    SideRail(
+    if (nevDock) {
+        ModernDock(
+            items = listOfNotNull(
+                DockItem(stringResource(R.string.hero_nav_home), R.drawable.ic_home_filled, inLauncherScreen) { if (!inLauncherScreen) toMainScreen() },
+                DockItem("File", R.drawable.ic_folder_filled, false, openFileManager),
+                if (com.movtery.zalithlauncher.LiteMode.enabled) null else DockItem(stringResource(R.string.server_hub_title), R.drawable.ic_dns_outlined, mainScreenKey is NormalNavKey.ServerHub) { if (mainScreenKey !is NormalNavKey.ServerHub) toServerHubScreen() },
+                DockItem(stringResource(R.string.terracotta), R.drawable.ic_group_filled, mainScreenKey is NormalNavKey.Multiplayer) { if (mainScreenKey !is NormalNavKey.Multiplayer) toMultiplayerScreen() },
+                DockItem(stringResource(R.string.donate_menu), R.drawable.ic_favorite_filled, mainScreenKey is NormalNavKey.Donate) { if (mainScreenKey !is NormalNavKey.Donate) toDonateScreen() },
+                DockItem(stringResource(R.string.generic_download), R.drawable.ic_download_2_filled, mainScreenKey is NestedNavKey.Download) { if (mainScreenKey !is NestedNavKey.Download) toDownloadScreen() },
+                DockItem(stringResource(R.string.generic_setting), R.drawable.ic_settings_filled, mainScreenKey is NestedNavKey.Settings) { if (mainScreenKey !is NestedNavKey.Settings) toSettingsScreen() }
+            )
+        )
+    } else SideRail(
         modifier = if (bottomDock) {
             Modifier.fillMaxWidth()
         } else {
@@ -294,7 +308,7 @@ fun MainScreen(
                 .fillMaxSize()
                 .then(if (bottomDock) Modifier.cyberBackdrop(grid = false).cyberScreenFrame() else Modifier)
         ) {
-        if (railSide == NavRailSide.START && !bottomDock && !heroLayout) rail()
+        if (railSide == NavRailSide.START && !bottomDock && !heroLayout && !nevDock) rail()
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -310,7 +324,7 @@ fun MainScreen(
                 inLauncherScreen = inLauncherScreen,
                 showHomeButton = !heroLayout,
                 //di beranda, logo + nama digeser mentok ke tepi kiri layar (di atas rail)
-                titleStartShift = if (railSide == NavRailSide.START && !bottomDock && !heroLayout && !futuristic) {
+                titleStartShift = if (railSide == NavRailSide.START && !bottomDock && !heroLayout && !futuristic && !nevDock) {
                     -(if (floatingRail) 92.dp else 84.dp)
                 } else 0.dp,
                 taskRunning = taskRunning,
@@ -398,8 +412,9 @@ fun MainScreen(
 
             //beranda Cyber memakai karusel menu sendiri (CyberHome), jadi dock bawah hanya di layar lain
             if (bottomDock && !heroLayout && !inLauncherScreen) rail()
+            if (nevDock && !heroLayout) rail()
         }
-        if (railSide == NavRailSide.END && !bottomDock && !heroLayout) rail()
+        if (railSide == NavRailSide.END && !bottomDock && !heroLayout && !nevDock) rail()
         }
     }
 }
@@ -485,7 +500,9 @@ private fun <E: TitledNavKey> TopBar(
                 targetState = parentRes to childRes
             ) { (parent, child) ->
                 val cyberTitle = LocalNevStyle.current.cyber
-                val style = if (cyberTitle) MaterialTheme.typography.titleMedium.copy(letterSpacing = 4.sp, fontWeight = FontWeight.Bold) else MaterialTheme.typography.titleMedium
+                val style = if (cyberTitle) MaterialTheme.typography.titleMedium.copy(letterSpacing = 4.sp, fontWeight = FontWeight.Bold)
+                    else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                    else MaterialTheme.typography.titleMedium
                 val softWarp = false
                 val maxLines = 1
 
@@ -1289,6 +1306,55 @@ private fun TaskItem(
                         Text(
                             text = text,
                             style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private class DockItem(val label: String, val icon: Int, val selected: Boolean, val onClick: () -> Unit)
+
+/** Dok menu gaya Default: kapsul melayang; hanya halaman aktif yang menampilkan namanya. */
+@Composable
+private fun ModernDock(items: List<DockItem>) {
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .background(NevRed.PanelDeep, androidx.compose.foundation.shape.CircleShape)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { item ->
+                Row(
+                    modifier = Modifier
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (item.selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                        .clickable(onClick = item.onClick)
+                        .height(36.dp)
+                        .padding(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val tint = if (item.selected) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = painterResource(item.icon),
+                        contentDescription = item.label,
+                        tint = tint
+                    )
+                    if (item.selected) {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = tint,
+                            maxLines = 1
                         )
                     }
                 }
