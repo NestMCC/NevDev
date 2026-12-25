@@ -359,7 +359,7 @@ fun SettingsCardColumn(
         //sudah di dalam panel: cukup menyambung
         LocalConnectedPanel.current -> Column(modifier = modifier, content = content)
 
-        connected && LocalNevStyle.current.cyber -> BackgroundCard(
+        connected && (LocalNevStyle.current.cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) -> BackgroundCard(
             modifier = modifier,
             shape = nevShape(28.dp)
         ) {

@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.HeroButton
+import com.movtery.zalithlauncher.ui.components.HeroRail
+import com.movtery.zalithlauncher.ui.components.HeroRailItem
+import com.movtery.zalithlauncher.ui.components.HeroSectionLabel
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -152,8 +156,8 @@ fun GameMenuSubscreen(
         closeScreen = closeScreen,
         shape = if (cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 20.dp, bottomEnd = 20.dp)
         else com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(21.dp),
-        widthFraction = if (cyber) 0.9f else 0.62f,
-        maxWidth = if (cyber) 960.dp else 640.dp
+        widthFraction = if (cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 0.9f else 0.62f,
+        maxWidth = if (cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 960.dp else 640.dp
     ) {
         val tabIndex = controlMenuTabIndex.coerceIn(0, menuTabs.lastIndex)
         val pagerState = rememberPagerState(
@@ -200,7 +204,59 @@ fun GameMenuSubscreen(
             }
         }
         }
-        if (cyber) {
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            //Hero: judul di atas, rail tab di kiri, isi di kanan
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(NevRed.PanelDeep)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Image(
+                        modifier = Modifier.size(30.dp),
+                        painter = painterResource(R.drawable.img_nev_logo),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit
+                    )
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = "NEV SETTING IN GAME",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Black,
+                        color = NevRed.OnPanel,
+                        maxLines = 1
+                    )
+                    HeroButton(
+                        text = null,
+                        icon = R.drawable.ic_close,
+                        description = stringResource(R.string.generic_close),
+                        onClick = closeScreen
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    HeroRail {
+                        menuTabs.forEachIndexed { index, menuTab ->
+                            HeroRailItem(
+                                text = stringResource(menuTab.labelRes),
+                                icon = menuTab.iconRes,
+                                selected = index == tabIndex,
+                                onClick = { onControlMenuTabChange(index) }
+                            )
+                        }
+                    }
+                    pager(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        } else if (cyber) {
             //Cyber: rail tab vertikal di kiri (logo + judul di puncak), isi di kanan
             Row(modifier = Modifier.fillMaxSize()) {
                 Column(
@@ -412,7 +468,8 @@ private fun GameActionContent(
     contentColor: Color = onCardColor(),
 ) {
     val context = LocalContext.current
-    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+    //Cyber dan Hero: isi dikelompokkan dan tombol berpasangan
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()
     val listState = rememberLazyListState()
     LazyColumn(
         modifier = modifier.lazyScrollWithBar(listState),
@@ -1388,6 +1445,10 @@ private fun ControlGyroscope(
 /** Judul kelompok kecil bergaya Cyber (huruf berjarak) di daftar Menu Game. */
 @Composable
 private fun GameSectionLabel(text: String) {
+    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+        HeroSectionLabel(text = text)
+        return
+    }
     Text(
         modifier = Modifier.padding(top = 6.dp, start = 2.dp),
         text = text.uppercase(),

@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.HeroRail
+import com.movtery.zalithlauncher.ui.components.HeroRailItem
+import com.movtery.zalithlauncher.ui.components.HeroHeading
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,15 +91,7 @@ fun SettingsScreen(
         currentKey = backStackViewModel.mainScreen.currentKey
     ) { isVisible ->
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            TabMenu(
-                modifier = Modifier.fillMaxWidth(),
-                isVisible = isVisible,
-                settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
-                navigateTo = { settingKey ->
-                    key.backStack.navigateOnce(settingKey)
-                }
-            )
+        val content: @Composable (Modifier) -> Unit = { contentModifier ->
             NavigationUI(
                 key = key,
                 mainScreenKey = backStackViewModel.mainScreen.currentKey,
@@ -107,10 +102,45 @@ fun SettingsScreen(
                 openLicenseScreen = openLicenseScreen,
                 eventViewModel = eventViewModel,
                 submitError = submitError,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
+                modifier = contentModifier
             )
+        }
+
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            val ctx = rememberAnimatedContext(isVisible = isVisible)
+            val currentKey = backStackViewModel.settingsScreen.currentKey
+            Row(modifier = Modifier.fillMaxSize()) {
+                HeroRail(modifier = Modifier.animated(ctx, from = AnimatedDirection.Left)) {
+                    settingItems.forEach { item ->
+                        HeroRailItem(
+                            text = stringResource(item.textRes),
+                            selected = currentKey == item.key,
+                            onClick = { key.backStack.navigateOnce(item.key) }
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    settingItems.firstOrNull { it.key == currentKey }?.let { item ->
+                        HeroHeading(
+                            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                            title = stringResource(item.textRes)
+                        )
+                    }
+                    content(Modifier.fillMaxWidth().weight(1f))
+                }
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                TabMenu(
+                    modifier = Modifier.fillMaxWidth(),
+                    isVisible = isVisible,
+                    settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
+                    navigateTo = { settingKey ->
+                        key.backStack.navigateOnce(settingKey)
+                    }
+                )
+                content(Modifier.fillMaxWidth().weight(1f))
+            }
         }
     }
 }

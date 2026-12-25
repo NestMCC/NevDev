@@ -1862,4 +1862,5 @@
     <string name="cyber_cape_use">Pakai</string>
     <string name="cyber_task_running">Sedang berjalan</string>
     <string name="cyber_addon_install">Pasang</string>
+    <string name="versions_list_heading">Daftar versi</string>
 </resources>

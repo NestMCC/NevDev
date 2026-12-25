@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.HeroBlock
+import com.movtery.zalithlauncher.ui.components.HeroButton
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.text.style.TextOverflow
@@ -189,6 +191,23 @@ fun FileSelectorScreen(
         currentKey = backScreenViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) { isVisible ->
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            HeroFileSelector(
+                isVisible = isVisible,
+                startPath = key.startPath,
+                currentPath = currentPath,
+                files = files,
+                selectFile = key.selectFile,
+                updatePath = { currentPath = it },
+                createDir = { operation = SelectorOperation.CreateDir },
+                selectDir = {
+                    val path = currentPath
+                    key.onSelected(path)
+                    back()
+                }
+            )
+            return@BaseScreen
+        }
         if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
             CyberFileSelector(
                 isVisible = isVisible,
@@ -635,6 +654,121 @@ private fun CyberFileSelector(
                     onClick = selectDir
                 )
             }
+        }
+    }
+}
+
+/** Pilih Lokasi gaya Hero: jalur di atas, ubin folder rapat, tombol aksi di bawah. */
+@Composable
+private fun HeroFileSelector(
+    isVisible: Boolean,
+    startPath: String,
+    currentPath: String,
+    files: List<File>,
+    selectFile: Boolean,
+    updatePath: (String) -> Unit,
+    createDir: () -> Unit,
+    selectDir: () -> Unit
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animated(ctx, from = AnimatedDirection.Right),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        HeroBlock(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                text = stringResource(R.string.files_current_path, currentPath),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        if (files.isNotEmpty()) {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 180.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                items(files, key = { it.absolutePath }) { file ->
+                    HeroBlock(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            if (!selectFile && file.isDirectory) updatePath(file.absolutePath)
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(
+                                    if (file.isDirectory) R.drawable.ic_folder_outlined
+                                    else R.drawable.ic_description_outlined
+                                ),
+                                contentDescription = null
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                MarqueeText(
+                                    text = file.name,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                                Text(
+                                    text = formatDate(
+                                        date = Date(file.lastModified()),
+                                        pattern = stringResource(R.string.date_format)
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = NevRed.Muted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                ScalingLabel(text = stringResource(R.string.files_no_selectable_content))
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeroButton(
+                text = stringResource(R.string.files_back_to_parent),
+                icon = R.drawable.ic_arrow_back,
+                enabled = currentPath != startPath,
+                onClick = {
+                    File(currentPath).parentFile?.let { updatePath(it.absolutePath) }
+                }
+            )
+            Box(modifier = Modifier.weight(1f))
+            HeroButton(
+                text = stringResource(R.string.files_create_dir),
+                icon = R.drawable.ic_create_new_folder_filled,
+                onClick = createDir
+            )
+            HeroButton(
+                text = stringResource(R.string.files_select_dir),
+                icon = R.drawable.ic_check,
+                primary = true,
+                onClick = selectDir
+            )
         }
     }
 }

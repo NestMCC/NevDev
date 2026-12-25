@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.download
 
+import com.movtery.zalithlauncher.ui.components.HeroBlock
+import com.movtery.zalithlauncher.ui.components.HeroButton
+import androidx.compose.ui.window.Dialog
 import com.movtery.zalithlauncher.utils.formatNumberByLocale
 import com.movtery.zalithlauncher.utils.getTimeAgo
 import coil3.compose.AsyncImage
@@ -397,6 +400,19 @@ fun DownloadAddonScreen(
                 }
             }
             onItemClicked(viewModel.classes, version, key.iconUrl, deps)
+        }
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            val heroCtx = rememberAnimatedContext(isVisible = isVisible)
+            HeroAddonPage(
+                modifier = Modifier.fillMaxSize().animated(heroCtx),
+                viewModel = viewModel,
+                platform = key.platform,
+                projectId = key.projectId,
+                installedChecker = installedChecker,
+                openLink = { url -> eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url)) },
+                onItemClicked = itemClicked
+            )
+            return@BaseScreen
         }
         if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
             val cyberCtx = rememberAnimatedContext(isVisible = isVisible)
@@ -1195,6 +1211,371 @@ private fun CyberAddonFile(
                 )
             }
             CyberButton(
+                text = stringResource(R.string.cyber_addon_install),
+                icon = R.drawable.ic_download,
+                primary = true,
+                onClick = onClick
+            )
+        }
+    }
+}
+
+/**
+ * Halaman versi proyek gaya Hero: info proyek di kiri, daftar versi MC (bisa dibuka-tutup)
+ * beserta file di kanan, screenshot di bawahnya.
+ */
+@Composable
+private fun HeroAddonPage(
+    modifier: Modifier,
+    viewModel: DownloadScreenViewModel,
+    platform: Platform,
+    projectId: String,
+    installedChecker: ((PlatformVersion) -> InstalledMod?)?,
+    openLink: (url: String) -> Unit,
+    onItemClicked: (PlatformVersion) -> Unit
+) {
+    val context = LocalContext.current
+    val projectResult = viewModel.projectResult
+    val project = (projectResult as? DownloadAddonState.Success)?.result?.first
+    val mcmod = (projectResult as? DownloadAddonState.Success)?.result?.second
+    val screenshots = remember(project) { project?.platformScreenshots().orEmpty() }
+    var preview by remember { mutableStateOf<PlatformProject.Screenshot?>(null) }
+
+    preview?.let { shot ->
+        Dialog(onDismissRequest = { preview = null }) {
+            HeroBlock {
+                Column(
+                    modifier = Modifier.padding(12.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ScreenshotItemLayout(modifier = Modifier.fillMaxWidth(), screenshot = shot)
+                    HeroButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.generic_close),
+                        onClick = { preview = null }
+                    )
+                }
+            }
+        }
+    }
+
+    Row(
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        //info proyek
+        HeroBlock(modifier = Modifier.width(220.dp).fillMaxHeight()) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (project != null) {
+                    AddonIcon(
+                        size = 56.dp,
+                        iconUrl = remember(project) { project.platformIconUrl() }
+                    )
+                    Text(
+                        text = mcmod.getMcmodTitle(project.platformTitle(), context).uppercase(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black
+                    )
+                    Text(
+                        text = project.platformSummary(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NevRed.Muted
+                    )
+                } else if (projectResult is DownloadAddonState.Error) {
+                    HeroButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = androidText(
+                            R.string.download_addon_failed_to_get_project,
+                            projectResult.message
+                        ).toAndroidString(context),
+                        onClick = { viewModel.getProject() }
+                    )
+                } else {
+                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+                ClassesIdentifier(
+                    classes = viewModel.classes,
+                    iconSize = 16.dp,
+                    textStyle = MaterialTheme.typography.labelMedium
+                )
+                val isFavorite = FavoriteProjectsRepository.isFavorite(platform, projectId)
+                FavoriteIdentifier(
+                    isFavorite = isFavorite,
+                    iconSize = 16.dp,
+                    textStyle = MaterialTheme.typography.labelMedium,
+                    onClick = {
+                        if (isFavorite) {
+                            FavoriteProjectsRepository.unfavorite(platform, projectId)
+                        } else {
+                            project?.let { FavoriteProjectsRepository.favorite(it, viewModel.classes) }
+                        }
+                    }
+                )
+                if (project != null) {
+                    val urls = remember(project, viewModel.classes) { project.platformUrls(viewModel.classes) }
+                    if (!urls.isAllNull()) {
+                        ProjectUrlsContent(
+                            platform = remember(project) { project.platform() },
+                            urls = urls,
+                            mcmod = mcmod,
+                            openLink = openLink
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+        when (val versions = viewModel.versionsResult) {
+            is DownloadAddonState.Getting -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        when (val state = viewModel.versionsLoading) {
+                            is DownloadAddonVersionLoading.None -> {}
+                            is DownloadAddonVersionLoading.StartLoadPage -> {
+                                Text(text = stringResource(R.string.download_addon_loading_page_data))
+                            }
+                            is DownloadAddonVersionLoading.LoadingPage -> {
+                                Text(text = stringResource(R.string.download_addon_loaded_chunk_page, state.chunk, state.page))
+                            }
+                        }
+                        LinearWavyProgressIndicator(modifier = Modifier.width(168.dp))
+                    }
+                }
+            }
+            is DownloadAddonState.Error -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    HeroButton(
+                        text = androidText(
+                            R.string.download_addon_failed_to_get_versions,
+                            versions.message
+                        ).toAndroidString(context),
+                        onClick = { viewModel.getVersions() }
+                    )
+                }
+            }
+            is DownloadAddonState.Success -> {
+                val list = versions.result
+                //filter
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val autoVersion = remember(list, viewModel.classes) {
+                        if (viewModel.classes == PlatformClasses.MOD_PACK) {
+                            null
+                        } else {
+                            val candidates = list
+                                .filter { it.isAdapt }
+                                .flatMap { it.versions }
+                                .distinctBy { it.platformId() }
+                                .sortedByDescending { it.platformDatePublished() }
+                            candidates.firstOrNull { it.platformReleaseType() == PlatformReleaseType.RELEASE }
+                                ?: candidates.firstOrNull { it.platformReleaseType() == PlatformReleaseType.BETA }
+                                ?: candidates.firstOrNull()
+                        }
+                    }
+                    if (autoVersion != null) {
+                        HeroButton(
+                            text = stringResource(R.string.download_addon_auto_install_button),
+                            primary = true,
+                            onClick = { onItemClicked(autoVersion) }
+                        )
+                    }
+                    HeroButton(
+                        text = stringResource(R.string.download_addon_show_only_mc_release),
+                        icon = if (viewModel.showOnlyMCRelease) R.drawable.ic_check else null,
+                        primary = viewModel.showOnlyMCRelease,
+                        onClick = {
+                            viewModel.filterWith(showOnlyMCRelease = !viewModel.showOnlyMCRelease)
+                        }
+                    )
+                    SimpleTextInputField(
+                        modifier = Modifier.weight(1f),
+                        value = viewModel.searchMCVersion,
+                        onValueChange = { viewModel.filterWith(searchMCVersion = it) },
+                        singleLine = true,
+                        textStyle = TextStyle(color = onCardColor()).copy(fontSize = 12.sp),
+                        hint = {
+                            Text(
+                                text = stringResource(R.string.download_addon_search_mc_versions),
+                                style = TextStyle(color = onCardColor()).copy(fontSize = 12.sp)
+                            )
+                        }
+                    )
+                }
+
+                val keyOf: (VersionInfoMap) -> String = { "${it.gameVersion}_${it.loader?.getDisplayName()}" }
+                var openKey by rememberSaveable { mutableStateOf<String?>(null) }
+                LaunchedEffect(Unit) {
+                    if (openKey == null) {
+                        openKey = (list.firstOrNull { it.isAdapt } ?: list.firstOrNull())?.let(keyOf)
+                    }
+                }
+
+                val listState = rememberLazyListState()
+                LaunchedEffect(Unit) {
+                    val index = list.indexOfFirst { it.isAdapt }
+                    if (index >= 0) listState.scrollToItem(index)
+                }
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    state = listState,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    list.forEach { info ->
+                        val infoKey = keyOf(info)
+                        val open = infoKey == openKey
+                        item(key = infoKey) {
+                            val installed = installedChecker != null &&
+                                    info.versions.any { installedChecker(it) != null }
+                            HeroBlock(
+                                modifier = Modifier.fillMaxWidth(),
+                                selected = open,
+                                onClick = { openKey = if (open) "" else infoKey }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = info.gameVersion,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Black,
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        modifier = Modifier.weight(1f),
+                                        text = info.loader?.getDisplayName().orEmpty(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                    if (installed) {
+                                        Icon(
+                                            modifier = Modifier.size(14.dp),
+                                            painter = painterResource(R.drawable.ic_check),
+                                            contentDescription = null
+                                        )
+                                    } else if (info.isAdapt) {
+                                        Text(text = "★", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    Text(
+                                        text = info.versions.size.toString(),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                    Text(
+                                        text = if (open) "▲" else "▼",
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        }
+                        if (open) {
+                            items(info.versions) { version ->
+                                HeroAddonFile(
+                                    version = version,
+                                    installed = installedChecker?.invoke(version),
+                                    onClick = { onItemClicked(version) }
+                                )
+                            }
+                        }
+                    }
+                    if (screenshots.isNotEmpty()) {
+                        item {
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                items(screenshots) { shot ->
+                                    AsyncImage(
+                                        modifier = Modifier
+                                            .width(150.dp)
+                                            .height(84.dp)
+                                            .background(NevRed.PanelDeep)
+                                            .clickable { preview = shot },
+                                        model = shot.imageUrl,
+                                        contentDescription = shot.title,
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        }
+    }
+}
+
+/** Baris file gaya Hero. Satu file proyek: jenis rilis, nama, jumlah unduhan, umur, tombol Pasang. */
+@Composable
+private fun HeroAddonFile(
+    version: PlatformVersion,
+    installed: InstalledMod?,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val releaseType = remember(version) { version.platformReleaseType() }
+    HeroBlock(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier
+                    .border(1.dp, releaseType.color, nevShape(4.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                text = releaseType.name.take(1),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = releaseType.color
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = remember(version) { version.platformDisplayName() },
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(releaseType.textRes) + "  ·  ⭳ " +
+                            formatNumberByLocale(context, remember(version) { version.platformDownloadCount() }) +
+                            "  ·  " + getTimeAgo(context = context, pastInstant = remember(version) { version.platformDatePublished() }),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NevRed.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (installed != null) {
+                Icon(
+                    modifier = Modifier.size(18.dp),
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = installed.versionName,
+                    tint = NevRed.OnPanel
+                )
+            }
+            HeroButton(
                 text = stringResource(R.string.cyber_addon_install),
                 icon = R.drawable.ic_download,
                 primary = true,

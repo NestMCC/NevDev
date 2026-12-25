@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
+import com.movtery.zalithlauncher.ui.components.HeroBlock
+import com.movtery.zalithlauncher.ui.components.HeroButton
+import androidx.compose.material3.Switch
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.size
 import com.movtery.zalithlauncher.ui.theme.CircleShape
@@ -100,6 +104,22 @@ fun MultiplayerScreen(
         screenKey = NormalNavKey.Multiplayer,
         currentKey = backScreenViewModel.mainScreen.currentKey
     ) { isVisible ->
+        val shareLogs: () -> Unit = {
+            val logFile = PathManager.FILE_TERRACOTTA_LOG
+            if (logFile.exists()) {
+                shareFile(context, logFile)
+            } else {
+                eventViewModel.sendToast(androidText(R.string.terracotta_export_log_share_null))
+            }
+        }
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            HeroMultiplayer(
+                isVisible = isVisible,
+                eventViewModel = eventViewModel,
+                onShareLogs = shareLogs
+            )
+            return@BaseScreen
+        }
         AnimatedRow(
             modifier = Modifier.fillMaxSize(),
             isVisible = isVisible,
@@ -121,14 +141,7 @@ fun MultiplayerScreen(
                         .animated(ctx, from = AnimatedDirection.Right)
                         .padding(end = 12.dp),
                     eventViewModel = eventViewModel,
-                    onShareLogs = {
-                        val logFile = PathManager.FILE_TERRACOTTA_LOG
-                        if (logFile.exists()) {
-                            shareFile(context, logFile)
-                        } else {
-                            eventViewModel.sendToast(androidText(R.string.terracotta_export_log_share_null))
-                        }
-                    }
+                    onShareLogs = shareLogs
                 )
             }
         }
@@ -656,5 +669,193 @@ private fun CyberStepColumn(
             style = MaterialTheme.typography.titleSmall
         )
         notes.forEach { BodyText(it) }
+    }
+}
+
+/** Multiplayer gaya Hero: bilah saklar besar, panduan tiga kolom, aksi di bawah. */
+@Composable
+private fun HeroMultiplayer(
+    isVisible: Boolean,
+    eventViewModel: EventViewModel,
+    onShareLogs: () -> Unit
+) {
+    val context = LocalContext.current
+    var operation by remember { mutableStateOf<MultiplayerOperation>(MultiplayerOperation.None) }
+    MultiplayerOperation(
+        operation = operation,
+        onChange = { operation = it },
+        onNoticeRead = {
+            AllSettings.terracottaNoticeVer.save(Terracotta.TERRACOTTA_USER_NOTICE_VERSION)
+            operation = if (!NotificationManager.checkNotificationEnabled(context)) {
+                MultiplayerOperation.WarningNotification
+            } else {
+                MultiplayerOperation.None
+            }
+        },
+        onNoticeRefused = {
+            AllSettings.enableTerracotta.save(false)
+            operation = MultiplayerOperation.None
+        }
+    )
+
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val enabled = AllSettings.enableTerracotta.state
+    val toggle: () -> Unit = {
+        val value = !enabled
+        AllSettings.enableTerracotta.save(value)
+        if (value) {
+            when {
+                AllSettings.terracottaNoticeVer.getValue() < Terracotta.TERRACOTTA_USER_NOTICE_VERSION -> {
+                    operation = MultiplayerOperation.Notice
+                }
+                !NotificationManager.checkNotificationEnabled(context) -> {
+                    operation = MultiplayerOperation.WarningNotification
+                }
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animated(ctx),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        HeroBlock(modifier = Modifier.fillMaxWidth(), selected = enabled, onClick = toggle) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.terracotta_enable).uppercase(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Black
+                )
+                Switch(checked = enabled, onCheckedChange = { toggle() })
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val offline = stringResource(R.string.terracotta_tutorial_step_offline_account_support)
+            val interop = stringResource(R.string.terracotta_tutorial_step_interoperability)
+            HeroGuideColumn(
+                modifier = Modifier.weight(1f),
+                number = "01",
+                title = stringResource(R.string.terracotta_confirm_title),
+                lines = listOf(
+                    stringResource(R.string.terracotta_confirm_software),
+                    stringResource(R.string.terracotta_confirm_p2p),
+                    stringResource(R.string.terracotta_confirm_law)
+                )
+            )
+            HeroGuideColumn(
+                modifier = Modifier.weight(1f),
+                number = "02",
+                title = stringResource(R.string.terracotta_tutorial_host_tab),
+                lines = listOf(
+                    stringResource(R.string.terracotta_tutorial_host_tip),
+                    "1. " + stringResource(R.string.terracotta_tutorial_step_enable_multiplayer),
+                    "2. " + stringResource(R.string.terracotta_tutorial_step_open_multiplayer_menu),
+                    "3. " + stringResource(R.string.terracotta_tutorial_host_step_become_host),
+                    "4. " + stringResource(R.string.terracotta_tutorial_host_step_open_lan),
+                    "5. " + stringResource(R.string.terracotta_tutorial_step_vpn_permission),
+                    "6. " + stringResource(R.string.terracotta_tutorial_host_step_copy_invite),
+                    "7. " + stringResource(R.string.terracotta_tutorial_host_step_send_invite),
+                    stringResource(R.string.terracotta_tutorial_note_title),
+                    offline,
+                    interop
+                )
+            )
+            HeroGuideColumn(
+                modifier = Modifier.weight(1f),
+                number = "03",
+                title = stringResource(R.string.terracotta_tutorial_guest_tab),
+                lines = listOf(
+                    stringResource(R.string.terracotta_tutorial_guest_tip),
+                    "1. " + stringResource(R.string.terracotta_tutorial_step_enable_multiplayer),
+                    "2. " + stringResource(R.string.terracotta_tutorial_step_open_multiplayer_menu),
+                    "3. " + stringResource(R.string.terracotta_tutorial_guest_step_become_guest),
+                    "4. " + stringResource(R.string.terracotta_tutorial_step_vpn_permission),
+                    "5. " + stringResource(R.string.terracotta_tutorial_guest_step_join_room),
+                    stringResource(R.string.terracotta_tutorial_note_title),
+                    offline,
+                    interop,
+                    stringResource(R.string.terracotta_tutorial_guest_step_alternate_server)
+                )
+            )
+        }
+
+        if (enabled && AllSettings.enableTerracottaNodes.state) {
+            OwnOutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = AllSettings.terracottaNodes.state,
+                onValueChange = { value -> AllSettings.terracottaNodes.save(value) },
+                label = { Text(text = stringResource(R.string.terracotta_custom_note_list_hint)) },
+                textStyle = MaterialTheme.typography.labelMedium,
+                singleLine = true,
+                shape = MaterialTheme.shapes.large,
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            HeroButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.terracotta_custom_note_list),
+                primary = AllSettings.enableTerracottaNodes.state,
+                enabled = enabled,
+                onClick = {
+                    AllSettings.enableTerracottaNodes.save(!AllSettings.enableTerracottaNodes.state)
+                }
+            )
+            HeroButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.terracotta_export_log_share),
+                enabled = enabled,
+                onClick = onShareLogs
+            )
+            HeroButton(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.terracotta_easytier),
+                onClick = { eventViewModel.sendEvent(EventViewModel.Event.OpenLink(URL_EASYTIER)) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeroGuideColumn(
+    number: String,
+    title: String,
+    lines: List<String>,
+    modifier: Modifier = Modifier
+) {
+    HeroBlock(modifier = modifier.fillMaxHeight()) {
+        Column(
+            modifier = Modifier
+                .verticalScrollWithBar(rememberScrollState())
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = number,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Black,
+                color = NevRed.Muted
+            )
+            Text(
+                text = title.uppercase(),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Black
+            )
+            lines.forEach { BodyText(it) }
+        }
     }
 }

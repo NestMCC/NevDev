@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.filemanager.ui
 
+import androidx.compose.foundation.background
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -158,29 +159,36 @@ fun FmMainPage(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            FmAppBar(
-                currentPath = uiState.currentDir?.toString() ?: "",
-                folderCount = uiState.folderCount,
-                fileCount = uiState.fileCount,
-                selectedCount = uiState.selection.size,
-                multiSelect = uiState.multiSelect,
-                clipboardPresent = uiState.clipboard != null,
-                showHidden = uiState.showHidden,
-                onJump = { updateOperation(FmOperation.Jump(uiState.currentDir?.toString() ?: "")) },
-                onPaste = { vm.requestPaste() },
-                onRefresh = { vm.refresh() },
-                onImportFile = { vm.showImportFilesDialog() },
-                onImportDir = { vm.showImportDirDialog() },
-                onBrowseExternal = { vm.browseInExternalManager() },
-                onSearch = { vm.showSearchDialog() },
-                searchEnabled = !searchUi.running,
-                onSortChange = { vm.setSortConfig(it) },
-                sortConfig = uiState.sortConfig,
-                onToggleHidden = { vm.toggleHidden() },
-                onOpenTrash = onOpenTrash,
-                onExit = onExit,
-                onToggleOrientation = onToggleOrientation
-            )
+            //Hero: bilah jalur berlatar solid
+            Box(
+                modifier = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+                    Modifier.background(com.movtery.zalithlauncher.ui.theme.NevRed.PanelDeep)
+                } else Modifier
+            ) {
+                FmAppBar(
+                    currentPath = uiState.currentDir?.toString() ?: "",
+                    folderCount = uiState.folderCount,
+                    fileCount = uiState.fileCount,
+                    selectedCount = uiState.selection.size,
+                    multiSelect = uiState.multiSelect,
+                    clipboardPresent = uiState.clipboard != null,
+                    showHidden = uiState.showHidden,
+                    onJump = { updateOperation(FmOperation.Jump(uiState.currentDir?.toString() ?: "")) },
+                    onPaste = { vm.requestPaste() },
+                    onRefresh = { vm.refresh() },
+                    onImportFile = { vm.showImportFilesDialog() },
+                    onImportDir = { vm.showImportDirDialog() },
+                    onBrowseExternal = { vm.browseInExternalManager() },
+                    onSearch = { vm.showSearchDialog() },
+                    searchEnabled = !searchUi.running,
+                    onSortChange = { vm.setSortConfig(it) },
+                    sortConfig = uiState.sortConfig,
+                    onToggleHidden = { vm.toggleHidden() },
+                    onOpenTrash = onOpenTrash,
+                    onExit = onExit,
+                    onToggleOrientation = onToggleOrientation
+                )
+            }
         },
         bottomBar = {
             if (!isLandscape) {
@@ -482,11 +490,11 @@ private fun EntryList(
     if (isLandscape) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             //Cyber: kartu berjarak lebih lega (tiap berkas kartu terpisah bersudut neon)
-            val gap = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else 2.dp
+            val gap = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) 3.dp else 2.dp
             val minColumnSize = 280.dp
             // 与 GridCells.Adaptive 相同的列数公式，保证条目方位与实际网格一致
             //Cyber: daftar berkas satu kolom, tersusun ke bawah (seperti usulan); gaya lain tetap grid adaptif
-            val columns = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 1 else floor(
+            val columns = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 1 else floor(
                 (maxWidth - 24.dp + gap).value / (minColumnSize + gap).value
             ).toInt().coerceAtLeast(1)
             LazyVerticalGrid(

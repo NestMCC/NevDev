@@ -17,6 +17,7 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
@@ -375,6 +376,10 @@ fun TitleTaskFlowDialog(
     onCancel: () -> Unit = {},
     logOutput: TaskLogOutput? = null
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+        HeroTaskFlowDialog(title, tasks, onCancel, logOutput)
+        return
+    }
     if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
         CyberTaskFlowDialog(title, tasks, onCancel, logOutput)
         return
@@ -443,6 +448,174 @@ fun TitleTaskFlowDialog(
                         onClick = onCancel
                     ) {
                         MarqueeText(text = stringResource(R.string.generic_cancel))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Jendela proses gaya Hero: panel dari bawah, persen besar, semua langkah di kiri. */
+@Composable
+private fun HeroTaskFlowDialog(
+    title: String,
+    tasks: List<TitledTask>,
+    onCancel: () -> Unit,
+    logOutput: TaskLogOutput?
+) {
+    val stages = tasks.map { key(it.task.id) { it.task.stage.collectAsStateWithLifecycle() } }
+    val progresses = tasks.map { key(it.task.id) { it.task.progress.collectAsStateWithLifecycle() } }
+
+    val total = tasks.size.coerceAtLeast(1)
+    val overall = (tasks.indices.sumOf { i ->
+        when (stages[i].value) {
+            TaskStage.COMPLETED -> 1.0
+            TaskStage.RUNNING -> progresses[i].value.coerceAtLeast(0f).toDouble()
+            TaskStage.PREPARING -> 0.0
+        }
+    }.toFloat() / total).coerceIn(0f, 1f)
+    val allDone = tasks.isNotEmpty() && stages.all { it.value == TaskStage.COMPLETED }
+    val activeIndex = stages.indexOfFirst { it.value == TaskStage.RUNNING }.takeIf { it >= 0 }
+        ?: stages.indexOfFirst { it.value == TaskStage.PREPARING }.takeIf { it >= 0 }
+        ?: tasks.lastIndex
+    val active = tasks.getOrNull(activeIndex)
+    val animated by animateFloatAsState(targetValue = overall, label = "HeroTaskProgress")
+
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            NevGradientSurface(
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f),
+                shape = MaterialTheme.shapes.large,
+                color = NevRed.PanelDeep,
+                contentColor = NevRed.OnPanel
+            ) {
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.download_task_flow_label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = NevRed.Muted
+                                )
+                                Text(
+                                    text = title.uppercase(),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Text(
+                                text = "${(animated * 100).toInt()}%",
+                                style = MaterialTheme.typography.displayMedium,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .background(NevRed.SurfaceHigh)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(animated.coerceIn(0f, 1f))
+                                    .fillMaxHeight()
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            val listState = rememberLazyListState()
+                            LaunchedEffect(activeIndex) {
+                                if (activeIndex >= 0) listState.animateScrollToItem(activeIndex)
+                            }
+                            LazyColumn(
+                                modifier = Modifier.weight(1.2f).fillMaxHeight(),
+                                state = listState,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                itemsIndexed(tasks) { index, item ->
+                                    val stage = stages.getOrNull(index)?.value ?: TaskStage.PREPARING
+                                    com.movtery.zalithlauncher.ui.components.HeroBlock(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        selected = index == activeIndex && !allDone
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = when {
+                                                    stage == TaskStage.COMPLETED -> "✓"
+                                                    index == activeIndex -> "■"
+                                                    else -> "□"
+                                                },
+                                                style = MaterialTheme.typography.labelLarge
+                                            )
+                                            AndroidStringText(
+                                                modifier = Modifier.weight(1f),
+                                                text = item.title,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = "${index + 1} / ${tasks.size}",
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (active != null) {
+                                    key(active.task.id) {
+                                        ActiveTaskStatus(task = active.task, allDone = allDone)
+                                    }
+                                }
+                                if (logOutput != null) {
+                                    TaskLogCard(
+                                        logOutput = logOutput,
+                                        modifier = Modifier.weight(1f).fillMaxWidth()
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                                com.movtery.zalithlauncher.ui.components.HeroButton(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    text = stringResource(R.string.generic_cancel),
+                                    primary = true,
+                                    onClick = onCancel
+                                )
+                            }
+                        }
                     }
                 }
             }

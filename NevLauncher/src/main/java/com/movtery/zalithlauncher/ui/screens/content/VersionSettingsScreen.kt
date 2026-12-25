@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.HeroRail
+import com.movtery.zalithlauncher.ui.components.HeroRailItem
 import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
@@ -120,19 +122,9 @@ fun VersionSettingsScreen(
             screenKey = key,
             currentKey = backScreenViewModel.mainScreen.currentKey
         ) { isVisible ->
-            Column(modifier = Modifier.fillMaxSize()) {
-                TabMenu(
-                    isVisible = isVisible,
-                    backStack = key.backStack,
-                    versionsScreenKey = key.currentKey,
-                    //Bar tab selebar isinya saja (garis berhenti di tab terakhir)
-                    modifier = Modifier
-                )
-
+            val content: @Composable (Modifier) -> Unit = { contentModifier ->
                 NavigationUI(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                    modifier = contentModifier,
                     key = key,
                     modifyViewModel = modifyViewModel,
                     backScreenViewModel = backScreenViewModel,
@@ -159,6 +151,46 @@ fun VersionSettingsScreen(
                     submitError = submitError
                 )
             }
+            if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    HeroTabRail(
+                        isVisible = isVisible,
+                        backStack = key.backStack,
+                        versionsScreenKey = key.currentKey
+                    )
+                    content(Modifier.weight(1f).fillMaxHeight())
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    TabMenu(
+                        isVisible = isVisible,
+                        backStack = key.backStack,
+                        versionsScreenKey = key.currentKey,
+                        //Bar tab selebar isinya saja (garis berhenti di tab terakhir)
+                        modifier = Modifier
+                    )
+                    content(Modifier.fillMaxWidth().weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** Gaya Hero: semua tab Kelola Versi berdiri di rail kiri. */
+@Composable
+private fun HeroTabRail(
+    isVisible: Boolean,
+    backStack: NavBackStack<TitledNavKey>,
+    versionsScreenKey: TitledNavKey?
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    HeroRail(modifier = Modifier.animated(ctx, from = AnimatedDirection.Left)) {
+        settingItems.forEach { item ->
+            HeroRailItem(
+                text = stringResource(item.textRes),
+                selected = versionsScreenKey === item.key,
+                onClick = { backStack.navigateOnce(item.key) }
+            )
         }
     }
 }

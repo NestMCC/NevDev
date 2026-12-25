@@ -18,6 +18,15 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.HeroBlock
+import com.movtery.zalithlauncher.ui.components.HeroSectionLabel
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -336,6 +345,22 @@ private fun VersionManagementLayout(
         )
     }
 
+    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+        HeroTileGrid(
+            modifier = modifier,
+            title = stringResource(R.string.versions_settings_overview_management),
+            tiles = listOf(
+                HeroTile(R.string.versions_overview_edit_version_summary, R.drawable.ic_edit_outlined, onClick = onEditSummary),
+                HeroTile(R.string.versions_manage_rename_version, R.drawable.ic_edit_filled, onClick = onRename),
+                HeroTile(R.string.versions_export, R.drawable.ic_folder_zip_filled, onClick = onExport),
+                HeroTile(R.string.versions_manage_delete_version, R.drawable.ic_delete_outlined, danger = true, onClick = onDelete),
+                HeroTile(R.string.versions_overview_log, R.drawable.ic_description_outlined, enabled = logExists) { onShareLog(logFile) },
+                HeroTile(R.string.crash_ai_button, R.drawable.ic_info_outlined, enabled = logExists) { showAnalysis = true }
+            )
+        )
+        return
+    }
+
     VersionChunkBackground(
         modifier = modifier,
         paddingValues = PaddingValues(all = 8.dp)
@@ -418,6 +443,26 @@ private fun VersionQuickActions(
     modifier: Modifier = Modifier,
     accessFolder: (folderName: String) -> Unit = {}
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+        HeroTileGrid(
+            modifier = modifier,
+            title = stringResource(R.string.versions_settings_overview_quick_actions),
+            tiles = listOf(
+                "" to R.string.versions_overview_version_folder,
+                VersionFolders.SAVES.folderName to R.string.versions_overview_saves_folder,
+                VersionFolders.RESOURCE_PACK.folderName to R.string.versions_overview_resource_pack_folder,
+                VersionFolders.SHADERS.folderName to R.string.versions_overview_shaders_pack_folder,
+                VersionFolders.MOD.folderName to R.string.versions_overview_mod_folder,
+                "screenshots" to R.string.versions_overview_screenshot_folder,
+                "logs" to R.string.versions_overview_logs_folder,
+                "crash-reports" to R.string.versions_overview_crash_report_folder
+            ).map { (folder, textRes) ->
+                HeroTile(textRes, R.drawable.ic_folder_outlined) { accessFolder(folder) }
+            }
+        )
+        return
+    }
+
     VersionChunkBackground(
         modifier = modifier,
         paddingValues = PaddingValues(all = 8.dp)
@@ -499,6 +544,65 @@ private fun VersionQuickActions(
                     Text(
                         text = stringResource(R.string.versions_overview_crash_report_folder)
                     )
+                }
+            }
+        }
+    }
+}
+
+private data class HeroTile(
+    val textRes: Int,
+    val icon: Int,
+    val enabled: Boolean = true,
+    val danger: Boolean = false,
+    val onClick: () -> Unit
+)
+
+/** Kisi ubin 4 kolom gaya Hero. */
+@Composable
+private fun HeroTileGrid(
+    title: String,
+    tiles: List<HeroTile>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        HeroSectionLabel(text = title)
+        tiles.chunked(4).forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                row.forEach { tile ->
+                    HeroBlock(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        enabled = tile.enabled,
+                        onClick = tile.onClick
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            val tint = if (tile.danger) MaterialTheme.colorScheme.error else LocalContentColor.current
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(tile.icon),
+                                contentDescription = null,
+                                tint = tint
+                            )
+                            Text(
+                                text = stringResource(tile.textRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = tint,
+                                maxLines = 2
+                            )
+                        }
+                    }
+                }
+                repeat(4 - row.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }

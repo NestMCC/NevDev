@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.HeroBlock
+import com.movtery.zalithlauncher.ui.components.HeroButton
+import com.movtery.zalithlauncher.ui.components.HeroHeading
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -306,19 +309,35 @@ fun VersionsManageScreen(
                 viewModel.gamePathOperation = GamePathOperation.AddNewPath(path)
             }
         }
-        if (cyber) {
-            CyberVersionsLayout(
-                isVisible = isVisible,
-                isRefreshing = isRefreshing,
-                versions = versions,
-                currentVersion = currentVersion,
-                viewModel = viewModel,
-                openFileSelector = openFileSelector,
-                navigateToVersions = navigateToVersions,
-                navigateToExport = navigateToExport,
-                submitError = submitError,
-                onInstall = { backScreenViewModel.navigateToDownload() }
-            )
+        val hero = com.movtery.zalithlauncher.ui.theme.isBoxy()
+        if (cyber || hero) {
+            if (hero) {
+                HeroVersionsLayout(
+                    isVisible = isVisible,
+                    isRefreshing = isRefreshing,
+                    versions = versions,
+                    currentVersion = currentVersion,
+                    viewModel = viewModel,
+                    openFileSelector = openFileSelector,
+                    navigateToVersions = navigateToVersions,
+                    navigateToExport = navigateToExport,
+                    submitError = submitError,
+                    onInstall = { backScreenViewModel.navigateToDownload() }
+                )
+            } else {
+                CyberVersionsLayout(
+                    isVisible = isVisible,
+                    isRefreshing = isRefreshing,
+                    versions = versions,
+                    currentVersion = currentVersion,
+                    viewModel = viewModel,
+                    openFileSelector = openFileSelector,
+                    navigateToVersions = navigateToVersions,
+                    navigateToExport = navigateToExport,
+                    submitError = submitError,
+                    onInstall = { backScreenViewModel.navigateToDownload() }
+                )
+            }
             CleanupOperation(
                 operation = viewModel.cleanupOperation,
                 changeOperation = { viewModel.cleanupOperation = it },
@@ -774,6 +793,277 @@ private fun Modifier.topFade(heightPx: () -> Float): Modifier = this
 
 /** 顶部渐隐使用的固定渐变 */
 private val TopFadeBrush = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent)
+/** Daftar Versi gaya Hero: folder game di kiri, daftar versi berupa blok di kanan. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun HeroVersionsLayout(
+    isVisible: Boolean,
+    isRefreshing: Boolean,
+    versions: List<Version>,
+    currentVersion: Version?,
+    viewModel: VersionsScreenViewModel,
+    openFileSelector: (String) -> Unit,
+    navigateToVersions: (Version) -> Unit,
+    navigateToExport: (Version) -> Unit,
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    onInstall: () -> Unit
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val context = LocalContext.current
+    val gamePaths by GamePathManager.gamePathData.collectAsStateWithLifecycle()
+    val currentPath by GamePathManager.currentPath.collectAsStateWithLifecycle()
+
+    var versionsOperation by remember { mutableStateOf<VersionsOperation>(VersionsOperation.None) }
+    VersionsOperation(
+        versionsOperation = versionsOperation,
+        updateVersionsOperation = { versionsOperation = it },
+        submitError = submitError
+    )
+
+    val select: (Version) -> Unit = select@{ version ->
+        if (version == currentVersion) return@select
+        if (!VersionsManager.saveVersion(version)) {
+            //不允许选择无效版本
+            versionsOperation = VersionsOperation.InvalidDelete(version)
+        }
+    }
+    val togglePin: (Version) -> Unit = { version ->
+        runCatching {
+            version.setPinnedAndSave(!version.pinnedState)
+        }.onFailure { e ->
+            submitError(
+                ErrorViewModel.ThrowableMessage(
+                    title = androidText(R.string.versions_config_failed_to_save),
+                    message = androidText(e.getMessageOrToString())
+                )
+            )
+        }.onSuccess {
+            viewModel.resortVersions()
+        }
+    }
+    val addFolder = {
+        (context as? MainActivity)?.let { activity ->
+            checkStoragePermissions(
+                activity = activity,
+                message = activity.getString(R.string.versions_manage_game_path_storage_permissions),
+                messageSdk30 = activity.getString(R.string.versions_manage_game_path_storage_permissions_sdk30),
+                hasPermission = {
+                    openFileSelector(Environment.getExternalStorageDirectory().absolutePath)
+                }
+            )
+        }
+        Unit
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animated(ctx),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        //folder game
+        Column(
+            modifier = Modifier.weight(2.6f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                items(gamePaths, key = { it.id }) { item ->
+                    val notDefault = item.id != GamePathManager.DEFAULT_ID
+                    HeroBlock(
+                        modifier = Modifier.fillMaxWidth(),
+                        selected = currentPath == item.path,
+                        onClick = {
+                            if (canHandlePermission && !isRefreshing) {
+                                if (!notDefault) {
+                                    GamePathManager.saveDefaultPath()
+                                } else {
+                                    (context as? MainActivity)?.let { activity ->
+                                        checkStoragePermissions(
+                                            activity = activity,
+                                            message = activity.getString(R.string.versions_manage_game_storage_permissions),
+                                            messageSdk30 = activity.getString(R.string.versions_manage_game_storage_permissions_sdk30),
+                                            hasPermission = {
+                                                GamePathManager.saveCurrentPath(item.id)
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 12.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (notDefault) item.title else stringResource(R.string.versions_manage_game_path_default),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                                    text = item.path,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            }
+                            var expanded by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(
+                                    enabled = notDefault,
+                                    onClick = { expanded = true }
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(20.dp),
+                                        painter = painterResource(R.drawable.ic_more_horiz),
+                                        contentDescription = stringResource(R.string.generic_more)
+                                    )
+                                }
+                                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(text = stringResource(R.string.generic_rename)) },
+                                        onClick = {
+                                            viewModel.gamePathOperation = GamePathOperation.RenamePath(item)
+                                            expanded = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(text = stringResource(R.string.generic_delete)) },
+                                        onClick = {
+                                            viewModel.gamePathOperation = GamePathOperation.DeletePath(item)
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            HeroButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.versions_manage_game_path_add_new),
+                icon = R.drawable.ic_add,
+                primary = true,
+                enabled = canHandlePermission,
+                onClick = addFolder
+            )
+            HeroButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.versions_manage_cleanup),
+                onClick = {
+                    if (viewModel.cleanupOperation == CleanupOperation.None) {
+                        viewModel.cleanupOperation = CleanupOperation.Tip
+                    }
+                }
+            )
+        }
+
+        //daftar versi
+        Column(
+            modifier = Modifier.weight(7.4f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            HeroHeading(title = stringResource(R.string.versions_list_heading) + " · " + versions.size) {
+                HeroButton(
+                    text = null,
+                    icon = R.drawable.ic_refresh,
+                    description = stringResource(R.string.generic_refresh),
+                    enabled = !isRefreshing,
+                    onClick = { viewModel.startRefreshVersions() }
+                )
+                HeroButton(
+                    text = stringResource(R.string.versions_manage_install_new),
+                    icon = R.drawable.ic_download,
+                    primary = true,
+                    onClick = onInstall
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                listOf(
+                    VersionCategory.ALL to viewModel.allVersionsCount,
+                    VersionCategory.VANILLA to viewModel.vanillaVersionsCount,
+                    VersionCategory.MODLOADER to viewModel.modloaderVersionsCount
+                ).forEach { (category, count) ->
+                    HeroButton(
+                        text = stringResource(category.textRes) + " (" + count + ")",
+                        primary = viewModel.versionCategory == category,
+                        onClick = { viewModel.changeCategory(category) }
+                    )
+                }
+            }
+            PullToRefreshBox(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                isRefreshing = false,
+                enabled = !isRefreshing,
+                onRefresh = { viewModel.startRefreshVersions() }
+            ) {
+                when {
+                    isRefreshing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        LoadingIndicator()
+                    }
+                    versions.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        ScalingLabel(text = stringResource(R.string.versions_manage_no_versions))
+                    }
+                    else -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        items(versions, key = { it.toString() }) { version ->
+                            HeroBlock(
+                                modifier = Modifier.fillMaxWidth(),
+                                selected = version == currentVersion,
+                                onClick = { select(version) }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    CommonVersionInfoLayout(
+                                        modifier = Modifier.weight(1f),
+                                        version = version
+                                    )
+                                    HeroButton(
+                                        text = null,
+                                        icon = if (version.pinnedState) R.drawable.ic_pinned_filled else R.drawable.ic_pinned_outlined,
+                                        description = stringResource(R.string.versions_manage_pin),
+                                        enabled = version.isValid(),
+                                        onClick = { togglePin(version) }
+                                    )
+                                    HeroButton(
+                                        text = null,
+                                        icon = R.drawable.ic_settings_filled,
+                                        description = stringResource(R.string.versions_manage_settings),
+                                        enabled = version.isValid(),
+                                        onClick = { navigateToVersions(version) }
+                                    )
+                                    CyberVersionMenu(
+                                        version = version,
+                                        onPin = { togglePin(version) },
+                                        onRename = { versionsOperation = VersionsOperation.Rename(version) },
+                                        onCopy = { versionsOperation = VersionsOperation.Copy(version) },
+                                        onExport = { navigateToExport(version) },
+                                        onDelete = { versionsOperation = VersionsOperation.Delete(version) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Daftar Versi gaya Cyber: folder game dan filter di atas, versi terpilih besar, versi lain di samping. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -1158,12 +1448,21 @@ private fun CyberVersionMenu(
         VersionCardManager.hasCard(version.getVersionName(), version.getGameHome())
     )
     Box {
-        CyberButton(
-            text = null,
-            icon = R.drawable.ic_more_horiz,
-            description = stringResource(R.string.generic_more),
-            onClick = { expanded = true }
-        )
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+            HeroButton(
+                text = null,
+                icon = R.drawable.ic_more_horiz,
+                description = stringResource(R.string.generic_more),
+                onClick = { expanded = true }
+            )
+        } else {
+            CyberButton(
+                text = null,
+                icon = R.drawable.ic_more_horiz,
+                description = stringResource(R.string.generic_more),
+                onClick = { expanded = true }
+            )
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             @Composable
             fun item(textRes: Int, enabled: Boolean = true, onClick: () -> Unit) {

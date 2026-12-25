@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
+import com.movtery.zalithlauncher.ui.components.HeroBlock
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.text.style.TextOverflow
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
@@ -220,6 +223,12 @@ fun EditorMenu(
         widthFraction = 0.92f,
         maxWidth = 960.dp
     ) {
+        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .background(MaterialTheme.colorScheme.primary)
+        )
         //Header: logo N + judul, sama seperti menu dalam game
         if (cyber) Row(
             modifier = Modifier
@@ -303,7 +312,7 @@ fun EditorMenu(
         ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(if (com.movtery.zalithlauncher.ui.theme.isBoxy()) 1.5f else 1f)
                     .fillMaxHeight()
             ) {
                 EditorSectionTitle(
@@ -391,6 +400,46 @@ fun EditorMenu(
     }
 }
 
+/** Gaya Hero: satu baris berisi tiga ubin. */
+@Composable
+private fun EditorTileRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun EditorTile(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    HeroBlock(
+        modifier = modifier.fillMaxHeight(),
+        enabled = enabled,
+        color = NevRed.SurfaceHigh,
+        onClick = onClick
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
 /** Judul satu bagian di dalam panel editor: ikon + teks, dan slot opsional di ujung kanan. */
 @Composable
 private fun EditorSectionTitle(
@@ -457,12 +506,13 @@ private fun EditorMenuContent(
     contentColor: Color = onCardColor()
 ) {
     val listState = rememberLazyListState()
+    val hero = com.movtery.zalithlauncher.ui.theme.isBoxy()
     LazyColumn(
         modifier = modifier
             .guideLazyList(listState) { key ->
                 when (key) {
                     GuideKeys.Editor.Step.CreateLayer -> "add_button"
-                    GuideKeys.Editor.Step.AddStyles -> "joystick_style_list"
+                    GuideKeys.Editor.Step.AddStyles -> if (hero) "style_cabinet" else "joystick_style_list"
                     GuideKeys.Editor.Step.StyleCabinet -> "style_cabinet"
                     GuideKeys.Editor.Step.Preview -> "using_gamepad"
                     GuideKeys.Editor.Step.Save -> "save_and_exit"
@@ -474,119 +524,161 @@ private fun EditorMenuContent(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //添加按钮
-        item(key = "add_button") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.AddButtons,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                enabled = isPreviewMode.not(),
-                text = stringResource(R.string.control_editor_menu_new_widget_button),
-                onClick = addNewButton,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
+        if (hero) {
+            item(key = "add_button") {
+                EditorTileRow {
+                    listOf(
+                        R.string.control_editor_menu_new_widget_button to addNewButton,
+                        R.string.control_editor_menu_new_widget_text to addNewText,
+                        R.string.control_editor_menu_new_widget_joystick to addNewJoystick
+                    ).forEach { (textRes, action) ->
+                        EditorTile(
+                            modifier = Modifier
+                                .guideNode(key = GuideKeys.Editor.Step.AddButtons, holeRadius = 16.dp)
+                                .weight(1f),
+                            text = stringResource(textRes),
+                            enabled = isPreviewMode.not(),
+                            onClick = action
+                        )
+                    }
+                }
+            }
+            item(key = "style_cabinet") {
+                EditorTileRow {
+                    listOf(
+                        Triple(R.string.control_editor_edit_style_config, GuideKeys.Editor.Step.AddStyles, openStyleList),
+                        Triple(R.string.control_editor_edit_joystick_style_list, GuideKeys.Editor.Step.AddStyles, openJoystickStyleList),
+                        Triple(R.string.control_editor_style_cabinet, GuideKeys.Editor.Step.StyleCabinet, openStyleCabinet)
+                    ).forEach { (textRes, guideKey, action) ->
+                        EditorTile(
+                            modifier = Modifier
+                                .guideNode(key = guideKey, holeRadius = 16.dp)
+                                .weight(1f),
+                            text = stringResource(textRes),
+                            enabled = isPreviewMode.not(),
+                            onClick = {
+                                action()
+                                closeScreen()
+                            }
+                        )
+                    }
+                }
+            }
+        } else {
+            //添加按钮
+            item(key = "add_button") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.AddButtons,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    enabled = isPreviewMode.not(),
+                    text = stringResource(R.string.control_editor_menu_new_widget_button),
+                    onClick = addNewButton,
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
 
-        //添加文本框
-        item(key = "add_textbox") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.AddButtons,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                enabled = isPreviewMode.not(),
-                text = stringResource(R.string.control_editor_menu_new_widget_text),
-                onClick = addNewText,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
+            //添加文本框
+            item(key = "add_textbox") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.AddButtons,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    enabled = isPreviewMode.not(),
+                    text = stringResource(R.string.control_editor_menu_new_widget_text),
+                    onClick = addNewText,
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
 
-        //添加摇杆
-        item(key = "add_joystick") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.AddButtons,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                enabled = isPreviewMode.not(),
-                text = stringResource(R.string.control_editor_menu_new_widget_joystick),
-                onClick = addNewJoystick,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
+            //添加摇杆
+            item(key = "add_joystick") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.AddButtons,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    enabled = isPreviewMode.not(),
+                    text = stringResource(R.string.control_editor_menu_new_widget_joystick),
+                    onClick = addNewJoystick,
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
 
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
-        //控件外观列表
-        item(key = "control_appearance_list") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.AddStyles,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                text = stringResource(R.string.control_editor_edit_style_config),
-                enabled = isPreviewMode.not(),
-                onClick = {
-                    openStyleList()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
+            //控件外观列表
+            item(key = "control_appearance_list") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.AddStyles,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    text = stringResource(R.string.control_editor_edit_style_config),
+                    enabled = isPreviewMode.not(),
+                    onClick = {
+                        openStyleList()
+                        closeScreen()
+                    },
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
 
-        //摇杆样式列表
-        item(key = "joystick_style_list") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.AddStyles,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                text = stringResource(R.string.control_editor_edit_joystick_style_list),
-                enabled = isPreviewMode.not(),
-                onClick = {
-                    openJoystickStyleList()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
+            //摇杆样式列表
+            item(key = "joystick_style_list") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.AddStyles,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    text = stringResource(R.string.control_editor_edit_joystick_style_list),
+                    enabled = isPreviewMode.not(),
+                    onClick = {
+                        openJoystickStyleList()
+                        closeScreen()
+                    },
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
 
-        // 样式收藏柜
-        item(key = "style_cabinet") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.StyleCabinet,
-                        holeRadius = 16.dp
-                    )
-                    .fillMaxWidth(),
-                text = stringResource(R.string.control_editor_style_cabinet),
-                enabled = isPreviewMode.not(),
-                onClick = {
-                    openStyleCabinet()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
+            // 样式收藏柜
+            item(key = "style_cabinet") {
+                MenuTextButton(
+                    modifier = Modifier
+                        .guideNode(
+                            key = GuideKeys.Editor.Step.StyleCabinet,
+                            holeRadius = 16.dp
+                        )
+                        .fillMaxWidth(),
+                    text = stringResource(R.string.control_editor_style_cabinet),
+                    enabled = isPreviewMode.not(),
+                    onClick = {
+                        openStyleCabinet()
+                        closeScreen()
+                    },
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
         }
 
         item {

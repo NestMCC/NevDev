@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.HeroBlock
+import com.movtery.zalithlauncher.ui.components.HeroButton
+import com.movtery.zalithlauncher.ui.components.HeroHeading
 import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.game.account.AccountType
 import com.movtery.zalithlauncher.game.account.getAccountTypeName
@@ -262,7 +265,9 @@ private fun AccountManageContent(
     operationUiState: AccountManageViewModel.OperationUiState,
     actions: AccountActions,
 ) {
-    if (LocalNevStyle.current.cyber) {
+    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+        HeroAccountContent(isVisible, profileUiState, operationUiState, actions)
+    } else if (LocalNevStyle.current.cyber) {
         CyberAccountContent(isVisible, profileUiState, operationUiState, actions)
     } else Row(
         modifier = Modifier.fillMaxSize()
@@ -1241,6 +1246,168 @@ private fun AccountManageContentPreview() {
                         submitError = {},
                     )
                 )
+            }
+        }
+    }
+}
+
+/** Daftar Akun gaya Hero: model + tombol di kiri, akun berupa blok di kanan. */
+@Composable
+private fun HeroAccountContent(
+    isVisible: Boolean,
+    profileUiState: AccountManageViewModel.ProfileUiState,
+    operationUiState: AccountManageViewModel.OperationUiState,
+    actions: AccountActions
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val context = LocalContext.current
+    val accounts = profileUiState.accounts
+    val currentAccount = profileUiState.currentAccount
+
+    AccountOperation(operationUiState.accountOp, actions)
+    AccountSkinOperation(
+        accountSkinOperation = operationUiState.accountSkinOp,
+        skinDialogState = operationUiState.accountSkinDialogState,
+        accountCapes = profileUiState.accountCapeOpMap,
+        actions = actions
+    )
+
+    val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
+    val armModel = currentAccount?.skinModelType?.toArmModel()
+    val skinStamp = currentAccount?.getSkinFile()?.lastModified()
+    val capeStamp = currentAccount?.getCapeFile()?.lastModified()
+    val skinBytes by produceState<ByteArray?>(null, currentAccount, refreshWardrobe, skinStamp, armModel) {
+        value = withContext(Dispatchers.IO) {
+            currentAccount?.getSkinFile()?.takeIf { it.exists() }?.inputStream()?.use { it.readBytes() }
+        }
+    }
+    val capeBytes by produceState<ByteArray?>(null, currentAccount, refreshWardrobe, capeStamp) {
+        value = withContext(Dispatchers.IO) {
+            currentAccount?.getCapeFile()?.takeIf { it.exists() }?.inputStream()?.use { it.readBytes() }
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animated(ctx),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Column(
+            modifier = Modifier.weight(3f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            HeroBlock(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                PetModelView(
+                    modifier = Modifier.fillMaxSize(),
+                    skin = skinBytes,
+                    cape = capeBytes,
+                    arm = armModel,
+                    yaw = Math.toRadians(35.0).toFloat()
+                )
+            }
+            HeroButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.account_add_new_account),
+                icon = R.drawable.ic_add,
+                primary = true,
+                onClick = {
+                    actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+                }
+            )
+            HeroButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.account_wardrobe),
+                icon = R.drawable.ic_checkroom,
+                enabled = currentAccount != null &&
+                        currentAccount.isSkinChangeAllowed() && !currentAccount.isAuthServerAccount(),
+                onClick = {
+                    currentAccount?.let {
+                        actions.onIntent(
+                            AccountManageIntent.UpdateAccountSkinOp(AccountSkinOperation.ChangeSkin(it))
+                        )
+                    }
+                }
+            )
+        }
+
+        Column(
+            modifier = Modifier.weight(7f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            HeroHeading(
+                title = stringResource(R.string.account_cyber_list_title) + " · " + accounts.size
+            )
+            if (accounts.isNotEmpty()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    items(accounts, key = { it.uniqueUUID }) { account ->
+                        val selected = currentAccount?.uniqueUUID == account.uniqueUUID
+                        HeroBlock(
+                            modifier = Modifier.fillMaxWidth(),
+                            selected = selected,
+                            onClick = { if (!selected) AccountsManager.setCurrentAccount(account) }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                PlayerFace(account = account, avatarSize = 44.dp)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = account.username,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Black,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = getAccountTypeName(account) +
+                                                if (selected) " · " + stringResource(R.string.account_active_badge) else "",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
+                                }
+                                HeroButton(
+                                    text = null,
+                                    icon = R.drawable.ic_refresh,
+                                    description = stringResource(R.string.generic_refresh),
+                                    enabled = account.accountType != AccountType.LOCAL.tag,
+                                    onClick = { actions.onIntent(AccountManageIntent.RefreshAccount(account)) }
+                                )
+                                HeroButton(
+                                    text = null,
+                                    icon = R.drawable.ic_copy_all_outlined,
+                                    description = stringResource(R.string.account_local_uuid_copy),
+                                    onClick = { copyText(COPY_LABEL_ACCOUNT_UUID, account.profileId, context, true) }
+                                )
+                                HeroButton(
+                                    text = null,
+                                    icon = R.drawable.ic_delete_outlined,
+                                    description = stringResource(R.string.generic_delete),
+                                    danger = true,
+                                    onClick = {
+                                        actions.onIntent(
+                                            AccountManageIntent.UpdateAccountOp(AccountOperation.Delete(account))
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ScalingLabel(text = stringResource(R.string.account_no_account))
+                }
             }
         }
     }

@@ -230,6 +230,11 @@ fun FmNavRail(
         Column(
             modifier
                 .fillMaxHeight()
+                .then(
+                    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+                        Modifier.background(com.movtery.zalithlauncher.ui.theme.NevRed.PanelDeep)
+                    } else Modifier
+                )
                 .padding(vertical = 8.dp)
                 .verticalScroll(listScroll),
             verticalArrangement = Arrangement.spacedBy(8.dp),

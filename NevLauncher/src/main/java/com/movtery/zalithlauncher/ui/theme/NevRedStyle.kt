@@ -421,8 +421,8 @@ val NevCardBorder: BorderStroke
         //Cyber: garis tepi samar; penanda sudut (cyberFrame) yang menonjol
         BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
     } else if (isBoxy()) {
-        //Hero (kotak): garis tepi polos, tanpa gradasi
-        BorderStroke(LocalNevStyle.current.cardBorderWidth, NevRed.OutlineBright)
+        //Hero: blok polos, garis tepi tipis dan samar
+        BorderStroke(1.dp, NevRed.Outline.copy(alpha = 0.6f))
     } else if (isNevGradient()) {
         //Nev: bingkai gradasi aksen (sama dengan kartu daftar mod/versi)
         if (LocalNevStyle.current.futuristic) {
