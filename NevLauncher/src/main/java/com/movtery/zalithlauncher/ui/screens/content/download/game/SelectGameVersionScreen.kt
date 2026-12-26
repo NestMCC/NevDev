@@ -2079,30 +2079,9 @@ private fun NevSeriesDetail(
             )
         }
         val target = picked
-        if (inline != null && target != null) {
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                key(target.version.id) {
-                    inline(target) { header, list ->
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(0.38f)
-                                    .fillMaxHeight()
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                header(Modifier.fillMaxWidth())
-                            }
-                            CyberPanel(modifier = Modifier.weight(0.62f).fillMaxHeight()) {
-                                list(Modifier.fillMaxSize().padding(vertical = 4.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        } else Row(
+        val versionListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        //panel gambar di kiri selalu tetap; hanya panel kanan yang berganti isi
+        Row(
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -2141,7 +2120,17 @@ private fun NevSeriesDetail(
                 }
             }
             CyberPanel(modifier = Modifier.weight(0.66f).fillMaxHeight()) {
-                LazyColumn(
+                if (inline != null && target != null) {
+                    key(target.version.id) {
+                        inline(target) { header, list ->
+                            Column(modifier = Modifier.fillMaxSize().padding(8.dp)) {
+                                header(Modifier.fillMaxWidth())
+                                list(Modifier.fillMaxWidth().weight(1f))
+                            }
+                        }
+                    }
+                } else LazyColumn(
+                    state = versionListState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)
                 ) {

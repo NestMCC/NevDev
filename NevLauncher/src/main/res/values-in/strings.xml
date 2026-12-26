@@ -1827,7 +1827,8 @@
     <string name="settings_display_shape_square">Full kotak</string>
     <string name="settings_launcher_gradient_title">Latar bergradasi</string>
     <string name="settings_launcher_gradient_summary">Beri latar launcher gradasi dari warna tema. Mati = satu warna polos tanpa gradasi.</string>
-    <string name="account_skin_source_title">Impor skin dari sumber</string>
+    <string name="account_skin_get_url">Dapatkan skin URL</string>
+    <string name="account_skin_source_title">Tempel skin URL</string>
     <string name="account_skin_source_summary">Isi salah satu sumber. Prioritas: Direct Link, lalu Texture URL, lalu Skin Value.</string>
     <string name="account_skin_source_direct">Direct Link (URL gambar PNG)</string>
     <string name="account_skin_source_texture">Texture URL / hash tekstur</string>

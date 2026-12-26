@@ -3435,7 +3435,8 @@
     <string name="settings_display_shape_square">Full square</string>
     <string name="settings_launcher_gradient_title">Gradient background</string>
     <string name="settings_launcher_gradient_summary">Tint the launcher background with a gradient of the theme color. Off = single flat color.</string>
-    <string name="account_skin_source_title">Import skin from source</string>
+    <string name="account_skin_get_url">Get skin URL</string>
+    <string name="account_skin_source_title">Paste skin URL</string>
     <string name="account_skin_source_summary">Fill in one source. Priority: Direct Link, then Texture URL, then Skin Value.</string>
     <string name="account_skin_source_direct">Direct Link (PNG image URL)</string>
     <string name="account_skin_source_texture">Texture URL / texture hash</string>

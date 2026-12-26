@@ -1740,11 +1740,27 @@ fun ChangeSkinDialog(
             }
         }
 
-        //impor skin dari Direct Link / Texture URL / Skin Value / Skin Signature
+        //cari URL skin di situs MineSkin
+        val skinUrlHandler = androidx.compose.ui.platform.LocalUriHandler.current
         SkinActionRow(
             modifier = Modifier.fillMaxWidth(),
             number = 2,
-                title = stringResource(R.string.account_skin_source_title),
+            title = stringResource(R.string.account_skin_get_url),
+            icon = {
+                Icon(
+                    modifier = Modifier.size(22.dp),
+                    painter = painterResource(R.drawable.ic_link),
+                    contentDescription = null
+                )
+            },
+            onClick = { skinUrlHandler.openUri("https://mineskin.org/id") }
+        )
+
+        //impor skin dari Direct Link / Texture URL / Skin Value / Skin Signature
+        SkinActionRow(
+            modifier = Modifier.fillMaxWidth(),
+            number = 3,
+            title = stringResource(R.string.account_skin_source_title),
             icon = {
                 Icon(
                     modifier = Modifier.size(22.dp),
@@ -1763,7 +1779,7 @@ fun ChangeSkinDialog(
         if (account.isLocalAccount()) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
-                number = 3,
+                number = 4,
                 title = stringResource(R.string.account_change_cape_import),
                 icon = {
                     Icon(
@@ -1782,7 +1798,7 @@ fun ChangeSkinDialog(
         if (account.isMicrosoftAccount() || account.isLocalAccount()) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
-                number = 4,
+                number = 5,
                 title = if (isFetchingCapes) {
                     stringResource(R.string.account_change_cape_fetch_all)
                 } else {
@@ -1813,7 +1829,7 @@ fun ChangeSkinDialog(
         if (account.isLocalAccount() && account.hasSkinFile && skinState != ChangeSkin.ResetSkin) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
-                number = 5,
+                number = 6,
                 title = stringResource(R.string.generic_reset),
                 icon = {
                     Icon(
@@ -2996,6 +3012,7 @@ private fun CyberCapeDialog(
 @Composable
 private fun skinTileTint(title: String): Color = when (title) {
     stringResource(R.string.account_change_skin) -> IconTint.Blue
+    stringResource(R.string.account_skin_get_url),
     stringResource(R.string.account_skin_source_title) -> IconTint.Purple
     stringResource(R.string.account_change_cape_import) -> IconTint.Green
     stringResource(R.string.generic_reset) -> IconTint.Red
