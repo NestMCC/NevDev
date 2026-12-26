@@ -84,3 +84,12 @@ Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalit
 - Unduh Game gaya Default: "Pasang" di detail seri TIDAK pindah halaman (`LocalInlineInstall`, `download/game/InlineInstall.kt`): panel kiri = nama versi + Pasang, panel kanan = pilihan mod loader. Gaya lain dan Ubah Versi tetap buka halaman Pasang.
 - Cyber (26 Des): Daftar Versi punya layout sendiri `CyberHudVersionsLayout` (`VersionsManageScreen.kt`: tab folder bernomor, daftar versi bernomor, inti heksagon, aksi sebagai daftar perintah). Default tetap `CyberVersionsLayout`. Daftar di Default memuat SEMUA versi (yang aktif ditandai), jangan disaring lagi.
 - (26 Des) Kisi seri Unduh Game Default memakai `GridCells.Adaptive(250.dp)` (ikut ukuran launcher); kartu hasil cari, kotak filter, pengatur halaman memakai `panelDepthBrush()` di gaya berlapis. Kartu/kotak baru ikut warna panel ini.
+
+## Rangkuman obrolan 24–27 Des (pelengkap, jangan sampai hilang)
+- Cara kerja rombak tampilan: buat gambar rancangan dulu, kirim, tunggu "terapkan"/"kerjakan". Gaya Cyber harus beda BENTUK/SUSUNAN dari Default, bukan cuma warna atau sudut. Pemilik sering minta langsung build tanpa dipantau.
+- Default: Daftar Akun (`NevAccountContent` di `AccountManageScreen.kt`): kiri = skin, nama, tambah akun, lemari; kanan = daftar akun dengan tombol segarkan, salin UUID, hapus.
+- Jendela `CryoDialog`: tombol tidak boleh gepeng (isi `weight(1f, fill = false)` + tinggi maksimum).
+- Bar tab (Pengaturan, Unduh) selebar isinya dan `HeroRail` setinggi isinya, jangan dipanjangkan. `NevPillBar`/`NevPillTab`, chip Server Hub, dan bar tab Kelola Versi ikut warna tema; kolom cari Unduh Game maksimal 320dp.
+- Kolom isian (`nevTextFieldColors`) di gaya berlapis memakai `surfaceContainerLow`, setingkat panel.
+- Status build: semua build sampai commit `09c8e2fc` (26 Des) SUKSES, jadi catatan "belum dikonfirmasi build" di atas sudah lewat. Yang belum dikonfirmasi pemilik di HP: bentuk HUD Cyber (Kelola Versi, Lemari, jendela instalasi, Daftar Versi), pilih mod loader di tempat, Daftar Akun Default, daftar semua versi, kisi ikut ukuran launcher, warna halaman cari Unduh.
+- Branch remote `tema-cyber-desain`: penghapusan ditolak (403), pemilik menghapusnya sendiri lewat GitHub.
