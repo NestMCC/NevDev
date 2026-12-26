@@ -105,6 +105,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.zalithlauncher.R
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.movtery.zalithlauncher.ui.components.CyberCommand
+import com.movtery.zalithlauncher.ui.components.CyberHexShape
+import com.movtery.zalithlauncher.ui.components.CyberNumberTab
+import com.movtery.zalithlauncher.ui.components.CyberSlantButton
+import com.movtery.zalithlauncher.ui.components.cyberRings
+import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionComparator
@@ -313,6 +330,19 @@ fun VersionsManageScreen(
         if (cyber || hero) {
             if (hero) {
                 HeroVersionsLayout(
+                    isVisible = isVisible,
+                    isRefreshing = isRefreshing,
+                    versions = versions,
+                    currentVersion = currentVersion,
+                    viewModel = viewModel,
+                    openFileSelector = openFileSelector,
+                    navigateToVersions = navigateToVersions,
+                    navigateToExport = navigateToExport,
+                    submitError = submitError,
+                    onInstall = { backScreenViewModel.navigateToDownload() }
+                )
+            } else if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+                CyberHudVersionsLayout(
                     isVisible = isVisible,
                     isRefreshing = isRefreshing,
                     versions = versions,
@@ -1423,6 +1453,434 @@ private fun CyberHeroVersion(
                 menu()
             }
         }
+    }
+}
+
+/**
+ * Daftar Versi khas Cyber (HUD): tab folder bernomor, daftar versi bernomor, inti heksagon,
+ * dan semua aksi versi aktif sebagai daftar perintah.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CyberHudVersionsLayout(
+    isVisible: Boolean,
+    isRefreshing: Boolean,
+    versions: List<Version>,
+    currentVersion: Version?,
+    viewModel: VersionsScreenViewModel,
+    openFileSelector: (String) -> Unit,
+    navigateToVersions: (Version) -> Unit,
+    navigateToExport: (Version) -> Unit,
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    onInstall: () -> Unit
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val context = LocalContext.current
+    val gamePaths by GamePathManager.gamePathData.collectAsStateWithLifecycle()
+    val currentPath by GamePathManager.currentPath.collectAsStateWithLifecycle()
+
+    var versionsOperation by remember { mutableStateOf<VersionsOperation>(VersionsOperation.None) }
+    VersionsOperation(
+        versionsOperation = versionsOperation,
+        updateVersionsOperation = { versionsOperation = it },
+        submitError = submitError
+    )
+
+    val select: (Version) -> Unit = select@{ version ->
+        if (version == currentVersion) return@select
+        if (!VersionsManager.saveVersion(version)) {
+            //不允许选择无效版本
+            versionsOperation = VersionsOperation.InvalidDelete(version)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .animated(ctx),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        //tab folder bernomor + aksi
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                gamePaths.forEachIndexed { index, item ->
+                    val notDefault = item.id != GamePathManager.DEFAULT_ID
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CyberNumberTab(
+                            number = index + 1,
+                            text = if (notDefault) item.title else stringResource(R.string.versions_manage_game_path_default),
+                            selected = currentPath == item.path,
+                            onClick = {
+                                if (canHandlePermission && !isRefreshing) {
+                                    if (!notDefault) {
+                                        GamePathManager.saveDefaultPath()
+                                    } else {
+                                        (context as? MainActivity)?.let { activity ->
+                                            checkStoragePermissions(
+                                                activity = activity,
+                                                message = activity.getString(R.string.versions_manage_game_storage_permissions),
+                                                messageSdk30 = activity.getString(R.string.versions_manage_game_storage_permissions_sdk30),
+                                                hasPermission = {
+                                                    GamePathManager.saveCurrentPath(item.id)
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        )
+                        if (notDefault) {
+                            var expanded by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(
+                                    modifier = Modifier.size(32.dp),
+                                    onClick = { expanded = true }
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(18.dp),
+                                        painter = painterResource(R.drawable.ic_more_horiz),
+                                        contentDescription = stringResource(R.string.generic_more)
+                                    )
+                                }
+                                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(text = stringResource(R.string.generic_rename)) },
+                                        onClick = {
+                                            viewModel.gamePathOperation = GamePathOperation.RenamePath(item)
+                                            expanded = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(text = stringResource(R.string.generic_delete)) },
+                                        onClick = {
+                                            viewModel.gamePathOperation = GamePathOperation.DeletePath(item)
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                CyberSlantButton(
+                    text = "+ " + stringResource(R.string.versions_manage_game_path_add_new),
+                    enabled = canHandlePermission,
+                    onClick = {
+                        (context as? MainActivity)?.let { activity ->
+                            checkStoragePermissions(
+                                activity = activity,
+                                message = activity.getString(R.string.versions_manage_game_path_storage_permissions),
+                                messageSdk30 = activity.getString(R.string.versions_manage_game_path_storage_permissions_sdk30),
+                                hasPermission = {
+                                    openFileSelector(Environment.getExternalStorageDirectory().absolutePath)
+                                }
+                            )
+                        }
+                    }
+                )
+            }
+            CyberSlantButton(
+                text = stringResource(R.string.versions_manage_cleanup),
+                onClick = {
+                    if (viewModel.cleanupOperation == CleanupOperation.None) {
+                        viewModel.cleanupOperation = CleanupOperation.Tip
+                    }
+                }
+            )
+            CyberSlantButton(
+                text = "\u27F3",
+                enabled = !isRefreshing,
+                onClick = { viewModel.startRefreshVersions() }
+            )
+            CyberSlantButton(
+                text = "+ " + stringResource(R.string.versions_manage_install_new),
+                primary = true,
+                onClick = onInstall
+            )
+        }
+        //lokasi folder aktif
+        Text(
+            modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
+            text = currentPath,
+            style = MaterialTheme.typography.labelSmall,
+            color = NevRed.Muted,
+            maxLines = 1
+        )
+
+        PullToRefreshBox(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            isRefreshing = false,
+            enabled = !isRefreshing,
+            onRefresh = { viewModel.startRefreshVersions() }
+        ) {
+            val active = versions.firstOrNull { it == currentVersion } ?: versions.firstOrNull()
+            when {
+                isRefreshing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    LoadingIndicator()
+                }
+                active == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    ScalingLabel(text = stringResource(R.string.versions_manage_no_versions))
+                }
+                else -> Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    LazyColumn(modifier = Modifier.weight(1.1f).fillMaxHeight()) {
+                        itemsIndexed(versions, key = { _, v -> v.toString() }) { index, version ->
+                            CyberHudVersionRow(
+                                number = index + 1,
+                                version = version,
+                                selected = version == currentVersion,
+                                onClick = { select(version) }
+                            )
+                        }
+                    }
+                    CyberHudCore(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        version = active,
+                        selected = active == currentVersion,
+                        onSelect = { select(active) }
+                    )
+                    CyberHudCommands(
+                        modifier = Modifier.weight(0.9f).fillMaxHeight(),
+                        version = active,
+                        onSettings = { navigateToVersions(active) },
+                        onPin = {
+                            runCatching {
+                                active.setPinnedAndSave(!active.pinnedState)
+                            }.onFailure { e ->
+                                submitError(
+                                    ErrorViewModel.ThrowableMessage(
+                                        title = androidText(R.string.versions_config_failed_to_save),
+                                        message = androidText(e.getMessageOrToString())
+                                    )
+                                )
+                            }.onSuccess {
+                                viewModel.resortVersions()
+                            }
+                        },
+                        onRename = { versionsOperation = VersionsOperation.Rename(active) },
+                        onCopy = { versionsOperation = VersionsOperation.Copy(active) },
+                        onExport = { navigateToExport(active) },
+                        onDelete = { versionsOperation = VersionsOperation.Delete(active) }
+                    )
+                }
+            }
+        }
+
+        //filter
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            listOf(
+                VersionCategory.ALL to viewModel.allVersionsCount,
+                VersionCategory.VANILLA to viewModel.vanillaVersionsCount,
+                VersionCategory.MODLOADER to viewModel.modloaderVersionsCount
+            ).forEach { (category, count) ->
+                CyberSlantButton(
+                    text = stringResource(category.textRes) + " (" + count + ")",
+                    primary = viewModel.versionCategory == category,
+                    onClick = { viewModel.changeCategory(category) }
+                )
+            }
+        }
+    }
+}
+
+/** Keterangan singkat versi: versi Minecraft dan mod loader. */
+@Composable
+private fun cyberVersionSubtitle(version: Version): String {
+    if (!version.isValid()) return stringResource(R.string.versions_manage_invalid)
+    val info = version.getVersionInfo() ?: return ""
+    val loaders = info.loaderInfos.joinToString(" \u00B7 ") { it.loader.displayName + " " + it.version }
+    return if (loaders.isEmpty()) info.minecraftVersion else info.minecraftVersion + " \u00B7 " + loaders
+}
+
+@Composable
+private fun CyberHudVersionRow(
+    number: Int,
+    version: Version,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val line = NevRed.Outline
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                if (selected) Brush.horizontalGradient(listOf(accent.copy(alpha = 0.4f), Color.Transparent))
+                else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
+            )
+            .clickable(onClick = onClick)
+            .drawBehind {
+                if (selected) drawRect(accent, size = Size(3.dp.toPx(), size.height))
+                drawLine(
+                    line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx()))
+                )
+            }
+            .padding(horizontal = 8.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "[" + number.toString().padStart(2, '0') + "]",
+            style = MaterialTheme.typography.labelMedium,
+            color = NevRed.AccentText
+        )
+        VersionIconImage(modifier = Modifier.size(26.dp), version = version)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = version.getVersionName(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = NevRed.OnPanel,
+                maxLines = 1
+            )
+            Text(
+                text = cyberVersionSubtitle(version),
+                style = MaterialTheme.typography.labelSmall,
+                color = NevRed.Muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (version.pinnedState) {
+            Icon(
+                modifier = Modifier.size(14.dp),
+                painter = painterResource(R.drawable.ic_pinned_filled),
+                contentDescription = stringResource(R.string.versions_manage_pin),
+                tint = NevRed.AccentText
+            )
+        }
+    }
+}
+
+/** Heksagon bergambar drop di dalam cincin HUD, dengan nama versi aktif. */
+@Composable
+private fun CyberHudCore(
+    modifier: Modifier,
+    version: Version,
+    selected: Boolean,
+    onSelect: () -> Unit
+) {
+    val context = LocalContext.current
+    val art = remember(version) {
+        DropBackground.assetFor(context, version.getVersionInfo()?.minecraftVersion)
+    }
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val ring = minOf(maxWidth, maxHeight - if (selected) 52.dp else 92.dp).coerceIn(72.dp, 210.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(ring).cyberRings(NevRed.OutlineBright),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(ring * 0.78f, ring * 0.68f)
+                        .clip(CyberHexShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .padding(2.dp)
+                        .clip(CyberHexShape)
+                        .background(NevRed.PanelDeep),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (art != null) {
+                        AsyncImage(
+                            modifier = Modifier.fillMaxSize(),
+                            model = "file:///android_asset/$art",
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        VersionIconImage(modifier = Modifier.size(ring * 0.32f), version = version)
+                    }
+                }
+            }
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = version.getVersionName().uppercase(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 3.sp,
+                color = NevRed.OnPanel,
+                maxLines = 1
+            )
+            Text(
+                text = cyberVersionSubtitle(version),
+                style = MaterialTheme.typography.labelSmall,
+                color = NevRed.Muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!selected) {
+                CyberSlantButton(
+                    text = stringResource(R.string.cyber_select),
+                    primary = true,
+                    onClick = onSelect
+                )
+            }
+        }
+    }
+}
+
+/** Semua aksi versi aktif (isi sama dengan menu ⋯). */
+@Composable
+private fun CyberHudCommands(
+    modifier: Modifier,
+    version: Version,
+    onSettings: () -> Unit,
+    onPin: () -> Unit,
+    onRename: () -> Unit,
+    onCopy: () -> Unit,
+    onExport: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val cardExists by remember(version) {
+        VersionCardManager.cards.map { states ->
+            states.any {
+                it.record.versionName == version.getVersionName() &&
+                        it.record.dir == VersionCardDir.fromGameHome(version.getGameHome())
+            }
+        }
+    }.collectAsStateWithLifecycle(
+        VersionCardManager.hasCard(version.getVersionName(), version.getGameHome())
+    )
+    val valid = version.isValid()
+    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+        CyberCommand(1, stringResource(R.string.versions_manage_settings), onSettings, enabled = valid)
+        CyberCommand(
+            2,
+            stringResource(R.string.versions_manage_pin) + if (version.pinnedState) " \u2713" else "",
+            onPin,
+            enabled = valid
+        )
+        CyberCommand(3, stringResource(R.string.generic_rename), onRename)
+        CyberCommand(4, stringResource(R.string.generic_copy), onCopy)
+        CyberCommand(5, stringResource(R.string.versions_export), onExport)
+        CyberCommand(
+            6,
+            stringResource(R.string.home_add_version_card),
+            { VersionCardManager.addCard(version) },
+            enabled = valid && !cardExists
+        )
+        CyberCommand(7, stringResource(R.string.generic_delete), onDelete, danger = true)
     }
 }
 
