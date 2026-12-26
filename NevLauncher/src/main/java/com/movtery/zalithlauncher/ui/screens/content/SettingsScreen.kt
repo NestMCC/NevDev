@@ -106,10 +106,14 @@ fun SettingsScreen(
             )
         }
 
-        if (com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
-            val ctx = rememberAnimatedContext(isVisible = isVisible)
-            val currentKey = backStackViewModel.settingsScreen.currentKey
-            Row(modifier = Modifier.fillMaxSize()) {
+        //Posisi content() HARUS tetap di komposisi yang sama untuk semua gaya desain: bila pindah cabang
+        //saat gaya diganti, NavDisplay kedua dibuat dengan holder state yang sama dan aplikasi crash
+        //("Key ... was used multiple times")
+        val useRail = com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()
+        val currentKey = backStackViewModel.settingsScreen.currentKey
+        Row(modifier = Modifier.fillMaxSize()) {
+            if (useRail) {
+                val ctx = rememberAnimatedContext(isVisible = isVisible)
                 HeroRail(modifier = Modifier.animated(ctx, from = AnimatedDirection.Left)) {
                     settingItems.forEach { item ->
                         HeroRailItem(
@@ -119,26 +123,25 @@ fun SettingsScreen(
                         )
                     }
                 }
-                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            }
+            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                if (useRail) {
                     settingItems.firstOrNull { it.key == currentKey }?.let { item ->
                         HeroHeading(
                             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
                             title = stringResource(item.textRes)
                         )
                     }
-                    content(Modifier.fillMaxWidth().weight(1f))
+                } else {
+                    TabMenu(
+                        modifier = Modifier.fillMaxWidth(),
+                        isVisible = isVisible,
+                        settingsScreenKey = currentKey,
+                        navigateTo = { settingKey ->
+                            key.backStack.navigateOnce(settingKey)
+                        }
+                    )
                 }
-            }
-        } else {
-            Column(modifier = Modifier.fillMaxSize()) {
-                TabMenu(
-                    modifier = Modifier.fillMaxWidth(),
-                    isVisible = isVisible,
-                    settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
-                    navigateTo = { settingKey ->
-                        key.backStack.navigateOnce(settingKey)
-                    }
-                )
                 content(Modifier.fillMaxWidth().weight(1f))
             }
         }

@@ -151,24 +151,26 @@ fun VersionSettingsScreen(
                     submitError = submitError
                 )
             }
-            if (com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
-                Row(modifier = Modifier.fillMaxSize()) {
+            //content() harus tetap di posisi yang sama untuk semua gaya (lihat SettingsScreen)
+            val useRail = com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()
+            Row(modifier = Modifier.fillMaxSize()) {
+                if (useRail) {
                     HeroTabRail(
                         isVisible = isVisible,
                         backStack = key.backStack,
                         versionsScreenKey = key.currentKey
                     )
-                    content(Modifier.weight(1f).fillMaxHeight())
                 }
-            } else {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    TabMenu(
-                        isVisible = isVisible,
-                        backStack = key.backStack,
-                        versionsScreenKey = key.currentKey,
-                        //Bar tab selebar isinya saja (garis berhenti di tab terakhir)
-                        modifier = Modifier
-                    )
+                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    if (!useRail) {
+                        TabMenu(
+                            isVisible = isVisible,
+                            backStack = key.backStack,
+                            versionsScreenKey = key.currentKey,
+                            //Bar tab selebar isinya saja (garis berhenti di tab terakhir)
+                            modifier = Modifier
+                        )
+                    }
                     content(Modifier.fillMaxWidth().weight(1f))
                 }
             }
