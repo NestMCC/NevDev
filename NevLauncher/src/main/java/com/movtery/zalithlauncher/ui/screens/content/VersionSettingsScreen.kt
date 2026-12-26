@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.CyberNumberTab
+import androidx.compose.foundation.layout.Arrangement
 import com.movtery.zalithlauncher.ui.components.HeroRail
 import com.movtery.zalithlauncher.ui.components.HeroRailItem
 import com.movtery.zalithlauncher.ui.theme.isSolidTone
@@ -220,6 +222,29 @@ private fun TabMenu(
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
     val scrollState = rememberScrollState()
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        //Cyber: strip tab bernomor bergaris bawah
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp)
+                .padding(top = 6.dp)
+                .animated(ctx, from = AnimatedDirection.Top)
+                .fadeEdge(scrollState, direction = EdgeDirection.Horizontal)
+                .horizontalScroll(scrollState),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            settingItems.forEachIndexed { index, item ->
+                CyberNumberTab(
+                    number = index + 1,
+                    text = stringResource(item.textRes),
+                    selected = versionsScreenKey === item.key,
+                    onClick = { backStack.navigateOnce(item.key) }
+                )
+            }
+        }
+        return
+    }
     Row(
         modifier = modifier
             .fadeEdge(scrollState, direction = EdgeDirection.Horizontal)

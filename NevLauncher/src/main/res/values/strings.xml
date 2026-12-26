@@ -3462,6 +3462,9 @@
     <string name="cyber_select">Select</string>
     <string name="cyber_cape_use">Use</string>
     <string name="cyber_task_running">Running now</string>
+    <string name="cyber_task_done">DONE</string>
+    <string name="cyber_task_now">RUNNING</string>
+    <string name="cyber_task_queued">QUEUED</string>
     <string name="cyber_addon_install">Install</string>
     <string name="versions_list_heading">Version list</string>
     <string name="default_tile_on">On</string>

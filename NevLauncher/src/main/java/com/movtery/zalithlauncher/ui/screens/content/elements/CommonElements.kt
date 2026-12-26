@@ -17,6 +17,12 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import com.movtery.zalithlauncher.ui.components.CyberHexShape
+import com.movtery.zalithlauncher.ui.components.CyberSlantShape
+import com.movtery.zalithlauncher.ui.components.CyberSlantButton
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -649,6 +655,20 @@ private fun CyberTaskFlowDialog(
     val active = tasks.getOrNull(activeIndex)
     val animated by animateFloatAsState(targetValue = overall, label = "CyberTaskProgress")
 
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        CyberHudTaskDialog(
+            title = title,
+            tasks = tasks,
+            stages = stages.map { it.value },
+            progress = animated,
+            activeIndex = activeIndex,
+            allDone = allDone,
+            onCancel = onCancel,
+            logOutput = logOutput
+        )
+        return
+    }
+
     CyberDialog(onDismissRequest = {}, dismissOnClickOutside = false) {
         CyberHeader(
             kicker = stringResource(R.string.download_task_flow_label),
@@ -766,6 +786,180 @@ private fun CyberTaskFlowDialog(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(R.string.generic_cancel),
                     icon = R.drawable.ic_close,
+                    onClick = onCancel
+                )
+            }
+        }
+    }
+}
+
+/** Jendela proses khas Cyber: cincin persen di kiri, garis waktu langkah di kanan. */
+@Composable
+private fun CyberHudTaskDialog(
+    title: String,
+    tasks: List<TitledTask>,
+    stages: List<TaskStage>,
+    progress: Float,
+    activeIndex: Int,
+    allDone: Boolean,
+    onCancel: () -> Unit,
+    logOutput: TaskLogOutput?
+) {
+    val active = tasks.getOrNull(activeIndex)
+    val accent = MaterialTheme.colorScheme.primary
+    val dim = NevRed.SurfaceHigh
+    val outline = NevRed.Outline
+
+    CyberDialog(onDismissRequest = {}, dismissOnClickOutside = false) {
+        Text(
+            text = stringResource(R.string.download_task_flow_label).uppercase() + " // " + title.uppercase(),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 3.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(0.75f).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .drawBehind {
+                            val outer = minOf(size.width, size.height) / 2f - 2.dp.toPx()
+                            val inner = outer * 0.8f
+                            val ticks = 60
+                            repeat(ticks) { i ->
+                                val angle = Math.toRadians(i * 360.0 / ticks - 90.0)
+                                val dx = kotlin.math.cos(angle).toFloat()
+                                val dy = kotlin.math.sin(angle).toFloat()
+                                drawLine(
+                                    color = if (i < (progress * ticks).toInt()) accent else dim,
+                                    start = Offset(center.x + dx * inner, center.y + dy * inner),
+                                    end = Offset(center.x + dx * outer, center.y + dy * outer),
+                                    strokeWidth = outer * 0.055f
+                                )
+                            }
+                            drawCircle(outline, radius = outer * 0.68f, style = Stroke(width = 1.dp.toPx()))
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${(progress * 100).toInt()}%",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                if (active != null) {
+                    key(active.task.id) {
+                        ActiveTaskStatus(task = active.task, allDone = allDone)
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1.25f).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val listState = rememberLazyListState()
+                LaunchedEffect(activeIndex) {
+                    if (activeIndex >= 0) listState.animateScrollToItem(activeIndex)
+                }
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    state = listState
+                ) {
+                    itemsIndexed(tasks) { index, item ->
+                        val stage = stages.getOrNull(index) ?: TaskStage.PREPARING
+                        val done = stage == TaskStage.COMPLETED
+                        val current = index == activeIndex && !allDone
+                        val reached = done || current
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(40.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(22.dp)
+                                    .fillMaxHeight()
+                                    .drawBehind {
+                                        //garis waktu menyambung antar langkah
+                                        val x = size.width / 2f
+                                        val w = 2.dp.toPx()
+                                        if (index > 0) drawLine(if (reached) accent else outline, Offset(x, 0f), Offset(x, size.height / 2f), w)
+                                        if (index < tasks.lastIndex) drawLine(if (done) accent else outline, Offset(x, size.height / 2f), Offset(x, size.height), w)
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 22.dp, height = 20.dp)
+                                        .background(if (reached) accent else NevRed.PanelDeep, CyberHexShape)
+                                        .border(1.dp, if (reached) accent else outline, CyberHexShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (done) Text(
+                                        text = "✓",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                }
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .then(
+                                        if (current) Modifier
+                                            .background(NevRed.SurfaceHighest, CyberSlantShape)
+                                            .border(1.dp, NevRed.OutlineBright, CyberSlantShape)
+                                        else Modifier
+                                    )
+                                    .alpha(if (reached) 1f else 0.5f)
+                                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AndroidStringText(
+                                    modifier = Modifier.weight(1f),
+                                    text = item.title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = stringResource(
+                                        when {
+                                            done -> R.string.cyber_task_done
+                                            current -> R.string.cyber_task_now
+                                            else -> R.string.cyber_task_queued
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = NevRed.AccentText,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+                if (logOutput != null) {
+                    TaskLogCard(
+                        logOutput = logOutput,
+                        modifier = Modifier.weight(0.8f).fillMaxWidth()
+                    )
+                }
+                CyberSlantButton(
+                    modifier = Modifier.align(Alignment.End),
+                    text = stringResource(R.string.generic_cancel),
                     onClick = onCancel
                 )
             }

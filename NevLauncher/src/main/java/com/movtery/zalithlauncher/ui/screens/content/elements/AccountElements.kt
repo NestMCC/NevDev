@@ -17,6 +17,14 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import com.movtery.zalithlauncher.ui.components.cyberDashLine
+import com.movtery.zalithlauncher.ui.components.CyberHexShape
+import com.movtery.zalithlauncher.ui.components.CyberSlantShape
+import com.movtery.zalithlauncher.ui.components.CyberSlantButton
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
@@ -1656,13 +1664,14 @@ fun ChangeSkinDialog(
         }
     }
 
-    val skinActions: @Composable () -> Unit = {
+    val leftActions: @Composable () -> Unit = {
         //更换皮肤：选择皮肤图片文件
         when (skinState) {
             ChangeSkin.None, ChangeSkin.ResetSkin -> {
                 SkinActionRow(
                     modifier = Modifier.fillMaxWidth(),
-                    title = stringResource(R.string.account_change_skin),
+                    number = 1,
+                title = stringResource(R.string.account_change_skin),
                     icon = {
                         if (isImportingSkin) {
                             CircularProgressIndicator(
@@ -1734,7 +1743,8 @@ fun ChangeSkinDialog(
         //impor skin dari Direct Link / Texture URL / Skin Value / Skin Signature
         SkinActionRow(
             modifier = Modifier.fillMaxWidth(),
-            title = stringResource(R.string.account_skin_source_title),
+            number = 2,
+                title = stringResource(R.string.account_skin_source_title),
             icon = {
                 Icon(
                     modifier = Modifier.size(22.dp),
@@ -1746,10 +1756,14 @@ fun ChangeSkinDialog(
             enabled = !isImportingSkin
         )
 
+    }
+
+    val rightActions: @Composable () -> Unit = {
         //akun offline: impor cape PNG ke perpustakaan cape
         if (account.isLocalAccount()) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
+                number = 3,
                 title = stringResource(R.string.account_change_cape_import),
                 icon = {
                     Icon(
@@ -1768,6 +1782,7 @@ fun ChangeSkinDialog(
         if (account.isMicrosoftAccount() || account.isLocalAccount()) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
+                number = 4,
                 title = if (isFetchingCapes) {
                     stringResource(R.string.account_change_cape_fetch_all)
                 } else {
@@ -1798,6 +1813,7 @@ fun ChangeSkinDialog(
         if (account.isLocalAccount() && account.hasSkinFile && skinState != ChangeSkin.ResetSkin) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
+                number = 5,
                 title = stringResource(R.string.generic_reset),
                 icon = {
                     Icon(
@@ -1813,7 +1829,86 @@ fun ChangeSkinDialog(
         }
     }
 
-    if (com.movtery.zalithlauncher.ui.theme.isModern()) {
+    val skinActions: @Composable () -> Unit = {
+        leftActions()
+        rightActions()
+    }
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        //Cyber: skin seperti hologram di tengah, aksi sebagai simpul di kiri dan kanan
+        CyberDialog(onDismissRequest = onDismissRequest) {
+            CyberHeader(
+                kicker = "LEMARI // " + account.username.uppercase(),
+                title = stringResource(R.string.account_wardrobe),
+                onClose = onDismissRequest
+            )
+            Row(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalSkinNodeSide provides SkinNodeSide.LEFT) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
+                    ) { leftActions() }
+                }
+                val ring = NevRed.GradientStart
+                Box(
+                    modifier = Modifier
+                        .weight(0.9f)
+                        .fillMaxHeight()
+                        .drawBehind {
+                            //cincin pijakan hologram
+                            val cx = size.width / 2f
+                            val cy = size.height - 22.dp.toPx()
+                            listOf(1f to 0.9f, 0.72f to 0.6f, 0.45f to 0.4f).forEach { (scale, alpha) ->
+                                val rx = size.width * 0.48f * scale
+                                drawOval(
+                                    color = ring.copy(alpha = alpha),
+                                    topLeft = Offset(cx - rx, cy - rx * 0.2f),
+                                    size = Size(rx * 2f, rx * 0.4f),
+                                    style = Stroke(width = 1.5.dp.toPx())
+                                )
+                            }
+                        }
+                ) {
+                    PetModelView(
+                        modifier = Modifier.fillMaxSize(),
+                        skin = previewSkin,
+                        cape = previewCape,
+                        arm = previewArm,
+                        animation = PetAnimation.Walking,
+                        animationSpeed = 0.8f,
+                        gazeEnabled = false
+                    )
+                }
+                androidx.compose.runtime.CompositionLocalProvider(LocalSkinNodeSide provides SkinNodeSide.RIGHT) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
+                    ) { rightActions() }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+            ) {
+                CyberSlantButton(
+                    text = stringResource(R.string.generic_cancel),
+                    onClick = onDismissRequest
+                )
+                CyberSlantButton(
+                    text = stringResource(R.string.generic_confirm),
+                    primary = true,
+                    enabled = skinState != ChangeSkin.None || capeState != ChangeCape.None,
+                    onClick = {
+                        applyChanges()
+                        onDismissRequest()
+                    }
+                )
+            }
+        }
+    } else if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         val compact = com.movtery.zalithlauncher.ui.theme.isNevDesign()
         CyberDialog(onDismissRequest = onDismissRequest, widthFraction = if (compact) 0.8f else 0.92f) {
             CyberHeader(
@@ -2541,9 +2636,15 @@ private fun SkinActionRow(
     icon: @Composable () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    number: Int = 0
 ) {
     val accent = NevRed.GradientStart
+    val side = LocalSkinNodeSide.current
+    if (side != null) {
+        CyberSkinNode(side, number, title, icon, onClick, enabled)
+        return
+    }
     val tileWidth = LocalSkinTileWidth.current
     if (tileWidth != null && com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
         //Default: ubin timbul dengan ikon berwarna
@@ -2620,6 +2721,77 @@ private fun SkinActionRow(
                 androidx.compose.material3.LocalContentColor provides accent
             ) { icon() }
         }
+    }
+}
+
+private enum class SkinNodeSide { LEFT, RIGHT }
+
+/** Sisi simpul aksi lemari gaya Cyber; null = bukan susunan simpul. */
+private val LocalSkinNodeSide = androidx.compose.runtime.compositionLocalOf<SkinNodeSide?> { null }
+
+/** Simpul aksi: jajar genjang + heksagon bernomor, dengan garis putus-putus ke arah skin. */
+@Composable
+private fun CyberSkinNode(
+    side: SkinNodeSide,
+    number: Int,
+    title: String,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+    enabled: Boolean
+) {
+    val left = side == SkinNodeSide.LEFT
+    val line = NevRed.OutlineBright
+    val hex: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .size(width = 36.dp, height = 32.dp)
+                .background(NevRed.SurfaceHighest, CyberHexShape)
+                .border(1.dp, line, CyberHexShape),
+            contentAlignment = Alignment.Center
+        ) {
+            //saat sibuk (nonaktif) tampilkan ikon/indikator proses
+            if (!enabled) icon() else Text(
+                text = number.toString().padStart(2, '0'),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+    val connector: @Composable () -> Unit = {
+        Spacer(Modifier.size(width = 18.dp, height = 2.dp).cyberDashLine(NevRed.Outline))
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (!left) connector()
+        Surface(
+            modifier = Modifier.weight(1f),
+            onClick = onClick,
+            enabled = enabled,
+            shape = CyberSlantShape,
+            color = NevRed.SurfaceHigh,
+            contentColor = NevRed.OnPanel,
+            border = androidx.compose.foundation.BorderStroke(1.dp, NevRed.Outline)
+        ) {
+            Row(
+                modifier = Modifier.heightIn(min = 50.dp).padding(horizontal = 20.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (!left) hex()
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (left) hex()
+            }
+        }
+        if (left) connector()
     }
 }
 

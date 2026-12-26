@@ -18,6 +18,17 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.CyberCommand
+import com.movtery.zalithlauncher.ui.components.CyberCommandTitle
+import com.movtery.zalithlauncher.ui.components.CyberHexShape
+import com.movtery.zalithlauncher.ui.components.cyberRings
+import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
+import com.movtery.zalithlauncher.ui.theme.NevRed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.text.font.FontWeight
 import com.movtery.zalithlauncher.ui.components.HeroBlock
 import com.movtery.zalithlauncher.ui.components.HeroSectionLabel
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -138,16 +149,9 @@ fun VersionOverViewScreen(
             }
         )
 
-        AnimatedColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScrollWithBar(state = rememberScrollState())
-                .padding(all = 12.dp),
-            isVisible = isVisible
-        ) {
-            AnimatedItem { ctx ->
+        val info: @Composable (Modifier) -> Unit = { modifier ->
                 VersionInfoLayout(
-                    modifier = Modifier.animated(ctx),
+                    modifier = modifier,
                     version = version,
                     versionSummary = versionSummary,
                     iconFileExists = iconFileExists,
@@ -160,11 +164,10 @@ fun VersionOverViewScreen(
                     },
                     resetIcon = { versionsOperation = VersionsOperation.ResetIconAlert }
                 )
-            }
-
-            AnimatedItem { ctx ->
+        }
+        val management: @Composable (Modifier) -> Unit = { modifier ->
                 VersionManagementLayout(
-                    modifier = Modifier.animated(ctx),
+                    modifier = modifier,
                     version = version,
                     onShareLog = { logFile ->
                         eventViewModel.sendEvent(
@@ -176,11 +179,10 @@ fun VersionOverViewScreen(
                     onExport = onExport,
                     onDelete = { versionsOperation = VersionsOperation.Delete(version) }
                 )
-            }
-
-            AnimatedItem { ctx ->
+        }
+        val quickActions: @Composable (Modifier) -> Unit = { modifier ->
                 VersionQuickActions(
-                    modifier = Modifier.animated(ctx),
+                    modifier = modifier,
                     accessFolder = { path ->
                         val folder = if (path.isEmpty()) {
                             version.getGameDir()
@@ -206,6 +208,33 @@ fun VersionOverViewScreen(
                         )
                     }
                 )
+        }
+        val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+
+        AnimatedColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScrollWithBar(state = rememberScrollState())
+                .padding(all = 12.dp),
+            isVisible = isVisible
+        ) {
+            if (cyber) {
+                //Cyber: inti versi di kiri, dua daftar perintah di kanan
+                AnimatedItem { ctx ->
+                    Row(
+                        modifier = Modifier.animated(ctx).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        info(Modifier.weight(1f))
+                        management(Modifier.weight(1.2f))
+                        quickActions(Modifier.weight(1.2f))
+                    }
+                }
+            } else {
+                AnimatedItem { ctx -> info(Modifier.animated(ctx)) }
+                AnimatedItem { ctx -> management(Modifier.animated(ctx)) }
+                AnimatedItem { ctx -> quickActions(Modifier.animated(ctx)) }
             }
         }
     }
@@ -226,6 +255,120 @@ private fun VersionInfoLayout(
     val errorImportImageText = stringResource(R.string.error_import_image)
     val iconFile = remember {
         version.getVersionIconFile()
+    }
+
+    val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+    val cardExists by remember(version) {
+        VersionCardManager.cards.map { states ->
+            states.any {
+                it.record.versionName == version.getVersionName() &&
+                        it.record.dir == VersionCardDir.fromGameHome(version.getGameHome())
+            }
+        }
+    }.collectAsStateWithLifecycle(
+        VersionCardManager.hasCard(version.getVersionName(), version.getGameHome())
+    )
+
+    //添加卡片到主界面、自定义图标
+    val actionButtons: @Composable () -> Unit = {
+        IconTextButton(
+            onClick = { VersionCardManager.addCard(version) },
+            painter = painterResource(R.drawable.ic_add_box_outlined),
+            contentDescription = stringResource(R.string.home_add_version_card),
+            text = stringResource(R.string.home_add_version_card),
+            enabled = !cardExists
+        )
+
+        ImportFileButton(
+            contract = MediaPickerContract(
+                allowImages = true,
+                allowVideos = false,
+                allowMultiple = false
+            ),
+            onLaunch = { launcher ->
+                launcher.launch(Unit)
+            },
+            progressOutput = { uri ->
+                uri?.get(0)?.let { result ->
+                    TaskSystem.submitTask(
+                        Task.runTask(
+                            dispatcher = Dispatchers.IO,
+                            task = {
+                                context.copyLocalFile(result, iconFile)
+                                if (!iconFile.isImageFile()) error("The selected file is not an image!")
+                            },
+                            onError = { e ->
+                                Logger.error(TAG, "Failed to import icon!", e)
+                                FileUtils.deleteQuietly(iconFile)
+                                submitError(
+                                    ErrorViewModel.ThrowableMessage(
+                                        title = androidText(errorImportImageText),
+                                        message = androidText(e.getMessageOrToString())
+                                    )
+                                )
+                            },
+                            onFinally = onIconPicked
+                        )
+                    )
+                }
+            },
+            painter = painterResource(R.drawable.ic_image_outlined),
+            text = stringResource(R.string.versions_overview_custom_version_icon)
+        )
+        if (iconFileExists) {
+            IconTextButton(
+                onClick = resetIcon,
+                painter = painterResource(R.drawable.ic_restart_alt),
+                contentDescription = stringResource(R.string.versions_overview_reset_version_icon),
+                text = stringResource(R.string.versions_overview_reset_version_icon)
+            )
+        }
+    }
+
+    if (cyber) {
+        val outline = NevRed.OutlineBright
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(132.dp).cyberRings(NevRed.Outline),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 92.dp, height = 80.dp)
+                        .background(NevRed.SurfaceHigh, CyberHexShape)
+                        .border(2.dp, outline, CyberHexShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    VersionIconImage(
+                        version = version,
+                        modifier = Modifier.size(40.dp),
+                        refreshKey = refreshKey
+                    )
+                }
+            }
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = version.getVersionName(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = versionSummary,
+                style = MaterialTheme.typography.labelSmall,
+                color = NevRed.Muted,
+                maxLines = 1
+            )
+            FlowRow(horizontalArrangement = Arrangement.Center) {
+                actionButtons()
+            }
+        }
+        return
     }
 
     VersionChunkBackground(
@@ -251,69 +394,7 @@ private fun VersionInfoLayout(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                //添加卡片到主界面
-                val cardExists by remember(version) {
-                    VersionCardManager.cards.map { states ->
-                        states.any {
-                            it.record.versionName == version.getVersionName() &&
-                                    it.record.dir == VersionCardDir.fromGameHome(version.getGameHome())
-                        }
-                    }
-                }.collectAsStateWithLifecycle(
-                    VersionCardManager.hasCard(version.getVersionName(), version.getGameHome())
-                )
-                IconTextButton(
-                    onClick = { VersionCardManager.addCard(version) },
-                    painter = painterResource(R.drawable.ic_add_box_outlined),
-                    contentDescription = stringResource(R.string.home_add_version_card),
-                    text = stringResource(R.string.home_add_version_card),
-                    enabled = !cardExists
-                )
-
-                ImportFileButton(
-                    contract = MediaPickerContract(
-                        allowImages = true,
-                        allowVideos = false,
-                        allowMultiple = false
-                    ),
-                    onLaunch = { launcher ->
-                        launcher.launch(Unit)
-                    },
-                    progressOutput = { uri ->
-                        uri?.get(0)?.let { result ->
-                            TaskSystem.submitTask(
-                                Task.runTask(
-                                    dispatcher = Dispatchers.IO,
-                                    task = {
-                                        context.copyLocalFile(result, iconFile)
-                                        if (!iconFile.isImageFile()) error("The selected file is not an image!")
-                                    },
-                                    onError = { e ->
-                                        Logger.error(TAG, "Failed to import icon!", e)
-                                        FileUtils.deleteQuietly(iconFile)
-                                        submitError(
-                                            ErrorViewModel.ThrowableMessage(
-                                                title = androidText(errorImportImageText),
-                                                message = androidText(e.getMessageOrToString())
-                                            )
-                                        )
-                                    },
-                                    onFinally = onIconPicked
-                                )
-                            )
-                        }
-                    },
-                    painter = painterResource(R.drawable.ic_image_outlined),
-                    text = stringResource(R.string.versions_overview_custom_version_icon)
-                )
-                if (iconFileExists) {
-                    IconTextButton(
-                        onClick = resetIcon,
-                        painter = painterResource(R.drawable.ic_restart_alt),
-                        contentDescription = stringResource(R.string.versions_overview_reset_version_icon),
-                        text = stringResource(R.string.versions_overview_reset_version_icon)
-                    )
-                }
+                actionButtons()
             }
         }
     }
@@ -358,6 +439,19 @@ private fun VersionManagementLayout(
                 HeroTile(R.string.crash_ai_button, R.drawable.ic_info_outlined, enabled = logExists) { showAnalysis = true }
             )
         )
+        return
+    }
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        Column(modifier = modifier) {
+            CyberCommandTitle(stringResource(R.string.versions_settings_overview_management))
+            CyberCommand(1, stringResource(R.string.versions_overview_edit_version_summary), onEditSummary)
+            CyberCommand(2, stringResource(R.string.versions_manage_rename_version), onRename)
+            CyberCommand(3, stringResource(R.string.versions_export), onExport)
+            CyberCommand(4, stringResource(R.string.versions_overview_log), { onShareLog(logFile) }, enabled = logExists)
+            CyberCommand(5, stringResource(R.string.crash_ai_button), { showAnalysis = true }, enabled = logExists)
+            CyberCommand(6, stringResource(R.string.versions_manage_delete_version), onDelete, danger = true)
+        }
         return
     }
 
@@ -460,6 +554,25 @@ private fun VersionQuickActions(
                 HeroTile(textRes, R.drawable.ic_folder_outlined) { accessFolder(folder) }
             }
         )
+        return
+    }
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        Column(modifier = modifier) {
+            CyberCommandTitle(stringResource(R.string.versions_settings_overview_quick_actions))
+            listOf(
+                "" to R.string.versions_overview_version_folder,
+                VersionFolders.SAVES.folderName to R.string.versions_overview_saves_folder,
+                VersionFolders.RESOURCE_PACK.folderName to R.string.versions_overview_resource_pack_folder,
+                VersionFolders.SHADERS.folderName to R.string.versions_overview_shaders_pack_folder,
+                VersionFolders.MOD.folderName to R.string.versions_overview_mod_folder,
+                "screenshots" to R.string.versions_overview_screenshot_folder,
+                "logs" to R.string.versions_overview_logs_folder,
+                "crash-reports" to R.string.versions_overview_crash_report_folder
+            ).forEachIndexed { index, (folder, textRes) ->
+                CyberCommand(index + 7, stringResource(textRes), { accessFolder(folder) })
+            }
+        }
         return
     }
 
