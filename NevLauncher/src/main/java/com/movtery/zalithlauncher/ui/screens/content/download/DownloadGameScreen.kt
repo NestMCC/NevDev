@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download
 
+import com.movtery.zalithlauncher.ui.screens.content.download.game.LocalInlineInstall
+import com.movtery.zalithlauncher.ui.screens.content.download.game.InlineInstall
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -232,6 +234,19 @@ fun DownloadGameScreen(
             }
         }
     }
+    //pilihan mod loader langsung di panel versi (tanpa pindah halaman)
+    val inlineInstall: InlineInstall = { version, slots ->
+        DownloadGameWithAddonScreen(
+            mainScreenKey = mainScreenKey,
+            downloadScreenKey = downloadScreenKey,
+            downloadGameScreenKey = downloadGameScreenKey,
+            key = NormalNavKey.DownloadGame.Addons(gameVersion = version.version.id, type = version.type),
+            refreshErrorCheck = viewModel.versionNameErrorCheck,
+            slots = slots
+        ) { info ->
+            startInstall(info)
+        }
+    }
     val stackTopKey = backStack.lastOrNull()
     LaunchedEffect(stackTopKey) {
         onCurrentKeyChange(stackTopKey)
@@ -274,7 +289,10 @@ fun DownloadGameScreen(
             popTransitionSpec = rememberTransitionSpec(),
             entryProvider = entryProvider {
                 entry<NormalNavKey.DownloadGame.SelectGameVersion> {
-                    androidx.compose.runtime.CompositionLocalProvider(LocalQuickInstall provides quickInstall) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalQuickInstall provides quickInstall,
+                        LocalInlineInstall provides inlineInstall
+                    ) {
                     SelectGameVersionScreen(
                         host = SelectGameVersionHost.Download(
                             mainScreenKey = mainScreenKey,

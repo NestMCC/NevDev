@@ -282,6 +282,7 @@ fun DownloadGameWithAddonScreen(
     downloadGameScreenKey: TitledNavKey?,
     key: NormalNavKey.DownloadGame.Addons,
     refreshErrorCheck: Any? = null,
+    slots: AddonSlots? = null,
     onInstall: (GameDownloadInfo) -> Unit = {}
 ) {
     val loaderSupports = rememberLoaderVerSupports(key.gameVersion)
@@ -294,23 +295,32 @@ fun DownloadGameWithAddonScreen(
 
     androidx.compose.runtime.LaunchedEffect(viewModel) { viewModel.applyPreselect() }
 
-    BaseScreen(
-        listOf(
-            Pair(NestedNavKey.Download::class.java, mainScreenKey),
-            Pair(NestedNavKey.DownloadGame::class.java, downloadScreenKey),
-            Pair(NormalNavKey.DownloadGame.Addons::class.java, downloadGameScreenKey)
-        )
-    ) { isVisible ->
+    //disisipkan di panel versi: tidak ada di tumpukan navigasi, jadi selalu tampak
+    val screenHost: @Composable (@Composable (Boolean) -> Unit) -> Unit = { content ->
+        if (slots != null) {
+            content(true)
+        } else {
+            BaseScreen(
+                listOf(
+                    Pair(NestedNavKey.Download::class.java, mainScreenKey),
+                    Pair(NestedNavKey.DownloadGame::class.java, downloadScreenKey),
+                    Pair(NormalNavKey.DownloadGame.Addons::class.java, downloadGameScreenKey)
+                )
+            ) { visible -> content(visible) }
+        }
+    }
+
+    screenHost { isVisible ->
         val animatedCtx = rememberAnimatedContext(isVisible = isVisible)
 
         AddonScreenFrame(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .then(if (slots != null) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                 .animated(animatedCtx)
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val wide = maxWidth >= 600.dp
+                val wide = slots == null && maxWidth >= 600.dp
 
                 val install: (String) -> Unit = { customVersionName ->
                     onInstall(
@@ -585,7 +595,9 @@ fun DownloadGameWithAddonScreen(
                     )
                 }
 
-                if (wide && com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+                if (slots != null) {
+                    slots(sidePanel, addonList)
+                } else if (wide && com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
                     CyberInstallLayout(
                         gameVersion = key.gameVersion,
                         gameType = key.type,

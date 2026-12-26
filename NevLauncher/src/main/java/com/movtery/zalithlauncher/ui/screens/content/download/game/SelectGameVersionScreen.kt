@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
+import androidx.compose.runtime.key
 import com.movtery.zalithlauncher.ui.components.IconTint
 import com.movtery.zalithlauncher.ui.components.CyberButton
 import com.movtery.zalithlauncher.ui.components.CyberPanel
@@ -2049,6 +2050,13 @@ private fun NevSeriesDetail(
     openLink: (url: String) -> Unit
 ) {
     val latest = group.latest
+    //versi yang sedang diatur mod loadernya di halaman ini; null = daftar versi
+    val inline = LocalInlineInstall.current
+    var picked by remember(group.id) { mutableStateOf<MinecraftVersion?>(null) }
+    val choose: (MinecraftVersion) -> Unit = { version ->
+        if (inline != null) picked = version else onVersionSelect(version)
+    }
+    BackHandler(enabled = picked != null) { picked = null }
     Column(
         modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -2065,9 +2073,36 @@ private fun NevSeriesDetail(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            CyberButton(text = stringResource(R.string.generic_close), onClick = onClose)
+            CyberButton(
+                text = stringResource(if (picked != null) R.string.generic_back else R.string.generic_close),
+                onClick = { if (picked != null) picked = null else onClose() }
+            )
         }
-        Row(
+        val target = picked
+        if (inline != null && target != null) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                key(target.version.id) {
+                    inline(target) { header, list ->
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(0.38f)
+                                    .fillMaxHeight()
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                header(Modifier.fillMaxWidth())
+                            }
+                            CyberPanel(modifier = Modifier.weight(0.62f).fillMaxHeight()) {
+                                list(Modifier.fillMaxSize().padding(vertical = 4.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        } else Row(
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -2101,7 +2136,7 @@ private fun NevSeriesDetail(
                         text = stringResource(R.string.cyber_addon_install),
                         icon = R.drawable.ic_download,
                         primary = true,
-                        onClick = { onVersionSelect(latest) }
+                        onClick = { choose(latest) }
                     )
                 }
             }
@@ -2115,7 +2150,7 @@ private fun NevSeriesDetail(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onVersionSelect(version) }
+                                .clickable { choose(version) }
                                 .padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
