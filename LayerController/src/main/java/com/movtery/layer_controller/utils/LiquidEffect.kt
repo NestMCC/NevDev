@@ -9,8 +9,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.LaunchedEffect
@@ -24,11 +24,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.movtery.layer_controller.data.toAndroidShape
 import com.movtery.layer_controller.observable.ObservableButtonStyle
@@ -56,7 +63,26 @@ internal fun Modifier.liquidGlass(
     isPressed: Boolean
 ): Modifier {
     val themeStyle = if (style.commonStyle || !isDark) style.lightStyle else style.darkStyle
-    val shape = remember(themeStyle, themeStyle.borderRadius) { themeStyle.borderRadius.toAndroidShape() }
+    //sudut minimal 34% sisi terpendek; bentuk yang sudah lebih bulat (mis. lingkaran) dipertahankan
+    val shape = remember(themeStyle, themeStyle.borderRadius) {
+        val base = themeStyle.borderRadius.toAndroidShape()
+        object : Shape {
+            override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+                val min = size.minDimension * 0.34f
+                fun corner(c: CornerSize) = CornerRadius(maxOf(c.toPx(size, density), min))
+                val ltr = layoutDirection == LayoutDirection.Ltr
+                return Outline.Rounded(
+                    RoundRect(
+                        rect = size.toRect(),
+                        topLeft = corner(if (ltr) base.topStart else base.topEnd),
+                        topRight = corner(if (ltr) base.topEnd else base.topStart),
+                        bottomRight = corner(if (ltr) base.bottomEnd else base.bottomStart),
+                        bottomLeft = corner(if (ltr) base.bottomStart else base.bottomEnd)
+                    )
+                )
+            }
+        }
+    }
     val accent = LocalControlAccent.current
     val liquid = remember(accent, themeStyle.pressedBorderColor) {
         accent ?: themeStyle.pressedBorderColor.takeIf { it.alpha > 0.05f } ?: DefaultLiquidColor
@@ -88,20 +114,15 @@ internal fun Modifier.liquidGlass(
 
     val path = remember { Path() }
     val rimPath = remember { Path() }
-    val glass = remember {
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.16f)))
-    }
     val spin = LocalLiquidSpin.current
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val strokePx = with(density) { 1.6.dp.toPx() }
-    val rimColors = remember(liquid) {
-        listOf(
-            Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.18f),
-            Color.White.copy(alpha = 0.98f), liquid.copy(alpha = 0.9f),
-            Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.18f)
-        )
+    val strokePx = with(density) { 1.8.dp.toPx() }
+    //dua kilau berseberangan (kanan bawah dan kiri atas) di atas garis tepi putih
+    val rimColors = remember {
+        val base = Color.White.copy(alpha = 0.6f)
+        listOf(base, Color.White, base, base, Color.White, base, base)
     }
-    val rimStops = remember { listOf(0f, 0.15f, 0.32f, 0.42f, 0.6f, 1f) }
+    val rimStops = remember { listOf(0f, 0.125f, 0.3f, 0.45f, 0.625f, 0.8f, 1f) }
 
     return this
         .graphicsLayer {
@@ -111,9 +132,10 @@ internal fun Modifier.liquidGlass(
             scaleY = 1f - 0.04f * f
         }
         .clip(shape)
-        .background(glass)
         .drawBehind {
             val f = fill.value.coerceAtLeast(0f)
+            //kaca bening; makin terang saat ditekan
+            drawRect(Color.White.copy(alpha = 0.09f + 0.21f * f.coerceAtMost(1f)))
             if (f < 0.01f) return@drawBehind
             val w = size.width
             val h = size.height
