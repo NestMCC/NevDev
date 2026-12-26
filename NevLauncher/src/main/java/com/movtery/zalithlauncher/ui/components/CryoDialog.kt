@@ -91,6 +91,7 @@ internal fun CryoDialog(
             modifier = Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
+                .heightIn(max = rememberDialogMaxHeight() - 24.dp)
                 .nevGlow(panelShape, 14.dp, 0.5f)
                 .background(NevRed.PanelBrush, panelShape)
                 .border(
@@ -132,9 +133,9 @@ internal fun CryoDialog(
                     drawLine(bracketColor, Offset(inset + r, size.height - inset), Offset(inset + len, size.height - inset), sw, StrokeCap.Round)
                     drawLine(bracketColor, Offset(inset, size.height - inset - r), Offset(inset, size.height - inset - len), sw, StrokeCap.Round)
                 }
-                .padding(horizontal = 26.dp, vertical = 24.dp)
+                .padding(horizontal = 24.dp, vertical = 18.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 //kepala: ubin ikon + label + judul
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -193,7 +194,7 @@ internal fun CryoDialog(
                 val scrollState = rememberScrollState()
                 Column(
                     modifier = Modifier
-                        .heightIn(max = 320.dp)
+                        .weight(1f, fill = false)
                         .fadeEdge(state = scrollState)
                         .verticalScrollWithBar(state = scrollState)
                 ) {
@@ -243,7 +244,7 @@ private fun CryoButton(
     Surface(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = 52.dp)
+            .heightIn(min = 44.dp)
             .semantics { role = Role.Button },
         shape = shape,
         color = Color.Transparent,

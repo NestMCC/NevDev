@@ -227,7 +227,10 @@ private fun TabMenu(
             .padding(top = 8.dp)
             .animated(ctx, from = AnimatedDirection.Top)
             .border(1.dp, com.movtery.zalithlauncher.ui.theme.NevRed.Outline)
-            .background(if (isSolidTone()) com.movtery.zalithlauncher.ui.theme.NevRed.PanelDeep else androidx.compose.ui.graphics.Color.Black)
+            .background(
+                if (com.movtery.zalithlauncher.ui.theme.isLayered()) com.movtery.zalithlauncher.ui.theme.panelDepthBrush()
+                else androidx.compose.ui.graphics.SolidColor(com.movtery.zalithlauncher.ui.theme.NevRed.PanelDeep)
+            )
             .horizontalScroll(scrollState)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically

@@ -197,8 +197,8 @@ fun HeroRail(
     Surface(
         modifier = modifier
             .then(if (modern) Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp) else Modifier)
-            .width(if (modern) 148.dp else 132.dp)
-            .fillMaxHeight(),
+            //setinggi isinya (tidak memanjang kosong sampai bawah); tetap bisa digulir
+            .width(if (modern) 148.dp else 132.dp),
         shape = if (modern) RoundedCornerShape(22.dp) else androidx.compose.ui.graphics.RectangleShape,
         color = NevRed.PanelDeep,
         contentColor = NevRed.OnPanel

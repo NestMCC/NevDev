@@ -448,11 +448,14 @@ private fun VersionHeader(
                 ) {
                     SimpleTextInputField(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(1f, fill = false)
+                            .widthIn(max = 320.dp)
+                            .fillMaxWidth()
                             .border(1.dp, NevRed.OutlineBright.copy(alpha = 0.7f), RoundedCornerShape(50)),
                         value = versionFilter.id,
                         onValueChange = { onVersionFilterChange(versionFilter.copy(id = it)) },
-                        color = NevRed.Panel.glassAlpha(0.72f),
+                        color = NevRed.SurfaceHigh,
+                        influencedByBackground = false,
                         contentColor = itemContentColor,
                         contextPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                         singleLine = true,

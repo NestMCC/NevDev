@@ -622,7 +622,7 @@ fun NevPillTab(
             onClick = onClick,
             modifier = modifier.semantics { role = Role.Tab },
             shape = tabShape,
-            color = if (selected) accent else NevRed.Panel.glassAlpha(0.8f),
+            color = if (selected) accent else NevRed.SurfaceHigh,
             border = BorderStroke(1.dp, if (selected) accent else NevRed.Outline)
         ) {
             Row(
@@ -769,7 +769,10 @@ fun NevPillBar(
                 ),
                 shape
             )
-            .background(NevRed.Panel.glassAlpha(0.72f), shape)
+            .background(
+                if (isLayered()) panelDepthBrush() else androidx.compose.ui.graphics.SolidColor(NevRed.PanelDeep),
+                shape
+            )
             .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
         content()

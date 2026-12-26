@@ -177,7 +177,7 @@ private fun TabMenu(
             .padding(top = 8.dp)
             .animated(ctx, from = AnimatedDirection.Top)
     ) {
-        NevPillBar(modifier = Modifier.fillMaxWidth()) {
+        NevPillBar {
             Row(
                 modifier = Modifier
                     .fadeEdge(scrollState, direction = EdgeDirection.Horizontal)
