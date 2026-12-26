@@ -715,21 +715,10 @@ fun GameScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.FillBounds //sama seperti beranda: pas layar, tidak terpotong
                     )
-                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
                 }
             }
         }
-
-        //Kartu loading digambar paling bawah, di bawah tombol kontrol
-        GameInfoBox(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(all = 16.dp),
-            versionName = version.getVersionName(),
-            versionInfo = version.getVersionInfo()?.getInfoString(),
-            visible = showGameInfo,
-            onClose = onInfoBoxClose
-        )
 
         if (!viewModel.isEditingLayout) {
             if (AllSettings.gamepadControl.state) {
@@ -814,19 +803,14 @@ fun GameScreen(
             )
         }
 
-        //Lapisan transparan di atas kontrol: hanya agar tombol X kartu loading tetap bisa diklik
-        if (showGameInfo && !viewModel.isEditingLayout) {
-            GameInfoBox(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(all = 16.dp)
-                    .alpha(0f),
-                versionName = version.getVersionName(),
-                versionInfo = version.getVersionInfo()?.getInfoString(),
-                visible = true,
-                onClose = onInfoBoxClose
-            )
-        }
+        //Layar loading di atas kontrol; hanya tombol tutupnya yang menerima sentuhan
+        GameInfoBox(
+            modifier = Modifier.fillMaxSize(),
+            versionName = version.getVersionName(),
+            versionInfo = version.getVersionInfo()?.getInfoString(),
+            visible = showGameInfo && !viewModel.isEditingLayout,
+            onClose = onInfoBoxClose
+        )
 
         //陀螺仪控制
         val isGyroscopeAvailable = remember(context) {
@@ -1010,103 +994,11 @@ private fun GameInfoBox(
         exit = fadeOut(animationSpec = tween(durationMillis = 120)),
         modifier = modifier
     ) {
-        val shape = RoundedCornerShape(28.dp)
-        val accent = MaterialTheme.colorScheme.primary
-
-        //加载卡片：深色底 + 强调色描边与光晕；左侧 Nev Launcher 徽标，右侧圆形关闭按钮，底部为进度条
-        Box(
-            modifier = Modifier
-                .widthIn(max = 560.dp)
-                .shadow(
-                    elevation = 18.dp,
-                    shape = shape,
-                    ambientColor = accent,
-                    spotColor = accent
-                )
-                .clip(shape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF14171F), Color(0xFF0C0E13))
-                    )
-                )
-                .border(width = 1.dp, color = accent.copy(alpha = 0.5f), shape = shape)
-        ) {
-            Column(
-                modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 20.dp, bottom = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    //Logo Nev Launcher
-                    Image(
-                        modifier = Modifier.size(60.dp),
-                        painter = painterResource(R.drawable.img_nev_logo),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit
-                    )
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.game_loading_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.5.sp,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = versionName,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = accent,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        versionInfo?.let { info ->
-                            Text(
-                                text = info,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.55f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.08f))
-                            .clickable(onClick = onClose),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(18.dp),
-                            painter = painterResource(R.drawable.ic_close),
-                            tint = Color.White.copy(alpha = 0.7f),
-                            contentDescription = stringResource(R.string.generic_close)
-                        )
-                    }
-                }
-
-                //bar mengikuti gaya desain (Futuristik / Cyber / bawaan)
-                com.movtery.zalithlauncher.ui.screens.game.elements.GameLoadingBar(accent = accent)
-
-                Text(
-                    text = stringResource(R.string.game_loading),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.6f)
-                )
-            }
-        }
+        com.movtery.zalithlauncher.ui.screens.game.elements.GameLoadingScreen(
+            versionName = versionName,
+            versionInfo = versionInfo,
+            onClose = onClose
+        )
     }
 }
 

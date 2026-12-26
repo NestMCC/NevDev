@@ -91,41 +91,26 @@ private fun FuturisticLoadingBar(accent: Color, modifier: Modifier) {
 
 @Composable
 private fun CyberLoadingBar(modifier: Modifier) {
-    val segments = 12
+    val segments = 30
     val t = rememberInfiniteTransition(label = "cybBar")
     val p by t.animateFloat(
         initialValue = 0f, targetValue = segments + 1f,
         animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Restart),
         label = "cybP"
     )
+    //deretan balok miring
     Canvas(modifier = modifier.fillMaxWidth().height(28.dp)) {
-        val line = Color(0xFF22E5FF)
-        val w = size.width
-        val h = size.height
-        val sw = 2.dp.toPx()
-        val cut = 6.dp.toPx()
-        //bingkai dengan sudut terpotong
-        val frame = Path().apply {
-            moveTo(cut, sw / 2); lineTo(w - cut, sw / 2); lineTo(w - sw / 2, cut)
-            lineTo(w - sw / 2, h - cut); lineTo(w - cut, h - sw / 2); lineTo(cut, h - sw / 2)
-            lineTo(sw / 2, h - cut); lineTo(sw / 2, cut); close()
-        }
-        drawPath(frame, Color.Black.copy(alpha = 0.8f))
-        drawPath(frame, line, style = Stroke(sw))
-        //segmen balok
-        val padIn = 6.dp.toPx()
-        val gap = 3.dp.toPx()
-        val segW = (w - padIn * 2 - gap * (segments - 1)) / segments
-        val segH = h - padIn * 2
+        val step = size.width / segments
+        val segW = step * 0.68f
+        val skew = step * 0.22f
         val lit = p.toInt().coerceAtMost(segments)
-        for (i in 0 until lit) {
-            drawRect(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF8CF6FF), Color(0xFF00B8D4)),
-                    startY = padIn, endY = padIn + segH
-                ),
-                Offset(padIn + i * (segW + gap), padIn), Size(segW, segH)
-            )
+        for (i in 0 until segments) {
+            val x = i * step
+            val block = Path().apply {
+                moveTo(x + skew, 0f); lineTo(x + skew + segW, 0f)
+                lineTo(x + segW, size.height); lineTo(x, size.height); close()
+            }
+            drawPath(block, if (i < lit) Color(0xFF22E5FF) else Color.White.copy(alpha = 0.14f))
         }
     }
 }

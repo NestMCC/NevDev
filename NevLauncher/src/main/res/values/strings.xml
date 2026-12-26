@@ -787,6 +787,10 @@
     <string name="game_loading_title">LOADING GAME</string>
     <string name="game_loading">The game is running. Waiting for the game screen to appear…</string>
     <!-- Line on the game launching overlay; %s is the name of the version being started -->
+    <string name="game_loading_row_version">VERSION</string>
+    <string name="game_loading_row_loader">LOADER</string>
+    <string name="game_loading_row_status">STATUS</string>
+    <string name="game_loading_waiting">Waiting for Mojang logo…</string>
     <string name="game_loading_version_name">Game Version: %s</string>
     <!-- Line on the game launching overlay; %s is extra info about the version being started -->
     <string name="game_loading_version_info">Game Info: %s</string>
