@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import androidx.compose.foundation.background
 import com.movtery.zalithlauncher.ui.theme.nevTextFieldColors
 import androidx.compose.foundation.BorderStroke
 import com.movtery.zalithlauncher.ui.theme.NevCardBorder
@@ -433,7 +434,9 @@ fun BaseFilterLayout(
     @Composable
     fun Content() {
         Column(
-            modifier = Modifier.backgroundGlass(blur, color, influencedByBackground)
+            modifier = if (com.movtery.zalithlauncher.ui.theme.isLayered()) {
+                Modifier.background(com.movtery.zalithlauncher.ui.theme.panelDepthBrush())
+            } else Modifier.backgroundGlass(blur, color, influencedByBackground)
         ) { content() }
     }
 

@@ -392,8 +392,9 @@ fun nevTextFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.
     focusedBorderColor = NevRed.OutlineBright,
     unfocusedBorderColor = NevRed.Outline,
     cursorColor = NevRed.GradientEnd,
-    focusedContainerColor = NevRed.Panel,
-    unfocusedContainerColor = NevRed.Panel
+    //gaya berlapis: kolom isian setingkat dengan panel/kartu
+    focusedContainerColor = if (isLayered()) MaterialTheme.colorScheme.surfaceContainerLow else NevRed.Panel,
+    unfocusedContainerColor = if (isLayered()) MaterialTheme.colorScheme.surfaceContainerLow else NevRed.Panel
 )
 
 /** Border gradasi merah menyala untuk kartu. */

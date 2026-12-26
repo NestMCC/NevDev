@@ -332,7 +332,10 @@ private fun PageController(
     ) {
         Row(
             modifier = Modifier
-                .backgroundGlass(blur, color, influencedByBackground)
+                .then(
+                    if (com.movtery.zalithlauncher.ui.theme.isLayered()) Modifier.background(com.movtery.zalithlauncher.ui.theme.panelDepthBrush())
+                    else Modifier.backgroundGlass(blur, color, influencedByBackground)
+                )
                 .padding(all = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -906,7 +909,10 @@ fun ResultProjectWideCard(
         )
     ) {
         Box(
-            modifier = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) Modifier.background(NevRed.PanelDeep) else Modifier.background(
+            //Default/Futuristik/Cyber: isi kartu sama dengan panel lain
+            modifier = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) Modifier.background(NevRed.PanelDeep)
+            else if (com.movtery.zalithlauncher.ui.theme.isLayered()) Modifier.background(com.movtery.zalithlauncher.ui.theme.panelDepthBrush())
+            else Modifier.background(
                 androidx.compose.ui.graphics.Brush.verticalGradient(
                     listOf(accent.copy(alpha = 0.28f), NevRed.PanelDeep, NevRed.Panel)
                 )

@@ -1344,9 +1344,11 @@ private fun CyberVersionsLayout(
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                items(others, key = { it.toString() }) { version ->
+                                items(versions, key = { it.toString() }) { version ->
                                     CyberPanel(
                                         modifier = Modifier.fillMaxWidth(),
+                                        //versi aktif tetap ada di daftar, ditandai warna utama
+                                        selected = version == currentVersion,
                                         onClick = { select(version) }
                                     ) {
                                         Row(

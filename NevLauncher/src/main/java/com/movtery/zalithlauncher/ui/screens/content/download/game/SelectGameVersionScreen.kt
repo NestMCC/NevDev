@@ -974,10 +974,10 @@ private fun VersionBrowser(
     }
 
     if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
-        //Default: kartu besar empat kolom, gambar di atas dan nama seri di bawah
+        //Default: kartu gambar di atas dan nama seri di bawah; jumlah kolom mengikuti ukuran launcher
         LazyVerticalGrid(
             modifier = modifier,
-            columns = GridCells.Fixed(4),
+            columns = GridCells.Adaptive(minSize = 250.dp),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
