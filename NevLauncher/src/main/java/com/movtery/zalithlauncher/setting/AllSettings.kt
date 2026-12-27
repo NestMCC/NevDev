@@ -137,7 +137,7 @@ object AllSettings : SettingsRegistry() {
     /**
      * 不检查游戏完整性
      */
-    val skipGameIntegrityCheck = boolSetting("skipGameIntegrityCheck", false)
+    val skipGameIntegrityCheck = boolSetting("skipGameIntegrityCheck", true)
 
     /**
      * 版本自定义信息
@@ -148,7 +148,7 @@ object AllSettings : SettingsRegistry() {
     /**
      * 启动器的Java环境
      */
-    val javaRuntime = stringSetting("javaRuntime", "")
+    val javaRuntime = stringSetting("javaRuntime", "Internal-21")
 
     /**
      * 自动选择Java环境

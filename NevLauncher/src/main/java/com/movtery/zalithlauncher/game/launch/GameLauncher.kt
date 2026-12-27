@@ -340,7 +340,7 @@ class GameLauncher(
                     ModLoader.BABRIC -> 17
                     else -> gameManifest.javaVersion?.majorVersion ?: 8
                 }
-                if (picked.javaVersion == 0 || picked.javaVersion < target) {
+                if (picked.javaVersion == 0 || picked.javaVersion < target || (target <= 8 && picked.javaVersion > 8)) {
                     ComponentInstaller.ensureJre(activity, target)
                     return
                 }
@@ -374,7 +374,9 @@ class GameLauncher(
                 ModLoader.BABRIC -> 17 //Babric 推荐使用 17
                 else -> gameManifest.javaVersion?.majorVersion ?: 8
             }
-            if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+            //versi lama (Java 8) tidak cocok dengan Java baru, jadi ikut Java 8
+            if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion ||
+                (targetJavaVersion <= 8 && pickedRuntime.javaVersion > 8)) {
                 val runtime0 = RuntimesManager.getNearestJreName(targetJavaVersion)
                 if (runtime0 != null) {
                     return runtime0
