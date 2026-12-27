@@ -51,7 +51,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
 import com.movtery.zalithlauncher.ui.theme.Button
-import androidx.compose.material3.DropdownMenu
+import com.movtery.zalithlauncher.ui.theme.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import com.movtery.zalithlauncher.ui.theme.FilledTonalButton
@@ -90,7 +90,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.movtery.zalithlauncher.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

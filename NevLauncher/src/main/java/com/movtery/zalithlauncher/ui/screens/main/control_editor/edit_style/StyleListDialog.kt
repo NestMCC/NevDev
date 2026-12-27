@@ -39,7 +39,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.movtery.zalithlauncher.ui.theme.Button
-import androidx.compose.material3.DropdownMenu
+import com.movtery.zalithlauncher.ui.theme.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.movtery.zalithlauncher.ui.theme.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -58,7 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import com.movtery.zalithlauncher.ui.theme.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.movtery.layer_controller.layout.RendererStyleBox
 import com.movtery.layer_controller.observable.ObservableButtonStyle

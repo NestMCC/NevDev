@@ -73,7 +73,7 @@ fun FmBulkActionsDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
-    ) {
+    ) { com.movtery.zalithlauncher.ui.theme.ScaledDensity {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -129,7 +129,7 @@ fun FmBulkActionsDialog(
                     .background(MaterialTheme.colorScheme.surface)
             )
         }
-    }
+    }}
 }
 
 @Composable

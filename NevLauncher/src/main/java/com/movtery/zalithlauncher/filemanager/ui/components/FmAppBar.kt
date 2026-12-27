@@ -42,7 +42,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
+import com.movtery.zalithlauncher.ui.theme.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -333,7 +333,7 @@ fun FmAppBar(
             }
             if (!moreInline && drawer && menuExpanded) {
                 //Default: menu jadi laci berubin di sisi kanan
-                androidx.compose.ui.window.Dialog(
+                com.movtery.zalithlauncher.ui.theme.Dialog(
                     onDismissRequest = {
                         menuExpanded = false
                         sortExpanded = false

@@ -35,7 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
+import com.movtery.zalithlauncher.ui.theme.AlertDialog
 import com.movtery.zalithlauncher.ui.theme.Button
 import com.movtery.zalithlauncher.ui.theme.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator

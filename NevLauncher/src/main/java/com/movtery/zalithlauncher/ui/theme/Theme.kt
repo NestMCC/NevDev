@@ -1099,6 +1099,7 @@ fun NevLauncherTheme(
         LocalBackgroundViewModel provides backgroundViewModel,
         LocalFestivals provides festivals,
         LocalDensity provides scaledDensity,
+        LocalLauncherDensity provides scaledDensity,
         LocalNevStyle provides nevStyle,
         //warna Polos: kartu rata tanpa gradasi
         LocalNevGradientCards provides (!hero || accentOf(colorTheme)?.second != AccentTone.SOLID),

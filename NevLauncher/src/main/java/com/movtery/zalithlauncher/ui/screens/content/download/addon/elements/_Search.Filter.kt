@@ -395,7 +395,7 @@ private fun <E> SuggestionsText(
             ),
             containerColor = NevRed.PanelDeep,
             border = NevCardBorder
-        ) {
+        ) { com.movtery.zalithlauncher.ui.theme.ScaledDensity {
             suggestions.forEach { item ->
                 DropdownMenuItem(
                     text = {
@@ -413,7 +413,7 @@ private fun <E> SuggestionsText(
                     }
                 )
             }
-        }
+        }}
     }
 }
 

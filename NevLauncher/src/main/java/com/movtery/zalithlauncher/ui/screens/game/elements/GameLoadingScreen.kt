@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.theme.LocalNevStyle
 import com.movtery.zalithlauncher.ui.theme.NevRed
 import com.movtery.zalithlauncher.ui.theme.isBoxy
@@ -92,7 +93,9 @@ fun GameLoadingScreen(
         onClose = onClose
     )
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val unit = minOf(constraints.maxWidth / 1600f, constraints.maxHeight / 720f)
+        //ikut "Ukuran launcher": 65 (bawaan) = seperti rancangan; dibatasi agar tidak terpotong
+        val sizeFactor = (AllSettings.launcherUiScale.state / 65f).coerceIn(0.6f, 1.12f)
+        val unit = minOf(constraints.maxWidth / 1600f, constraints.maxHeight / 720f) * sizeFactor
         CompositionLocalProvider(LocalDensity provides Density(unit, 1f)) {
             Box(modifier = Modifier.fillMaxSize()) {
                 val style = LocalNevStyle.current

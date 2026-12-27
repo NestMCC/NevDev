@@ -22,7 +22,7 @@ import com.movtery.zalithlauncher.ui.components.HeroBlock
 import com.movtery.zalithlauncher.ui.components.HeroButton
 import com.movtery.zalithlauncher.ui.components.HeroHeading
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.material3.DropdownMenu
+import com.movtery.zalithlauncher.ui.theme.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import com.movtery.zalithlauncher.ui.androidText
