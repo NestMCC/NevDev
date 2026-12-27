@@ -89,6 +89,12 @@ import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.CenterMenuSubscreen
+import com.movtery.zalithlauncher.ui.components.CyberCommand
+import com.movtery.zalithlauncher.ui.components.CyberCommandTitle
+import com.movtery.zalithlauncher.ui.components.CyberHexShape
+import com.movtery.zalithlauncher.ui.components.CyberNumberTab
+import com.movtery.zalithlauncher.ui.components.CyberSlantButton
+import com.movtery.zalithlauncher.ui.components.cyberDashLine
 import com.movtery.zalithlauncher.ui.components.IntInputField
 import com.movtery.zalithlauncher.ui.components.MenuListLayout
 import com.movtery.zalithlauncher.ui.components.MenuSliderLayout
@@ -259,114 +265,65 @@ fun GameMenuSubscreen(
                 }
             }
         } else if (cyber) {
-            //Cyber: rail tab vertikal di kiri (logo + judul di puncak), isi di kanan
-            Row(modifier = Modifier.fillMaxSize()) {
-                Column(
+            //Cyber: kepala HUD (heksagon) + strip tab bernomor di atas, isi selebar panel
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
                     modifier = Modifier
-                        .width(150.dp)
-                        .fillMaxHeight()
-                        .background(NevRed.PanelDeep)
-                        .verticalScroll(rememberScrollState())
-                        .padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                        .fillMaxWidth()
+                        .padding(start = 18.dp, end = 14.dp, top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(start = 2.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(width = 40.dp, height = 36.dp)
+                            .background(NevRed.solid(NevRed.SurfaceHigh), CyberHexShape)
+                            .border(1.dp, NevRed.OutlineBright, CyberHexShape),
+                        contentAlignment = Alignment.Center
                     ) {
                         Image(
-                            modifier = Modifier.size(30.dp),
+                            modifier = Modifier.size(22.dp),
                             painter = painterResource(R.drawable.img_nev_logo),
                             contentDescription = null,
                             contentScale = ContentScale.Fit
                         )
-                        Text(
-                            text = "NEV\nSETTING",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp,
-                            color = NevRed.OnPanel
+                    }
+                    Text(
+                        text = "NEV // SETTING",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 3.sp,
+                        color = NevRed.AccentText,
+                        maxLines = 1
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(8.dp)
+                            .cyberDashLine(NevRed.Outline)
+                    )
+                    CyberSlantButton(
+                        text = stringResource(R.string.generic_close),
+                        onClick = closeScreen
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 18.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    menuTabs.forEachIndexed { index, menuTab ->
+                        CyberNumberTab(
+                            number = index + 1,
+                            text = stringResource(menuTab.labelRes),
+                            selected = index == tabIndex,
+                            onClick = { onControlMenuTabChange(index) }
                         )
                     }
-                    menuTabs.forEachIndexed { index, menuTab ->
-                        val selected = index == tabIndex
-                        val tabShape = androidx.compose.foundation.shape.CutCornerShape(topStart = 10.dp, bottomEnd = 10.dp)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(tabShape)
-                                .border(1.dp, if (selected) NevRed.OutlineBright else Color.Transparent, tabShape)
-                                .then(if (selected) Modifier.background(NevRed.solid(NevRed.SurfaceHigh)) else Modifier)
-                                .clickable { onControlMenuTabChange(index) }
-                                .padding(horizontal = 10.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(menuTab.iconSize),
-                                painter = painterResource(menuTab.iconRes),
-                                contentDescription = null,
-                                tint = if (selected) MaterialTheme.colorScheme.primary else NevRed.Muted
-                            )
-                            Text(
-                                text = stringResource(menuTab.labelRes),
-                                maxLines = 1,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) NevRed.OnGradient else NevRed.OnPanel,
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
-                    }
                 }
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
-                )
-                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(menuTabs[tabIndex].labelRes).uppercase(),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 4.sp,
-                                color = NevRed.OnPanel
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 4.dp)
-                                    .width(64.dp)
-                                    .height(2.dp)
-                                    .background(MaterialTheme.colorScheme.primary)
-                            )
-                        }
-                        Spacer(modifier = Modifier.weight(1f))
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(androidx.compose.foundation.shape.CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), androidx.compose.foundation.shape.CircleShape)
-                                .clickable(onClick = closeScreen),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(16.dp),
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                    pager(Modifier.fillMaxWidth().weight(1f))
-                }
+                pager(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp))
             }
         } else {
         //Header: logo N + judul di sebelahnya
@@ -472,6 +429,7 @@ private fun GameActionContent(
     val context = LocalContext.current
     //Cyber dan Hero: isi dikelompokkan dan tombol berpasangan
     val cyber = com.movtery.zalithlauncher.ui.theme.isModern() || com.movtery.zalithlauncher.ui.theme.isBoxy()
+    val hud = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val listState = rememberLazyListState()
     LazyColumn(
         modifier = modifier.lazyScrollWithBar(listState),
@@ -481,7 +439,29 @@ private fun GameActionContent(
     ) {
         if (cyber) item { GameSectionLabel(stringResource(R.string.game_menu_section_actions)) }
         //强制关闭 + 日志输出
-        item {
+        if (hud) item {
+            //Cyber: aksi sebagai daftar perintah bernomor
+            Column(modifier = Modifier.fillMaxWidth()) {
+                CyberCommand(
+                    number = 1,
+                    text = stringResource(R.string.game_button_force_close),
+                    onClick = onForceClose,
+                    danger = true
+                )
+                CyberCommand(
+                    number = 2,
+                    text = stringResource(R.string.game_menu_option_switch_log),
+                    onClick = onSwitchLog
+                )
+                if (enableTerracotta) {
+                    CyberCommand(
+                        number = 3,
+                        text = stringResource(R.string.terracotta_menu),
+                        onClick = onOpenTerracottaMenu
+                    )
+                }
+            }
+        } else item {
             GamePairRow(
                 cyber = cyber,
                 first = { m ->
@@ -506,7 +486,7 @@ private fun GameActionContent(
         }
 
         //如果开启多人联机，则展示这个按钮
-        if (enableTerracotta) {
+        if (enableTerracotta && !hud) {
             item {
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -1449,6 +1429,10 @@ private fun ControlGyroscope(
 private fun GameSectionLabel(text: String) {
     if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
         HeroSectionLabel(text = text)
+        return
+    }
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+        CyberCommandTitle(text = text)
         return
     }
     Text(

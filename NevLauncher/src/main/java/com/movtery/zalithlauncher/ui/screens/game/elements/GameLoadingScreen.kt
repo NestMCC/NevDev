@@ -63,6 +63,16 @@ import kotlin.math.sin
 
 private val CyberCyan = Color(0xFF22E5FF)
 
+/** Ukuran launcher -> pembesaran layar loading: 20=0.45, 65=0.88, 100=1.04, 150=1.17. */
+private fun loadingSizeFactor(uiScale: Int): Float {
+    val points = listOf(20 to 0.45f, 65 to 0.88f, 100 to 1.04f, 150 to 1.17f)
+    val value = uiScale.coerceIn(points.first().first, points.last().first)
+    val i = points.indexOfFirst { value <= it.first }.coerceAtLeast(1)
+    val (x0, y0) = points[i - 1]
+    val (x1, y1) = points[i]
+    return y0 + (y1 - y0) * (value - x0) / (x1 - x0)
+}
+
 private class LoadingInfo(
     val name: String,
     val info: String?,
@@ -93,8 +103,8 @@ fun GameLoadingScreen(
         onClose = onClose
     )
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        //ikut "Ukuran launcher": 65 (bawaan) = seperti rancangan; dibatasi agar tidak terpotong
-        val sizeFactor = (AllSettings.launcherUiScale.state / 65f).coerceIn(0.6f, 1.12f)
+        //ikut "Ukuran launcher" di seluruh rentang 20..150 (1.17 = terbesar yang masih muat)
+        val sizeFactor = loadingSizeFactor(AllSettings.launcherUiScale.state)
         val unit = minOf(constraints.maxWidth / 1600f, constraints.maxHeight / 720f) * sizeFactor
         CompositionLocalProvider(LocalDensity provides Density(unit, 1f)) {
             Box(modifier = Modifier.fillMaxSize()) {
