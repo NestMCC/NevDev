@@ -1884,4 +1884,8 @@
     <string name="terracotta_options">Opsi</string>
     <string name="terracotta_power_off">Mati · ketuk tombol untuk menyalakan</string>
     <string name="terracotta_power_on">Menyala · ketuk tombol untuk mematikan</string>
+    <string name="task_stat_files">File</string>
+    <string name="task_stat_size">Ukuran</string>
+    <string name="task_stat_speed">Kecepatan</string>
+    <string name="task_stat_status">Status</string>
 </resources>

@@ -17,6 +17,8 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
@@ -669,128 +671,219 @@ private fun CyberTaskFlowDialog(
         return
     }
 
-    CyberDialog(onDismissRequest = {}, dismissOnClickOutside = false) {
-        CyberHeader(
-            kicker = stringResource(R.string.download_task_flow_label),
-            title = title,
-            trailing = {
-                Text(
-                    text = "${(animated * 100).toInt()}%",
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = NevRed.AccentText
-                )
-            }
+    //Gaya Default: panel melebar di bawah layar, tiap langkah jadi satu segmen bar
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false
         )
-        //bar bersegmen
-        Row(
-            modifier = Modifier.fillMaxWidth().height(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter
         ) {
-            val segments = 40
-            repeat(segments) { i ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(
-                            if (i < (animated * segments).toInt()) MaterialTheme.colorScheme.primary
-                            else NevRed.SurfaceHigh
-                        )
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            val listState = rememberLazyListState()
-            LaunchedEffect(activeIndex) {
-                if (activeIndex >= 0) listState.animateScrollToItem(activeIndex)
-            }
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                state = listState,
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+            val shape = RoundedCornerShape(32.dp)
+            NevGradientSurface(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .fillMaxWidth()
+                    .then(if (logOutput != null) Modifier.fillMaxHeight(0.9f) else Modifier),
+                shape = shape,
+                color = NevRed.PanelDeep,
+                contentColor = NevRed.OnPanel,
+                shadowElevation = 8.dp
             ) {
-                itemsIndexed(tasks) { index, item ->
-                    val stage = stages.getOrNull(index)?.value ?: TaskStage.PREPARING
-                    CyberPanel(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .alpha(if (stage == TaskStage.PREPARING && index != activeIndex) 0.55f else 1f),
-                        selected = index == activeIndex && !allDone
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                Column(
+                    modifier = Modifier
+                        .then(
+                            if (com.movtery.zalithlauncher.ui.theme.isLayered()) {
+                                Modifier.background(com.movtery.zalithlauncher.ui.theme.panelDepthBrush())
+                            } else Modifier
+                        )
+                        .border(1.dp, NevRed.Outline, shape)
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = when {
-                                    stage == TaskStage.COMPLETED -> "✓"
-                                    index == activeIndex -> "●"
-                                    else -> "○"
-                                },
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            AndroidStringText(
-                                modifier = Modifier.weight(1f),
-                                text = item.title,
-                                style = MaterialTheme.typography.labelLarge,
+                                text = title.uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 2,
+                                color = NevRed.AccentText,
+                                letterSpacing = 3.sp,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Text(
-                                text = "${index + 1} / ${tasks.size}",
-                                style = MaterialTheme.typography.labelSmall
-                            )
+                            if (active != null) {
+                                AndroidStringText(
+                                    text = active.title,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
-                    }
-                }
-            }
-
-            Column(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                CyberPanel(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
                         Text(
-                            text = stringResource(R.string.cyber_task_running),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = NevRed.Muted,
-                            letterSpacing = 2.sp
+                            text = "${(animated * 100).toInt()}%",
+                            style = MaterialTheme.typography.displayMedium,
+                            fontWeight = FontWeight.Black,
+                            color = NevRed.AccentText
                         )
-                        if (active != null) {
-                            key(active.task.id) {
-                                ActiveTaskStatus(task = active.task, allDone = allDone)
+                    }
+
+                    //satu segmen per langkah; nama langkah disembunyikan bila terlalu banyak
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        tasks.forEachIndexed { index, item ->
+                            val stage = stages.getOrNull(index)?.value ?: TaskStage.PREPARING
+                            val value = progresses.getOrNull(index)?.value ?: 0f
+                            val current = index == activeIndex && !allDone
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                val barModifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp)
+                                    .clip(CircleShape)
+                                if (stage == TaskStage.RUNNING && value < 0f) {
+                                    LinearProgressIndicator(
+                                        modifier = barModifier,
+                                        trackColor = NevRed.SurfaceHigh
+                                    )
+                                } else {
+                                    Box(modifier = barModifier.background(NevRed.SurfaceHigh)) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(
+                                                    when (stage) {
+                                                        TaskStage.COMPLETED -> 1f
+                                                        TaskStage.RUNNING -> value.coerceIn(0f, 1f)
+                                                        TaskStage.PREPARING -> 0f
+                                                    }
+                                                )
+                                                .fillMaxHeight()
+                                                .background(MaterialTheme.colorScheme.primary)
+                                        )
+                                    }
+                                }
+                                if (tasks.size <= 8) {
+                                    AndroidStringText(
+                                        modifier = Modifier.alpha(if (current) 1f else 0.55f),
+                                        text = item.title,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     }
+
+                    if (logOutput != null) {
+                        TaskLogCard(
+                            logOutput = logOutput,
+                            modifier = Modifier.weight(1f).fillMaxWidth()
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (active != null) {
+                                key(active.task.id) {
+                                    TaskStatChips(task = active.task)
+                                }
+                            }
+                        }
+                        Button(
+                            modifier = Modifier.width(220.dp),
+                            onClick = onCancel
+                        ) {
+                            MarqueeText(text = stringResource(R.string.generic_cancel))
+                        }
+                    }
                 }
-                if (logOutput != null) {
-                    TaskLogCard(
-                        logOutput = logOutput,
-                        modifier = Modifier.weight(1f).fillMaxWidth()
-                    )
-                } else {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-                CyberButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.generic_cancel),
-                    icon = R.drawable.ic_close,
-                    onClick = onCancel
+            }
+        }
+    }
+}
+
+/** Kotak angka (file, ukuran, kecepatan) untuk langkah yang sedang berjalan. */
+@Composable
+private fun RowScope.TaskStatChips(task: Task) {
+    val stage by task.stage.collectAsStateWithLifecycle()
+    val message by task.message.collectAsStateWithLifecycle()
+    val rate by task.rateBytesPerSec.collectAsStateWithLifecycle()
+    if (stage != TaskStage.RUNNING) return
+
+    message?.let { current ->
+        //pesan unduhan berisi: file selesai, total file, ukuran selesai, total ukuran
+        val args = (current as? com.movtery.zalithlauncher.ui.AndroidStringText.StringRes)?.args
+        if (args != null && args.size == 4) {
+            TaskStatChip(stringResource(R.string.task_stat_files)) {
+                TaskStatValue("${args[0]} / ${args[1]}")
+            }
+            TaskStatChip(stringResource(R.string.task_stat_size)) {
+                TaskStatValue("${args[2]} / ${args[3]}")
+            }
+        } else {
+            TaskStatChip(stringResource(R.string.task_stat_status), Modifier.weight(1f, fill = false)) {
+                AndroidStringText(
+                    text = current,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
     }
+    rate?.let { bytes ->
+        TaskStatChip(stringResource(R.string.task_stat_speed)) {
+            TaskStatValue("${formatFileSize(bytes)}/s")
+        }
+    }
+}
+
+@Composable
+private fun TaskStatChip(
+    label: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(NevRed.SurfaceHigh)
+            .border(1.dp, NevRed.Outline, shape)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = NevRed.Muted)
+        content()
+    }
+}
+
+@Composable
+private fun TaskStatValue(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.ExtraBold,
+        maxLines = 1
+    )
 }
 
 /** Jendela proses khas Cyber: cincin persen di kiri, garis waktu langkah di kanan. */

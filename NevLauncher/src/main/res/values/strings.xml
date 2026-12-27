@@ -3492,4 +3492,8 @@
     <string name="terracotta_options">Options</string>
     <string name="terracotta_power_off">Off · tap the button to turn it on</string>
     <string name="terracotta_power_on">On · tap the button to turn it off</string>
+    <string name="task_stat_files">Files</string>
+    <string name="task_stat_size">Size</string>
+    <string name="task_stat_speed">Speed</string>
+    <string name="task_stat_status">Status</string>
 </resources>
