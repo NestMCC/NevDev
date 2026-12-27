@@ -26,6 +26,7 @@ import com.movtery.zalithlauncher.ui.components.HeroBlock
 import com.movtery.zalithlauncher.ui.components.HeroButton
 import androidx.compose.material3.Switch
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import com.movtery.zalithlauncher.ui.theme.CircleShape
 import com.movtery.zalithlauncher.ui.theme.nevShape
