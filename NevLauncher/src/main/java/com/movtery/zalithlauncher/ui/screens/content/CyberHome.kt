@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
+import com.movtery.zalithlauncher.ui.theme.NevRed
 import com.movtery.zalithlauncher.ui.theme.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -97,7 +98,8 @@ fun CyberHome(
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val primary = MaterialTheme.colorScheme.primary
     val chipShape = CutCornerShape(topStart = 10.dp, bottomEnd = 10.dp)
-    val glass = Color(0xFF05080F).copy(alpha = 0.62f)
+    //solid agar semua tombol menu sewarna, tidak ikut gambar di belakangnya
+    val glass = NevRed.PanelDeep.copy(alpha = 1f)
     val neon = BorderStroke(1.dp, primary.copy(alpha = 0.75f))
 
     val items = listOfNotNull(
