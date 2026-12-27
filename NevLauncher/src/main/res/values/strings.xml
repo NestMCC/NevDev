@@ -3488,4 +3488,8 @@
     <string name="crash_hint_share">Send the log file</string>
     <string name="crash_hint_restart">Open the launcher again</string>
     <string name="crash_hint_exit">Close this screen</string>
+    <string name="settings_panel_resolution">Resolution</string>
+    <string name="terracotta_options">Options</string>
+    <string name="terracotta_power_off">Off · tap the button to turn it on</string>
+    <string name="terracotta_power_on">On · tap the button to turn it off</string>
 </resources>

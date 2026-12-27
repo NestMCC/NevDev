@@ -1880,4 +1880,8 @@
     <string name="crash_hint_share">Kirim berkas log</string>
     <string name="crash_hint_restart">Buka launcher lagi</string>
     <string name="crash_hint_exit">Tutup layar ini</string>
+    <string name="settings_panel_resolution">Resolusi</string>
+    <string name="terracotta_options">Opsi</string>
+    <string name="terracotta_power_off">Mati · ketuk tombol untuk menyalakan</string>
+    <string name="terracotta_power_on">Menyala · ketuk tombol untuk mematikan</string>
 </resources>

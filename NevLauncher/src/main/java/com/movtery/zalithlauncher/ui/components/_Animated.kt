@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.layout.Layout
@@ -256,13 +261,31 @@ fun AnimatedColumn(
  */
 @Composable
 private fun TwoColumnsLayout(content: @Composable () -> Unit) {
+    //Futuristik: tiap kolom diberi panel di belakangnya
+    val panels = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic
+    val fill = com.movtery.zalithlauncher.ui.theme.NevRed.PanelDeep.copy(alpha = 0.85f)
+    val line = com.movtery.zalithlauncher.ui.theme.NevRed.Outline
     Layout(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().drawBehind {
+            if (panels) {
+                val gap = 12.dp.toPx()
+                val columns = if (size.width >= 600.dp.toPx()) 2 else 1
+                val width = (size.width - gap * (columns - 1)) / columns
+                val corner = CornerRadius(28.dp.toPx())
+                repeat(columns) { column ->
+                    val topLeft = Offset(column * (width + gap), 0f)
+                    drawRoundRect(fill, topLeft, Size(width, size.height), corner)
+                    drawRoundRect(line, topLeft, Size(width, size.height), corner, style = Stroke(1.dp.toPx()))
+                }
+            }
+        },
         content = content
     ) { measurables, constraints ->
         val gap = 12.dp.roundToPx()
+        val inset = if (panels) 10.dp.roundToPx() else 0
         val columns = if (constraints.maxWidth >= 600.dp.roundToPx()) 2 else 1
-        val width = (constraints.maxWidth - gap * (columns - 1)) / columns
+        val column0 = (constraints.maxWidth - gap * (columns - 1)) / columns
+        val width = column0 - inset * 2
         val heights = IntArray(columns)
         var shown = 0
         val positions = measurables.map { measurable ->
@@ -272,9 +295,9 @@ private fun TwoColumnsLayout(content: @Composable () -> Unit) {
             val column = shown++ % columns
             val y = if (heights[column] == 0) 0 else heights[column] + gap
             heights[column] = y + placeable.height
-            Triple(placeable, column * (width + gap), y)
+            Triple(placeable, column * (column0 + gap) + inset, y + inset)
         }
-        layout(constraints.maxWidth, heights.max()) {
+        layout(constraints.maxWidth, heights.max() + inset * 2) {
             positions.forEach { (placeable, x, y) -> placeable.placeRelative(x, y) }
         }
     }

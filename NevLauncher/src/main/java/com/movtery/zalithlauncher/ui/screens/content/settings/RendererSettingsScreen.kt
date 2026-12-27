@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.AnimatedColumnScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -97,14 +102,7 @@ fun RendererSettingsScreen(
         Triple(key, mainScreenKey, false),
         Triple(NormalNavKey.Settings.Renderer, settingsScreenKey, false)
     ) { isVisible ->
-        AnimatedColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScrollWithBar(state = rememberScrollState())
-                .padding(all = 12.dp),
-            isVisible = isVisible,
-            twoColumns = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.let { it.cyber || it.futuristic }
-        ) {
+        val rendererCards: @Composable AnimatedColumnScope.() -> Unit = {
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
@@ -245,7 +243,9 @@ fun RendererSettingsScreen(
                     )
                 }
             }
+        }
 
+        val resolutionCards: @Composable AnimatedColumnScope.() -> Unit = {
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
@@ -323,7 +323,9 @@ fun RendererSettingsScreen(
                     )
                 }
             }
+        }
 
+        val performanceCards: @Composable AnimatedColumnScope.() -> Unit = {
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
@@ -393,6 +395,41 @@ fun RendererSettingsScreen(
                     )
                 }
             }
+        }
+
+        if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+            //Futuristik: dua panel berjudul, masing-masing bisa digulir
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FutSettingsPanel(
+                    title = stringResource(R.string.settings_tab_renderer),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    isVisible = isVisible
+                ) {
+                    rendererCards()
+                    performanceCards()
+                }
+                FutSettingsPanel(
+                    title = stringResource(R.string.settings_panel_resolution),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    isVisible = isVisible
+                ) {
+                    resolutionCards()
+                }
+            }
+        } else AnimatedColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScrollWithBar(state = rememberScrollState())
+                .padding(all = 12.dp),
+            isVisible = isVisible,
+            twoColumns = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+        ) {
+            rendererCards()
+            resolutionCards()
+            performanceCards()
         }
     }
 }
@@ -485,5 +522,31 @@ private fun CustomResolutionSettingsCard(
                 )
             }
         }
+    }
+}
+/** Panel berjudul gaya Futuristik berisi kartu pengaturan. */
+@Composable
+private fun FutSettingsPanel(
+    title: String,
+    isVisible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable AnimatedColumnScope.() -> Unit
+) {
+    BackgroundCard(modifier = modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)) {
+        Text(
+            modifier = Modifier.padding(start = 20.dp, top = 14.dp),
+            text = title.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            letterSpacing = 3.sp
+        )
+        AnimatedColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScrollWithBar(state = rememberScrollState())
+                .padding(all = 12.dp),
+            isVisible = isVisible,
+            content = content
+        )
     }
 }

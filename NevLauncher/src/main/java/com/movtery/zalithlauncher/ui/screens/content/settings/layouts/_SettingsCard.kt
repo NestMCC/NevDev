@@ -169,6 +169,8 @@ fun rememberSettingsCardShape(
     val style = LocalNevStyle.current
     val outer = outerShape * style.cardOuterScale
     val inner = innerShape * style.cardInnerScale
+    //Futuristik: tiap baris berdiri sendiri berbentuk kapsul
+    if (style.futuristic) return RoundedCornerShape(36.dp)
     return remember(position, outer, inner) {
         when (position) {
             CardPosition.Top -> RoundedCornerShape(

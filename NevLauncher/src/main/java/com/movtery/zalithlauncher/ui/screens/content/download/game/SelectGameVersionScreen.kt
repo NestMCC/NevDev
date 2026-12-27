@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
+import com.movtery.zalithlauncher.ui.components.FutButton
+import com.movtery.zalithlauncher.ui.components.FutBar
 import androidx.compose.runtime.key
 import com.movtery.zalithlauncher.ui.components.IconTint
 import com.movtery.zalithlauncher.ui.components.CyberButton
@@ -392,6 +394,10 @@ private fun VersionHeader(
     itemContentColor: Color,
     onRefreshClick: () -> Unit = {}
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        FuturisticVersionHeader(modifier, versionFilter, onVersionFilterChange, onRefreshClick)
+        return
+    }
     Column(modifier = modifier.padding(top = 10.dp)) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
             Row(
@@ -2285,7 +2291,80 @@ private fun FuturisticSeriesCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (featured) {
+                    FutButton(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        text = stringResource(R.string.generic_view) + " ›",
+                        primary = true,
+                        onClick = onClick
+                    )
+                }
             }
         }
+    }
+}
+
+/** Futuristik: filter jenis versi, kolom cari, dan segarkan dalam satu bilah kapsul. */
+@Composable
+private fun FuturisticVersionHeader(
+    modifier: Modifier,
+    versionFilter: VersionFilter,
+    onVersionFilterChange: (VersionFilter) -> Unit,
+    onRefreshClick: () -> Unit
+) {
+    FutBar(modifier = modifier.padding(top = 8.dp)) {
+        Row(
+            modifier = Modifier.weight(1.4f).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FutButton(
+                text = stringResource(R.string.download_game_type_release),
+                primary = versionFilter.release,
+                onClick = { onVersionFilterChange(versionFilter.copy(release = !versionFilter.release)) }
+            )
+            FutButton(
+                text = stringResource(R.string.download_game_type_snapshot),
+                primary = versionFilter.snapshot,
+                onClick = { onVersionFilterChange(versionFilter.copy(snapshot = !versionFilter.snapshot)) }
+            )
+            FutButton(
+                text = stringResource(R.string.download_game_type_april_fools),
+                primary = versionFilter.aprilFools,
+                onClick = { onVersionFilterChange(versionFilter.copy(aprilFools = !versionFilter.aprilFools)) }
+            )
+            FutButton(
+                text = stringResource(R.string.download_game_type_old),
+                primary = versionFilter.old,
+                onClick = { onVersionFilterChange(versionFilter.copy(old = !versionFilter.old)) }
+            )
+        }
+        SimpleTextInputField(
+            modifier = Modifier
+                .weight(1f)
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                    androidx.compose.foundation.shape.RoundedCornerShape(50)
+                ),
+            value = versionFilter.id,
+            onValueChange = { onVersionFilterChange(versionFilter.copy(id = it)) },
+            color = Color.Transparent,
+            influencedByBackground = false,
+            contentColor = onCardColor(),
+            contextPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            singleLine = true,
+            hint = {
+                Text(
+                    text = stringResource(R.string.generic_search),
+                    style = TextStyle(color = onCardColor()).copy(fontSize = 14.sp)
+                )
+            }
+        )
+        FutButton(
+            text = null,
+            icon = R.drawable.ic_refresh,
+            description = stringResource(R.string.generic_refresh),
+            onClick = onRefreshClick
+        )
     }
 }

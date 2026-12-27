@@ -9,7 +9,8 @@
 
 package com.movtery.zalithlauncher.ui.components
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -49,7 +50,8 @@ fun FutButton(
     description: String? = null,
     primary: Boolean = false,
     enabled: Boolean = true,
-    danger: Boolean = false
+    danger: Boolean = false,
+    flat: Boolean = false
 ) {
     val accent = MaterialTheme.colorScheme.primary
     Surface(
@@ -63,7 +65,7 @@ fun FutButton(
             danger -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.onSurface
         },
-        border = BorderStroke(1.dp, accent.copy(alpha = if (primary) 1f else 0.7f))
+        border = if (flat && !primary) null else BorderStroke(1.dp, accent.copy(alpha = if (primary) 1f else 0.7f))
     ) {
         Row(
             modifier = Modifier
@@ -134,19 +136,24 @@ fun FutTabDock(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    BackgroundCard(
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center
+        shape = RoundedCornerShape(50)
     ) {
-        BackgroundCard(shape = RoundedCornerShape(50)) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(6.dp)) {
+            val full = maxWidth
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .widthIn(min = full),
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 labels.forEachIndexed { index, label ->
                     FutButton(
+                        modifier = Modifier.padding(horizontal = 2.dp),
                         text = label,
                         primary = index == selectedIndex,
+                        flat = true,
                         onClick = { onSelect(index) }
                     )
                 }

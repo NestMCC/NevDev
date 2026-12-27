@@ -1093,56 +1093,92 @@ private fun FuturisticMultiplayer(
         AnimatedItem { ctx ->
             TutorialMenu(
                 modifier = Modifier
-                    .weight(1.1f)
+                    .weight(1.2f)
                     .animated(ctx, from = AnimatedDirection.Left)
             )
         }
         AnimatedItem { ctx ->
-            Column(
+            androidx.compose.foundation.layout.BoxWithConstraints(
                 modifier = Modifier
-                    .weight(0.9f)
+                    .weight(1f)
                     .fillMaxHeight()
                     .animated(ctx, from = AnimatedDirection.Bottom)
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val accent = MaterialTheme.colorScheme.primary
-                Box(
-                    modifier = Modifier
-                        .size(120.dp)
-                        .clip(CircleShape)
-                        .background(if (enabled) accent else Color.Transparent)
-                        .border(4.dp, accent, CircleShape)
-                        .clickable(onClick = toggle),
-                    contentAlignment = Alignment.Center
+                val onColor = MaterialTheme.colorScheme.onPrimary
+                val offColor = MaterialTheme.colorScheme.onSurface
+                val button = minOf(maxWidth * 0.55f, maxHeight * 0.36f)
+                val ringsHeight = maxHeight * 0.16f
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(button)
+                            .clip(CircleShape)
+                            .background(if (enabled) accent else Color.Transparent)
+                            .border(6.dp, accent, CircleShape)
+                            .clickable(onClick = toggle),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        //lambang daya
+                        androidx.compose.foundation.Canvas(modifier = Modifier.size(button * 0.4f)) {
+                            val color = if (enabled) onColor else offColor
+                            val width = size.minDimension * 0.1f
+                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                                width = width,
+                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                            )
+                            drawArc(color, startAngle = -60f, sweepAngle = 300f, useCenter = false, style = stroke)
+                            drawLine(
+                                color = color,
+                                start = androidx.compose.ui.geometry.Offset(size.width / 2f, -width / 2f),
+                                end = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.45f),
+                                strokeWidth = width,
+                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                            )
+                        }
+                    }
+                    FutRings(modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(ringsHeight))
                     Text(
-                        text = if (enabled) "ON" else "OFF",
+                        modifier = Modifier.padding(top = 12.dp),
+                        text = stringResource(R.string.terracotta_enable),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Black,
-                        color = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Text(
+                        text = stringResource(if (enabled) R.string.terracotta_power_on else R.string.terracotta_power_off),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
-                FutRings(modifier = Modifier.fillMaxWidth().height(60.dp))
-                Text(
-                    text = stringResource(R.string.terracotta_enable),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
             }
         }
         AnimatedItem { ctx ->
-            Column(
+            BackgroundCard(
                 modifier = Modifier
                     .weight(0.9f)
+                    .fillMaxHeight()
                     .animated(ctx, from = AnimatedDirection.Right)
-                    .verticalScroll(rememberScrollState())
                     .padding(vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                shape = MaterialTheme.shapes.extraLarge
             ) {
+              Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+              ) {
+                Text(
+                    text = stringResource(R.string.terracotta_options).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 3.sp
+                )
                 SwitchSettingsCard(
                     modifier = Modifier.fillMaxWidth(),
                     position = CardPosition.Single,
@@ -1179,6 +1215,7 @@ private fun FuturisticMultiplayer(
                         eventViewModel.sendEvent(EventViewModel.Event.OpenLink(URL_EASYTIER))
                     }
                 )
+              }
             }
         }
     }
