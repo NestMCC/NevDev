@@ -106,6 +106,8 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedDirection
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.FutButton
+import com.movtery.zalithlauncher.ui.components.FutRings
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.PetModelView
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
@@ -266,7 +268,9 @@ private fun AccountManageContent(
     operationUiState: AccountManageViewModel.OperationUiState,
     actions: AccountActions,
 ) {
-    if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+    if (LocalNevStyle.current.futuristic) {
+        FuturisticAccountContent(isVisible, profileUiState, operationUiState, actions)
+    } else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
         HeroAccountContent(isVisible, profileUiState, operationUiState, actions)
     } else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
         NevAccountContent(isVisible, profileUiState, operationUiState, actions)
@@ -459,6 +463,183 @@ private fun ActionsLayout(
                 color = NevRed.OnPanel.copy(alpha = if (canWardrobe) 1f else 0.4f),
                 maxLines = 1
             )
+        }
+    }
+}
+
+/** Daftar Akun gaya Futuristik: akun aktif di kiri, skin di panggung, daftar akun di kanan. */
+@Composable
+private fun FuturisticAccountContent(
+    isVisible: Boolean,
+    profileUiState: AccountManageViewModel.ProfileUiState,
+    operationUiState: AccountManageViewModel.OperationUiState,
+    actions: AccountActions
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val context = LocalContext.current
+    val accounts = profileUiState.accounts
+    val currentAccount = profileUiState.currentAccount
+
+    AccountOperation(operationUiState.accountOp, actions)
+    AccountSkinOperation(
+        accountSkinOperation = operationUiState.accountSkinOp,
+        skinDialogState = operationUiState.accountSkinDialogState,
+        accountCapes = profileUiState.accountCapeOpMap,
+        actions = actions
+    )
+
+    val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
+    val armModel = currentAccount?.skinModelType?.toArmModel()
+    val skinStamp = currentAccount?.getSkinFile()?.lastModified()
+    val capeStamp = currentAccount?.getCapeFile()?.lastModified()
+    val skinBytes by produceState<ByteArray?>(null, currentAccount, refreshWardrobe, skinStamp, armModel) {
+        value = withContext(Dispatchers.IO) {
+            currentAccount?.getSkinFile()?.takeIf { it.exists() }?.inputStream()?.use { it.readBytes() }
+        }
+    }
+    val capeBytes by produceState<ByteArray?>(null, currentAccount, refreshWardrobe, capeStamp) {
+        value = withContext(Dispatchers.IO) {
+            currentAccount?.getCapeFile()?.takeIf { it.exists() }?.inputStream()?.use { it.readBytes() }
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animated(ctx),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        BackgroundCard(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_cyber_active_profile),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 2.sp
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        currentAccount?.let { PlayerFace(account = it, avatarSize = 40.dp) }
+                        Column {
+                            Text(
+                                text = currentAccount?.username ?: stringResource(R.string.account_no_account),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            currentAccount?.let {
+                                Text(
+                                    text = getAccountTypeName(it),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+                FutButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.account_add_new_account),
+                    icon = R.drawable.ic_add,
+                    primary = true,
+                    onClick = {
+                        actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+                    }
+                )
+                FutButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.account_wardrobe),
+                    icon = R.drawable.ic_checkroom,
+                    enabled = currentAccount != null &&
+                            currentAccount.isSkinChangeAllowed() && !currentAccount.isAuthServerAccount(),
+                    onClick = {
+                        currentAccount?.let {
+                            actions.onIntent(
+                                AccountManageIntent.UpdateAccountSkinOp(AccountSkinOperation.ChangeSkin(it))
+                            )
+                        }
+                    }
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier.weight(1.1f).fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                FutRings(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(80.dp)
+                )
+                PetModelView(
+                    modifier = Modifier.fillMaxSize().padding(bottom = 24.dp),
+                    skin = skinBytes,
+                    cape = capeBytes,
+                    arm = armModel,
+                    yaw = Math.toRadians(35.0).toFloat()
+                )
+            }
+            Text(
+                text = currentAccount?.username ?: stringResource(R.string.account_no_account),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        BackgroundCard(
+            modifier = Modifier.weight(1.6f).fillMaxHeight(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    Text(
+                        text = stringResource(R.string.account_cyber_list_title) + " · " + accounts.size,
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 2.sp
+                    )
+                }
+                items(accounts, key = { it.uniqueUUID }) { account ->
+                    AccountRowCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        currentAccount = currentAccount,
+                        account = account,
+                        onSelected = { AccountsManager.setCurrentAccount(it) },
+                        onRefreshClick = {
+                            actions.onIntent(AccountManageIntent.RefreshAccount(account))
+                        },
+                        onCopyUUID = {
+                            copyText(COPY_LABEL_ACCOUNT_UUID, account.profileId, context, true)
+                        },
+                        onDeleteClick = {
+                            actions.onIntent(
+                                AccountManageIntent.UpdateAccountOp(AccountOperation.Delete(account))
+                            )
+                        }
+                    )
+                }
+            }
         }
     }
 }

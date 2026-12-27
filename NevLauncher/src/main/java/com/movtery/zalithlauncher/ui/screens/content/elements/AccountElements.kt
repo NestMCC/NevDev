@@ -185,6 +185,9 @@ import com.movtery.zalithlauncher.ui.components.ImePanContainer
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.PetModelView
+import com.movtery.zalithlauncher.ui.components.FutRings
+import com.movtery.zalithlauncher.ui.components.FutButton
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.PositionButton
 import com.movtery.zalithlauncher.ui.components.PositionFilledTonalButton
 import com.movtery.zalithlauncher.ui.components.RadioCard
@@ -508,6 +511,14 @@ fun LoginMenuDialog(
     onAddAuthServer: () -> Unit,
     onDeleteAuthServer: (server: AuthServer) -> Unit,
 ) {
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        FuturisticLoginMenu(
+            onDismissRequest, onMicrosoftLogin, onLocalLogin, authServers,
+            onAuthServerLogin, onAddAuthServer, onDeleteAuthServer
+        )
+        return
+    }
+
     if (com.movtery.zalithlauncher.ui.theme.isModern()) {
         CyberLoginMenu(
             onDismissRequest, onMicrosoftLogin, onLocalLogin, authServers,
@@ -1813,7 +1824,68 @@ fun ChangeSkinDialog(
         rightActions()
     }
 
-    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        //Futuristik: skin di atas panggung, aksi berupa kapsul di kiri dan kanan
+        FuturisticDialog(onDismissRequest = onDismissRequest, fillHeight = true) {
+            Text(
+                text = stringResource(R.string.account_wardrobe),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black
+            )
+            Row(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalSkinCapsule provides true) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+                    ) { leftActions() }
+                }
+                Box(modifier = Modifier.weight(0.9f).fillMaxHeight()) {
+                    FutRings(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(70.dp)
+                    )
+                    PetModelView(
+                        modifier = Modifier.fillMaxSize().padding(bottom = 20.dp),
+                        skin = previewSkin,
+                        cape = previewCape,
+                        arm = previewArm,
+                        animation = PetAnimation.Walking,
+                        animationSpeed = 0.8f,
+                        gazeEnabled = false
+                    )
+                }
+                androidx.compose.runtime.CompositionLocalProvider(LocalSkinCapsule provides true) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+                    ) { rightActions() }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FutButton(
+                    modifier = Modifier.width(160.dp),
+                    text = stringResource(R.string.generic_cancel),
+                    onClick = onDismissRequest
+                )
+                FutButton(
+                    modifier = Modifier.width(220.dp),
+                    text = stringResource(R.string.generic_confirm),
+                    icon = R.drawable.ic_check,
+                    primary = true,
+                    enabled = skinState != ChangeSkin.None || capeState != ChangeCape.None,
+                    onClick = {
+                        applyChanges()
+                        onDismissRequest()
+                    }
+                )
+            }
+        }
+    } else if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
         //Cyber: skin seperti hologram di tengah, aksi sebagai simpul di kiri dan kanan
         CyberDialog(onDismissRequest = onDismissRequest) {
             CyberHeader(
@@ -2609,6 +2681,10 @@ private fun SkinActionRow(
     number: Int = 0
 ) {
     val accent = NevRed.GradientStart
+    if (LocalSkinCapsule.current) {
+        FuturisticSkinCapsule(title, icon, onClick, enabled)
+        return
+    }
     val side = LocalSkinNodeSide.current
     if (side != null) {
         CyberSkinNode(side, number, title, icon, onClick, enabled)
@@ -3096,6 +3172,197 @@ private fun NevCapeDialog(
                     density = density,
                     onClick = { picked = cape }
                 )
+            }
+        }
+    }
+}
+
+/** true = aksi lemari digambar sebagai kapsul (gaya Futuristik). */
+private val LocalSkinCapsule = androidx.compose.runtime.compositionLocalOf { false }
+
+@Composable
+private fun FuturisticSkinCapsule(
+    title: String,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+    enabled: Boolean
+) {
+    BackgroundCard(
+        modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.4f),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        onClick = onClick,
+        enabled = enabled
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onPrimary
+                ) { icon() }
+            }
+            Text(
+                modifier = Modifier.weight(1f),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** Jendela gaya Futuristik: panel besar bersudut bulat di tengah layar. */
+@Composable
+private fun FuturisticDialog(
+    onDismissRequest: () -> Unit,
+    fillHeight: Boolean,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        BackgroundCard(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(0.82f)
+                .heightIn(max = rememberDialogMaxHeight())
+                .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier),
+            influencedByBackground = false,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .then(if (fillHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content
+            )
+        }
+    }
+}
+
+/** Tambah akun gaya Futuristik: kartu tegak bersudut bulat. */
+@Composable
+private fun FuturisticLoginMenu(
+    onDismissRequest: () -> Unit,
+    onMicrosoftLogin: () -> Unit,
+    onLocalLogin: () -> Unit,
+    authServers: List<AuthServer>,
+    onAuthServerLogin: (server: AuthServer) -> Unit,
+    onAddAuthServer: () -> Unit,
+    onDeleteAuthServer: (server: AuthServer) -> Unit,
+) {
+    FuturisticDialog(onDismissRequest = onDismissRequest, fillHeight = false) {
+        Text(
+            text = stringResource(R.string.account_add_new_account),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Black
+        )
+        val login: (() -> Unit) -> () -> Unit = { action ->
+            {
+                action()
+                onDismissRequest()
+            }
+        }
+        BoxWithConstraints(modifier = Modifier.weight(1f, fill = false).fillMaxWidth()) {
+            val width = maxOf(130.dp, (maxWidth - 30.dp) / 4)
+            val card = Modifier.width(width).height(minOf(190.dp, maxHeight))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                FuturisticLoginCard(card, stringResource(R.string.account_type_microsoft), R.drawable.ic_login, login(onMicrosoftLogin), highlight = true)
+                FuturisticLoginCard(card, ElyBy.NAME, R.drawable.ic_login, login { onAuthServerLogin(ElyBy.server) })
+                FuturisticLoginCard(card, stringResource(R.string.account_type_local), R.drawable.ic_login, login(onLocalLogin))
+                authServers.filterNot { ElyBy.isElyBy(it) }.forEach { server ->
+                    FuturisticLoginCard(
+                        modifier = card,
+                        title = server.serverName,
+                        icon = R.drawable.ic_login,
+                        onClick = login { onAuthServerLogin(server) },
+                        onDelete = { onDeleteAuthServer(server) }
+                    )
+                }
+                FuturisticLoginCard(card, stringResource(R.string.account_add_new_server_button), R.drawable.ic_add, login(onAddAuthServer))
+            }
+        }
+        FutButton(
+            modifier = Modifier.width(220.dp),
+            text = stringResource(R.string.generic_close),
+            primary = true,
+            onClick = onDismissRequest
+        )
+    }
+}
+
+@Composable
+private fun FuturisticLoginCard(
+    modifier: Modifier,
+    title: String,
+    icon: Int,
+    onClick: () -> Unit,
+    highlight: Boolean = false,
+    onDelete: (() -> Unit)? = null
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    BackgroundCard(
+        modifier = modifier,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        onClick = onClick
+    ) {
+        Box(modifier = Modifier.fillMaxSize().padding(10.dp)) {
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .background(
+                            if (highlight) accent else accent.copy(alpha = 0.18f),
+                            androidx.compose.foundation.shape.CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(28.dp),
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        tint = if (highlight) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (onDelete != null) {
+                IconButton(
+                    modifier = Modifier.align(Alignment.BottomCenter).size(36.dp),
+                    onClick = onDelete
+                ) {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = painterResource(R.drawable.ic_delete_outlined),
+                        contentDescription = stringResource(R.string.generic_delete)
+                    )
+                }
             }
         }
     }
