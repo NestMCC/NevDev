@@ -47,7 +47,7 @@ object NevRed {
         @Composable get() = MaterialTheme.colorScheme.onPrimary
     /** Warna aksen untuk teks/ikon di latar gelap (pada Gelap-Terang warna utama terlalu gelap untuk teks). */
     val AccentText: Color
-        @Composable get() = if (isDeepTone() || (isLayered() && accentOf(activeColorTheme()) != null)) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+        @Composable get() = if (isDeepTone() || ((isLayered() || isBoxy()) && accentOf(activeColorTheme()) != null)) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
     val Panel: Color
         @Composable get() = glass(MaterialTheme.colorScheme.surfaceContainer, 0.08f)
     val PanelDeep: Color
@@ -417,7 +417,12 @@ val NevCardBorder: BorderStroke
         BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
     } else if (isBoxy()) {
         //Hero: blok polos, garis tepi tipis dan samar
-        BorderStroke(1.dp, NevRed.Outline.copy(alpha = 0.6f))
+        //pada 7 warna garisnya mengikuti warna pilihan
+        BorderStroke(
+            1.dp,
+            if (accentOf(activeColorTheme()) != null) MaterialTheme.colorScheme.outline
+            else NevRed.Outline.copy(alpha = 0.6f)
+        )
     } else if (isNevDesign()) {
         //Default: kilau tipis di tepi atas, meredup ke bawah
         BorderStroke(1.dp, topHighlight())
@@ -467,15 +472,9 @@ val NevCardBase: Color
 
 /** Isi kartu gradasi: bagian atas berpendar warna aksen lalu memudar ke gelap (sama dengan kartu daftar mod/versi). */
 val NevCardFill: Brush
-    @Composable get() = if (isBoxy() && accentOf(activeColorTheme())?.second == AccentTone.DEEP) {
-        //gradasi Gelap-Terang: warna pilihan di atas memudar ke versi gelap warna yang sama di bawah (tanpa hitam, mis. merah -> merah gelap)
-        val base = Color(accentOf(activeColorTheme())!!.first.base)
-        Brush.verticalGradient(
-            listOf(
-                base,
-                androidx.compose.ui.graphics.lerp(Color.Black, base, 0.40f)
-            )
-        )
+    @Composable get() = if (isBoxy()) {
+        //Hero: blok rata satu warna, tanpa gradasi
+        NevRed.solid(NevRed.PanelDeep)
     } else if (isNevDesign() || ((LocalNevStyle.current.futuristic || LocalNevStyle.current.cyber) && accentOf(activeColorTheme()) != null)) {
         panelDepthBrush()
     } else if (LocalNevStyle.current.liquid) {
@@ -981,10 +980,10 @@ fun Color.glassAlpha(alpha: Float): Color =
     if (LocalNevStyle.current.liquid) copy(alpha = minOf(this.alpha, alpha))
     else if (isSolidTone()) copy(alpha = 1f) else copy(alpha = alpha)
 
-/** true: warna "Polos" dipilih, semua permukaan harus solid satu warna (tanpa bening dan tanpa hitam). */
+/** true: warna "Polos" (atau warna apa pun dari 7 warna di gaya Hero) dipilih, semua permukaan harus solid satu warna (tanpa bening dan tanpa hitam). */
 @Composable
 fun isSolidTone(): Boolean =
-    accentOf(activeColorTheme())?.second == AccentTone.SOLID
+    accentOf(activeColorTheme())?.let { it.second == AccentTone.SOLID || isBoxy() } == true
 
 /** Warna gradasi Gelap-Terang sedang dipakai. */
 @Composable

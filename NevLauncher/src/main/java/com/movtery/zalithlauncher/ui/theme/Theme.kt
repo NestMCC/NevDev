@@ -697,41 +697,41 @@ private val cyberLight = lightColorScheme(
 )
 
 private val heroDark = darkColorScheme(
-    primary = Color(0xFFFFFFFF),
-    onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFF2B2B2B),
+    primary = Color(0xFFF4F6FA),
+    onPrimary = Color(0xFF0B0C0F),
+    primaryContainer = Color(0xFF2A2E36),
     onPrimaryContainer = Color(0xFFFFFFFF),
     secondary = Color(0xFFD9D9D9),
     onSecondary = Color(0xFF000000),
-    secondaryContainer = Color(0xFF3A3A3A),
+    secondaryContainer = Color(0xFF363B45),
     onSecondaryContainer = Color(0xFFFFFFFF),
     tertiary = Color(0xFFB8B8B8),
     onTertiary = Color(0xFF000000),
-    tertiaryContainer = Color(0xFF333333),
+    tertiaryContainer = Color(0xFF30343D),
     onTertiaryContainer = Color(0xFFF2F2F2),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF000000),
+    background = Color(0xFF0B0C0F),
     onBackground = Color(0xFFFFFFFF),
-    surface = Color(0xFF0A0A0A),
+    surface = Color(0xFF0B0C0F),
     onSurface = Color(0xFFFFFFFF),
-    surfaceVariant = Color(0xFF1F1F1F),
+    surfaceVariant = Color(0xFF24272E),
     onSurfaceVariant = Color(0xFFCFCFCF),
-    outline = Color(0xFF8A8A8A),
-    outlineVariant = Color(0xFF3A3A3A),
+    outline = Color(0xFF8A90A0),
+    outlineVariant = Color(0xFF343842),
     scrim = Color(0xFF000000),
     inverseSurface = Color(0xFFFFFFFF),
     inverseOnSurface = Color(0xFF111111),
     inversePrimary = Color(0xFF000000),
-    surfaceDim = Color(0xFF000000),
-    surfaceBright = Color(0xFF2A2A2A),
-    surfaceContainerLowest = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF0A0A0A),
-    surfaceContainer = Color(0xFF111111),
-    surfaceContainerHigh = Color(0xFF1A1A1A),
-    surfaceContainerHighest = Color(0xFF242424),
+    surfaceDim = Color(0xFF0B0C0F),
+    surfaceBright = Color(0xFF30343D),
+    surfaceContainerLowest = Color(0xFF101216),
+    surfaceContainerLow = Color(0xFF17191E),
+    surfaceContainer = Color(0xFF17191E),
+    surfaceContainerHigh = Color(0xFF1E2127),
+    surfaceContainerHighest = Color(0xFF24272E),
 )
 
 private val heroLight = lightColorScheme(
@@ -882,34 +882,8 @@ private fun customLight(
     )
 }
 
-/** Skema gelap solid rata untuk warna utama [base]: semua permukaan satu warna, tanpa gradasi. */
-private fun solidDark(base: Color): ColorScheme {
-    //permukaan (menu, tab, kelola akun, panel) satu warna rata yang JELAS bernuansa warna pilihan, bukan hampir hitam
-    fun tone(f: Float) = androidx.compose.ui.graphics.lerp(Color.Black, base, f)
-    val bg = tone(0.34f)
-    val panel = tone(0.42f)
-    val onBase = if (base.luminance() > 0.5f) Color.Black else Color.White
-    return darkColorScheme(
-        primary = base, onPrimary = onBase,
-        primaryContainer = tone(0.60f), onPrimaryContainer = Color.White,
-        secondary = base, onSecondary = onBase,
-        secondaryContainer = tone(0.55f), onSecondaryContainer = Color.White,
-        tertiary = base, onTertiary = onBase,
-        tertiaryContainer = tone(0.55f), onTertiaryContainer = Color.White,
-        background = bg, onBackground = Color.White,
-        surface = bg, onSurface = Color.White,
-        surfaceVariant = panel, onSurfaceVariant = Color.White.copy(alpha = 0.80f),
-        surfaceTint = base,
-        surfaceDim = bg, surfaceBright = tone(0.50f),
-        surfaceContainerLowest = bg, surfaceContainerLow = panel,
-        surfaceContainer = panel, surfaceContainerHigh = tone(0.46f),
-        surfaceContainerHighest = tone(0.50f),
-        outline = base.copy(alpha = 0.8f), outlineVariant = tone(0.70f),
-    )
-}
-
 /**
- * Warna berlapis untuk gaya Default, Futuristik, dan Cyber: tiap tingkat permukaan (latar, panel, kotak)
+ * Warna berlapis untuk semua gaya (Hero menggambarnya rata tanpa gradasi): tiap tingkat permukaan (latar, panel, kotak)
  * satu tingkat lebih terang dari warna yang sama. [solid] = Polos (rentang lebih sempit, tanpa mendekati hitam).
  */
 private fun layeredDark(base: Color, solid: Boolean): ColorScheme {
@@ -935,23 +909,6 @@ private fun layeredDark(base: Color, solid: Boolean): ColorScheme {
         surfaceContainerHigh = pick(0.51f, 0.49f),
         surfaceContainerHighest = pick(0.58f, 0.60f),
         outline = base.copy(alpha = 0.8f), outlineVariant = tone(0.70f),
-    )
-}
-
-/**
- * Gradasi Gelap-Terang: tombol memakai warna pilihan tingkat sedang dengan teks putih
- * (bawaan Material menghasilkan warna utama hampir putih).
- */
-private fun deepDark(scheme: ColorScheme, base: Color): ColorScheme {
-    val mid = androidx.compose.ui.graphics.lerp(Color.Black, base, 0.62f)
-    val light = androidx.compose.ui.graphics.lerp(base, Color.White, 0.45f)
-    return scheme.copy(
-        primary = mid, onPrimary = Color.White,
-        primaryContainer = mid, onPrimaryContainer = Color.White,
-        secondary = light, onSecondary = Color.Black,
-        secondaryContainer = mid, onSecondaryContainer = Color.White,
-        tertiary = light, onTertiary = Color.Black,
-        tertiaryContainer = mid, onTertiaryContainer = Color.White,
     )
 }
 
@@ -1022,14 +979,9 @@ fun NevLauncherTheme(
                     color = customColor,
                     style = customPaletteStyle
                 )
-                else -> if (!hero && accentOf(colorTheme) != null) {
+                else -> if (accentOf(colorTheme) != null) {
                     val (hue, tone) = accentOf(colorTheme)!!
                     layeredDark(Color(hue.base), tone == AccentTone.SOLID)
-                } else if (accentOf(colorTheme)?.second == AccentTone.SOLID) {
-                    solidDark(Color(accentOf(colorTheme)!!.first.base))
-                } else if (accentOf(colorTheme)?.second == AccentTone.DEEP) {
-                    val seed = seedThemeOf(colorTheme)!!
-                    deepDark(customDark(seed.seed, seed.style), Color(accentOf(colorTheme)!!.first.base))
                 } else seedThemeOf(colorTheme)?.let { customDark(it.seed, it.style) } ?: embermireDark
             }
 
