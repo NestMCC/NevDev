@@ -84,7 +84,7 @@ fun BackgroundCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     //desain Nev + warna bawaan: isi gradasi aksen (sama dengan kartu daftar mod/versi)
-    val gradient = colors == null && (isNevGradient() || com.movtery.zalithlauncher.ui.theme.isHeroMono())
+    val gradient = colors == null && (isNevGradient() || com.movtery.zalithlauncher.ui.theme.isHeroLayered())
     val resolved = colors ?: CardDefaults.cardColors(
         containerColor = if (gradient) Color.Transparent else cardColor(influencedByBackground).styledAlpha(),
         contentColor = onCardColor()
@@ -126,7 +126,7 @@ fun BackgroundCard(
     enabled: Boolean = true,
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
-    val gradient = colors == null && (isNevGradient() || com.movtery.zalithlauncher.ui.theme.isHeroMono())
+    val gradient = colors == null && (isNevGradient() || com.movtery.zalithlauncher.ui.theme.isHeroLayered())
     val resolved = colors ?: CardDefaults.cardColors(
         containerColor = if (gradient) Color.Transparent else cardColor(influencedByBackground).styledAlpha(),
         contentColor = onCardColor(),

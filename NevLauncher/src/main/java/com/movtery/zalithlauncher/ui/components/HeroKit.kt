@@ -39,12 +39,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.movtery.zalithlauncher.ui.theme.HeroMonoAccent
-import com.movtery.zalithlauncher.ui.theme.HeroMonoBorder
-import com.movtery.zalithlauncher.ui.theme.HeroMonoPanel
-import com.movtery.zalithlauncher.ui.theme.HeroMonoTile
+import com.movtery.zalithlauncher.ui.theme.HeroAccentBrush
+import com.movtery.zalithlauncher.ui.theme.HeroLayerBorder
+import com.movtery.zalithlauncher.ui.theme.HeroPanelBrush
+import com.movtery.zalithlauncher.ui.theme.HeroTileBrush
 import com.movtery.zalithlauncher.ui.theme.NevRed
-import com.movtery.zalithlauncher.ui.theme.isHeroMono
+import com.movtery.zalithlauncher.ui.theme.isHeroLayered
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
 import com.movtery.zalithlauncher.ui.theme.isNevDesign
 
@@ -61,19 +61,20 @@ fun HeroBlock(
     val shape = RoundedCornerShape(if (isNevDesign()) 18.dp else 10.dp)
     val container = if (selected) MaterialTheme.colorScheme.primary else color
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel
-    //Hero hitam putih: isi bergradasi halus dan kilau di tepi atas
-    val mono = isHeroMono() && (selected || color != Color.Transparent)
+    //Hero: isi bergradasi halus dan kilau di tepi atas
+    val layered = isHeroLayered() && (selected || color != Color.Transparent)
     val brush = when {
-        selected -> HeroMonoAccent
-        color == NevRed.SurfaceHigh -> HeroMonoTile
-        else -> HeroMonoPanel
+        selected -> HeroAccentBrush
+        color == NevRed.SurfaceHigh -> HeroTileBrush
+        else -> HeroPanelBrush
     }
-    val surfaceColor = if (mono) Color.Transparent else container
+    val surfaceColor = if (layered) Color.Transparent else container
     //gradasi + garis tepi digambar di dalam blok agar pas dengan ukurannya (bukan area sentuhnya)
-    val body: @Composable () -> Unit = if (mono) {
+    val edge = HeroLayerBorder
+    val body: @Composable () -> Unit = if (layered) {
         {
             Box(
-                modifier = Modifier.background(brush, shape).border(HeroMonoBorder, shape),
+                modifier = Modifier.background(brush, shape).border(edge, shape),
                 propagateMinConstraints = true
             ) { content() }
         }

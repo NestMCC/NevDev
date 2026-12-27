@@ -86,7 +86,7 @@ object NevRed {
         @Composable get() = Brush.linearGradient(listOf(GradientStart, GradientStart))
 
     val PanelBrush: Brush
-        @Composable get() = if (isNevGradient() || isHeroMono()) NevCardFill else if (isBoxy()) NevRed.solid(PanelDeep) else Brush.verticalGradient(listOf(Panel, PanelDeep))
+        @Composable get() = if (isNevGradient() || isHeroLayered()) NevCardFill else if (isBoxy()) NevRed.solid(PanelDeep) else Brush.verticalGradient(listOf(Panel, PanelDeep))
 
     /** Brush satu warna (untuk latar polos yang tetap bertipe Brush). */
     @Composable
@@ -415,8 +415,8 @@ val NevCardBorder: BorderStroke
     } else if (LocalNevStyle.current.cyber) {
         //Cyber: garis tepi samar; penanda sudut (cyberFrame) yang menonjol
         BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
-    } else if (isHeroMono()) {
-        HeroMonoBorder
+    } else if (isHeroLayered()) {
+        HeroLayerBorder
     } else if (isBoxy()) {
         //Hero: blok polos, garis tepi tipis dan samar
         //pada 7 warna garisnya mengikuti warna pilihan
@@ -459,19 +459,59 @@ val NevCardBorder: BorderStroke
         )
     )
 
-/** true: gaya Hero dengan warna bawaan hitam putih (tampilan berlapis: gradasi halus + kilau tepi atas). */
+/** true: gaya Hero berlapis (gradasi halus + kilau tepi atas): hitam putih dan 7 warna. */
 @Composable
-fun isHeroMono(): Boolean = isBoxy() && activeColorTheme() == ColorThemeType.HERO
+fun isHeroLayered(): Boolean =
+    isBoxy() && activeColorTheme().let { it == ColorThemeType.HERO || accentOf(it) != null }
 
-val HeroMonoPanel: Brush = Brush.verticalGradient(listOf(Color(0xFF262A33), Color(0xFF14161B)))
-val HeroMonoTile: Brush = Brush.verticalGradient(listOf(Color(0xFF3A3F4B), Color(0xFF262A33)))
-val HeroMonoAccent: Brush = Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFC9CED9)))
+@Composable
+private fun isHeroMonoColor(): Boolean = activeColorTheme() == ColorThemeType.HERO
+
+/** Isi panel/kartu Hero berlapis. Semua warnanya pekat (aturan warna Polos). */
+val HeroPanelBrush: Brush
+    @Composable get() = if (isHeroMonoColor()) {
+        Brush.verticalGradient(listOf(Color(0xFF262A33), Color(0xFF14161B)))
+    } else {
+        val base = NevRed.PanelDeep.copy(alpha = 1f)
+        Brush.verticalGradient(listOf(lerp(base, Color.White, 0.08f), lerp(base, Color.Black, 0.22f)))
+    }
+
+/** Isi ubin/tombol sekunder. */
+val HeroTileBrush: Brush
+    @Composable get() = if (isHeroMonoColor()) {
+        Brush.verticalGradient(listOf(Color(0xFF3A3F4B), Color(0xFF262A33)))
+    } else {
+        val base = NevRed.SurfaceHigh.copy(alpha = 1f)
+        Brush.verticalGradient(listOf(lerp(base, Color.White, 0.10f), base))
+    }
+
+/** Isi blok yang sedang dipilih. */
+val HeroAccentBrush: Brush
+    @Composable get() = if (isHeroMonoColor()) {
+        Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFC9CED9)))
+    } else {
+        val base = MaterialTheme.colorScheme.primary
+        Brush.verticalGradient(listOf(lerp(base, Color.White, 0.16f), lerp(base, Color.Black, 0.16f)))
+    }
+
+/** Pengali warna tombol utama: atas tetap, bawah sedikit lebih gelap. */
+val HeroShade: Brush = Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFC9CED9)))
 
 /** Garis tepi: terang di tepi atas, lalu garis biasa. */
-val HeroMonoBorder: BorderStroke = BorderStroke(
-    1.dp,
-    Brush.verticalGradient(0f to Color(0xFF8D94A5), 0.12f to Color(0xFF3C414D), 1f to Color(0xFF3C414D))
-)
+val HeroLayerBorder: BorderStroke
+    @Composable get() {
+        val top: Color
+        val rest: Color
+        if (isHeroMonoColor()) {
+            top = Color(0xFF8D94A5)
+            rest = Color(0xFF3C414D)
+        } else {
+            val accent = MaterialTheme.colorScheme.primary
+            top = lerp(accent, Color.White, 0.45f)
+            rest = lerp(NevRed.PanelDeep.copy(alpha = 1f), accent, 0.45f)
+        }
+        return BorderStroke(1.dp, Brush.verticalGradient(0f to top, 0.12f to rest, 1f to rest))
+    }
 
 /** false: layar tertentu (mis. daftar versi game & layar Pasang) memakai tampilan default tanpa gradasi aksen. */
 //Edisi Rush: kartu polos tanpa gradasi (lebih ringan)
@@ -488,10 +528,10 @@ val NevCardBase: Color
 
 /** Isi kartu gradasi: bagian atas berpendar warna aksen lalu memudar ke gelap (sama dengan kartu daftar mod/versi). */
 val NevCardFill: Brush
-    @Composable get() = if (isHeroMono()) {
-        HeroMonoPanel
+    @Composable get() = if (isHeroLayered()) {
+        HeroPanelBrush
     } else if (isBoxy()) {
-        //Hero 7 warna: blok rata satu warna, tanpa gradasi
+        //Hero tema warna lain: blok rata satu warna
         NevRed.solid(NevRed.PanelDeep)
     } else if (isNevDesign() || ((LocalNevStyle.current.futuristic || LocalNevStyle.current.cyber) && accentOf(activeColorTheme()) != null)) {
         panelDepthBrush()
