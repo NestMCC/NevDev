@@ -107,6 +107,7 @@ class ErrorActivity : BaseAppCompatActivity() {
                     message = message,
                     messageBody = messageBody,
                     crashType = CrashType.GAME_CRASH,
+                    exitCode = jvmCrash.code,
                     logFile = File(jvmCrash.logPath).also { file ->
                         //检查日志文件是否适合上传
                         viewModel.check(file)
@@ -159,6 +160,7 @@ class ErrorActivity : BaseAppCompatActivity() {
                 ) {
                     ErrorScreen(
                         crashType = errorMessage.crashType,
+                        exitCode = errorMessage.exitCode,
                         shareLogs = logExists,
                         canUpload = viewModel.canUpload,
                         canRestart = canRestart,
@@ -197,7 +199,8 @@ class ErrorActivity : BaseAppCompatActivity() {
         val message: String,
         val messageBody: String,
         val crashType: CrashType,
-        val logFile: File
+        val logFile: File,
+        val exitCode: Int? = null
     )
 }
 

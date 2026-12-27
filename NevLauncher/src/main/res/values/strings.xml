@@ -3483,4 +3483,9 @@
     <string name="editor_more_preview">Physical mouse · Gamepad · Scenario</string>
     <string name="settings_game_ui_theme_title">Themed in-game UI</string>
     <string name="settings_game_ui_theme_summary">Menu and inventory textures follow the launcher color and style</string>
+    <string name="crash_hint_analyze">Find the cause automatically</string>
+    <string name="crash_hint_link">Upload the log as a link</string>
+    <string name="crash_hint_share">Send the log file</string>
+    <string name="crash_hint_restart">Open the launcher again</string>
+    <string name="crash_hint_exit">Close this screen</string>
 </resources>

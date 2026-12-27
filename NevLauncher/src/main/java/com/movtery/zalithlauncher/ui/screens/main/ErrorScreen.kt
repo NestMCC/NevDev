@@ -60,9 +60,7 @@ import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.activities.CrashType
-import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.MarqueeText
-import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
 import com.movtery.zalithlauncher.ui.theme.onBackgroundColor
@@ -79,6 +77,7 @@ fun ErrorScreen(
     onRestartClick: () -> Unit = {},
     onExitClick: () -> Unit = {},
     onOrientationChanged: (Int) -> Unit = {},
+    exitCode: Int? = null,
     body: @Composable ColumnScope.() -> Unit
 ) {
     //获取方向信息，展示两套不同的UI
@@ -88,6 +87,7 @@ fun ErrorScreen(
     if (isLandscape) {
         ErrorScreenLandscape(
             crashType = crashType,
+            exitCode = exitCode,
             shareLogs = shareLogs,
             canUpload = canUpload,
             canRestart = canRestart,
@@ -126,6 +126,7 @@ fun ErrorScreen(
 @Composable
 private fun ErrorScreenLandscape(
     crashType: CrashType,
+    exitCode: Int?,
     shareLogs: Boolean,
     canUpload: Boolean,
     canRestart: Boolean,
@@ -175,31 +176,28 @@ private fun ErrorScreenLandscape(
             WindowInsets.safeContent.only(WindowInsetsSides.Horizontal)
         }
     ) { innerPadding ->
-        Row(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            ErrorContent(
-                modifier = Modifier.weight(7f),
-                body = body
-            )
-
-            ActionLayout(
-                modifier = Modifier.weight(3f),
-                crashType = crashType,
-                shareLogs = shareLogs,
-                canUpload = canUpload,
-                canRestart = canRestart,
-                onShareLogsClick = onShareLogsClick,
-                onUploadClick = onUploadClick,
-                onAnalyzeClick = onAnalyzeClick,
-                onRestartClick = onRestartClick,
-                onExitClick = onExitClick
-            )
+        val actions = buildList {
+            if (onAnalyzeClick != null) {
+                add(CrashAction(R.string.crash_ai_button, R.string.crash_hint_analyze, R.drawable.ic_search, primary = true, onClick = onAnalyzeClick))
+            }
+            if (canUpload) {
+                add(CrashAction(R.string.crash_link_share_button, R.string.crash_hint_link, R.drawable.ic_link, onClick = onUploadClick))
+            }
+            if (shareLogs) {
+                add(CrashAction(R.string.crash_share_logs, R.string.crash_hint_share, R.drawable.ic_upload, onClick = onShareLogsClick))
+            }
+            if (canRestart) {
+                add(CrashAction(R.string.crash_restart, R.string.crash_hint_restart, R.drawable.ic_restart_alt, onClick = onRestartClick))
+            }
+            add(CrashAction(R.string.crash_exit, R.string.crash_hint_exit, R.drawable.ic_close, onClick = onExitClick))
         }
+        CrashStyledContent(
+            modifier = Modifier.padding(innerPadding),
+            crashType = crashType,
+            exitCode = exitCode,
+            actions = actions,
+            body = body
+        )
     }
 }
 
@@ -349,99 +347,6 @@ private fun ErrorScreenPortrait(
                 )
             } else {
                 body()
-            }
-        }
-    }
-}
-
-@Composable
-private fun ErrorContent(
-    modifier: Modifier = Modifier,
-    body: @Composable ColumnScope.() -> Unit
-) {
-    BackgroundCard(
-        modifier = modifier,
-        influencedByBackground = false,
-        shape = MaterialTheme.shapes.extraLarge
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScrollWithBar(state = rememberScrollState())
-                .padding(all = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = body
-        )
-    }
-}
-
-@Composable
-private fun ActionLayout(
-    modifier: Modifier = Modifier,
-    crashType: CrashType,
-    shareLogs: Boolean,
-    canUpload: Boolean,
-    canRestart: Boolean,
-    onShareLogsClick: () -> Unit = {},
-    onUploadClick: () -> Unit = {},
-    onAnalyzeClick: (() -> Unit)? = null,
-    onRestartClick: () -> Unit = {},
-    onExitClick: () -> Unit = {}
-) {
-    Column(modifier = modifier) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Top
-        ) {
-            Text(
-                text = stringResource(
-                    R.string.crash_type,
-                    stringResource(crashType.textRes)
-                ),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-
-        Column(
-            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom)
-        ) {
-            if (onAnalyzeClick != null) {
-                ScalingActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onAnalyzeClick
-                ) {
-                    MarqueeText(text = stringResource(R.string.crash_ai_button))
-                }
-            }
-            if (canUpload) {
-                ScalingActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onUploadClick
-                ) {
-                    MarqueeText(text = stringResource(R.string.crash_link_share_button))
-                }
-            }
-            if (shareLogs) {
-                ScalingActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onShareLogsClick
-                ) {
-                    MarqueeText(text = stringResource(R.string.crash_share_logs))
-                }
-            }
-            if (canRestart) {
-                ScalingActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onRestartClick
-                ) {
-                    MarqueeText(text = stringResource(R.string.crash_restart))
-                }
-            }
-            ScalingActionButton(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onExitClick
-            ) {
-                MarqueeText(text = stringResource(R.string.crash_exit))
             }
         }
     }

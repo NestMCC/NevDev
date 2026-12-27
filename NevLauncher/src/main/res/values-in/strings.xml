@@ -1875,4 +1875,9 @@
     <string name="editor_more_preview">Mouse fisik · Gamepad · Skenario</string>
     <string name="settings_game_ui_theme_title">Tampilan game ikut tema</string>
     <string name="settings_game_ui_theme_summary">Tekstur menu dan inventaris di dalam game mengikuti warna dan gaya launcher</string>
+    <string name="crash_hint_analyze">Cari penyebab otomatis</string>
+    <string name="crash_hint_link">Unggah log jadi tautan</string>
+    <string name="crash_hint_share">Kirim berkas log</string>
+    <string name="crash_hint_restart">Buka launcher lagi</string>
+    <string name="crash_hint_exit">Tutup layar ini</string>
 </resources>
