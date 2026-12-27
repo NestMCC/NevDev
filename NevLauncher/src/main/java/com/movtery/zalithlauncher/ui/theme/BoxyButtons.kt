@@ -1,6 +1,10 @@
 package com.movtery.zalithlauncher.ui.theme
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -49,9 +53,17 @@ fun Button(
     content: @Composable RowScope.() -> Unit
 ) {
     val src = rememberButtonSource(interactionSource)
+    //Hero hitam putih: tombol utama (mis. MAIN) berisi gradasi putih
+    val mono = enabled && isHeroMono() && colors.containerColor == androidx.compose.material3.MaterialTheme.colorScheme.primary
     androidx.compose.material3.Button(
     onClick = onClick,
-    modifier = modifier.liquidButton(src, shape),
+    modifier = (if (mono) modifier
+        //dikalikan ke warna putih tombol: atas tetap putih, bawah abu muda
+        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            drawRect(brush = HeroMonoAccent, blendMode = BlendMode.Modulate)
+        } else modifier).liquidButton(src, shape),
     enabled = enabled,
     shape = resolveButtonShape(shape),
     colors = glassButtonColors(colors),

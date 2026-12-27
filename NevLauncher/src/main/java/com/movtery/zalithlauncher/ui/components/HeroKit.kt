@@ -11,6 +11,7 @@
 package com.movtery.zalithlauncher.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,7 +39,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.movtery.zalithlauncher.ui.theme.HeroMonoAccent
+import com.movtery.zalithlauncher.ui.theme.HeroMonoBorder
+import com.movtery.zalithlauncher.ui.theme.HeroMonoPanel
+import com.movtery.zalithlauncher.ui.theme.HeroMonoTile
 import com.movtery.zalithlauncher.ui.theme.NevRed
+import com.movtery.zalithlauncher.ui.theme.isHeroMono
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
 import com.movtery.zalithlauncher.ui.theme.isNevDesign
 
@@ -55,23 +61,40 @@ fun HeroBlock(
     val shape = RoundedCornerShape(if (isNevDesign()) 18.dp else 10.dp)
     val container = if (selected) MaterialTheme.colorScheme.primary else color
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else NevRed.OnPanel
+    //Hero hitam putih: isi bergradasi halus dan kilau di tepi atas
+    val mono = isHeroMono() && (selected || color != Color.Transparent)
+    val brush = when {
+        selected -> HeroMonoAccent
+        color == NevRed.SurfaceHigh -> HeroMonoTile
+        else -> HeroMonoPanel
+    }
+    val surfaceColor = if (mono) Color.Transparent else container
+    //gradasi + garis tepi digambar di dalam blok agar pas dengan ukurannya (bukan area sentuhnya)
+    val body: @Composable () -> Unit = if (mono) {
+        {
+            Box(
+                modifier = Modifier.background(brush, shape).border(HeroMonoBorder, shape),
+                propagateMinConstraints = true
+            ) { content() }
+        }
+    } else content
     if (onClick != null) {
         Surface(
             modifier = modifier.alpha(if (enabled) 1f else 0.4f),
             onClick = onClick,
             enabled = enabled,
             shape = shape,
-            color = container,
+            color = surfaceColor,
             contentColor = contentColor,
-            content = content
+            content = body
         )
     } else {
         Surface(
             modifier = modifier.alpha(if (enabled) 1f else 0.4f),
             shape = shape,
-            color = container,
+            color = surfaceColor,
             contentColor = contentColor,
-            content = content
+            content = body
         )
     }
 }
