@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
@@ -1005,6 +1006,14 @@ fun NevLauncherTheme(
                 else -> seedThemeOf(colorTheme)?.let { customLight(it.seed, it.style) } ?: embermireLight
             }
         }
+    }
+
+    //disimpan untuk paket tekstur di dalam game (NevUiPack)
+    LaunchedEffect(targetColorScheme) {
+        val accent = targetColorScheme.primary.toArgb()
+        val panel = targetColorScheme.surfaceContainer.toArgb()
+        if (AllSettings.gameUiAccent.getValue() != accent) AllSettings.gameUiAccent.save(accent)
+        if (AllSettings.gameUiPanel.getValue() != panel) AllSettings.gameUiPanel.save(panel)
     }
 
     var currentDarkTheme by remember { mutableStateOf(darkTheme) }

@@ -140,6 +140,13 @@ object AllSettings : SettingsRegistry() {
      */
     val skipGameIntegrityCheck = boolSetting("skipGameIntegrityCheck", true)
 
+    /** Tekstur menu/inventaris di dalam game mengikuti warna dan gaya launcher */
+    val gameUiTheme = boolSetting("gameUiTheme", true)
+
+    /** Warna tema terakhir yang tampil (dibaca saat membuat paket tekstur game) */
+    val gameUiAccent = intSetting("gameUiAccent", 0xFFE53935.toInt())
+    val gameUiPanel = intSetting("gameUiPanel", 0xFF2A0606.toInt())
+
     /**
      * 版本自定义信息
      */

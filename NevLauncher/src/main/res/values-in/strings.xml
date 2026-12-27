@@ -1873,4 +1873,6 @@
     <string name="mp_log_core">Log Core</string>
     <string name="cape_visible_hint">Terlihat di game untukmu</string>
     <string name="editor_more_preview">Mouse fisik · Gamepad · Skenario</string>
+    <string name="settings_game_ui_theme_title">Tampilan game ikut tema</string>
+    <string name="settings_game_ui_theme_summary">Tekstur menu dan inventaris di dalam game mengikuti warna dan gaya launcher</string>
 </resources>

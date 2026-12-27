@@ -3481,4 +3481,6 @@
     <string name="mp_log_core">Core log</string>
     <string name="cape_visible_hint">Visible to you in game</string>
     <string name="editor_more_preview">Physical mouse · Gamepad · Scenario</string>
+    <string name="settings_game_ui_theme_title">Themed in-game UI</string>
+    <string name="settings_game_ui_theme_summary">Menu and inventory textures follow the launcher color and style</string>
 </resources>

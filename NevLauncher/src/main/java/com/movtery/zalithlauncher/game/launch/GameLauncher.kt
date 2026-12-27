@@ -24,6 +24,7 @@ import android.os.Parcelable
 import android.widget.Toast
 import androidx.annotation.Keep
 import androidx.compose.ui.unit.IntSize
+import com.movtery.zalithlauncher.game.resourcepack.NevUiPack
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ZLApplication
@@ -153,6 +154,9 @@ class GameLauncher(
         )
 
         initLwjglComponent(activity, detectLwjglVersion(gameManifest))
+
+        //tekstur menu di dalam game mengikuti warna dan gaya launcher
+        withContext(Dispatchers.IO) { NevUiPack.apply(version, clientJar) }
 
         return launchGame(
             screenSize = screenSize,
