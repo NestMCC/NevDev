@@ -9,6 +9,10 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +122,35 @@ fun FutRings(modifier: Modifier = Modifier) {
             val oval = Size(rx * 2, ry * 2)
             drawOval(glow.copy(alpha = alpha * 0.22f), topLeft, oval, style = Stroke(10.dp.toPx()))
             drawOval(glow.copy(alpha = alpha), topLeft, oval, style = Stroke(2.dp.toPx()))
+        }
+    }
+}
+
+/** Dok tab di bawah layar: satu bilah kapsul yang bisa digeser. */
+@Composable
+fun FutTabDock(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        BackgroundCard(shape = RoundedCornerShape(50)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                labels.forEachIndexed { index, label ->
+                    FutButton(
+                        text = label,
+                        primary = index == selectedIndex,
+                        onClick = { onSelect(index) }
+                    )
+                }
+            }
         }
     }
 }

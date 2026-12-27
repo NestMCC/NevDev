@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.FutRings
 import com.movtery.zalithlauncher.ui.components.CyberPanel
 import com.movtery.zalithlauncher.ui.components.CyberButton
 import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
@@ -113,6 +114,14 @@ fun MultiplayerScreen(
             } else {
                 eventViewModel.sendToast(androidText(R.string.terracotta_export_log_share_null))
             }
+        }
+        if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+            FuturisticMultiplayer(
+                isVisible = isVisible,
+                eventViewModel = eventViewModel,
+                onShareLogs = shareLogs
+            )
+            return@BaseScreen
         }
         if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
             HeroMultiplayer(
@@ -1029,6 +1038,147 @@ private fun NevMultiplayer(
                     }
                 }
             )
+        }
+    }
+}
+
+/** Multiplayer gaya Futuristik: panduan di kiri, tombol daya di atas cincin, opsi di kanan. */
+@Composable
+private fun FuturisticMultiplayer(
+    isVisible: Boolean,
+    eventViewModel: EventViewModel,
+    onShareLogs: () -> Unit
+) {
+    val context = LocalContext.current
+    var operation by remember { mutableStateOf<MultiplayerOperation>(MultiplayerOperation.None) }
+    MultiplayerOperation(
+        operation = operation,
+        onChange = { operation = it },
+        onNoticeRead = {
+            AllSettings.terracottaNoticeVer.save(Terracotta.TERRACOTTA_USER_NOTICE_VERSION)
+            operation = if (!NotificationManager.checkNotificationEnabled(context)) {
+                MultiplayerOperation.WarningNotification
+            } else {
+                MultiplayerOperation.None
+            }
+        },
+        onNoticeRefused = {
+            AllSettings.enableTerracotta.save(false)
+            operation = MultiplayerOperation.None
+        }
+    )
+
+    val enabled = AllSettings.enableTerracotta.state
+    val toggle: () -> Unit = {
+        val value = !enabled
+        AllSettings.enableTerracotta.save(value)
+        if (value) {
+            when {
+                AllSettings.terracottaNoticeVer.getValue() < Terracotta.TERRACOTTA_USER_NOTICE_VERSION -> {
+                    operation = MultiplayerOperation.Notice
+                }
+                !NotificationManager.checkNotificationEnabled(context) -> {
+                    operation = MultiplayerOperation.WarningNotification
+                }
+            }
+        }
+    }
+
+    AnimatedRow(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+        isVisible = isVisible,
+        stagger = false,
+    ) {
+        AnimatedItem { ctx ->
+            TutorialMenu(
+                modifier = Modifier
+                    .weight(1.1f)
+                    .animated(ctx, from = AnimatedDirection.Left)
+            )
+        }
+        AnimatedItem { ctx ->
+            Column(
+                modifier = Modifier
+                    .weight(0.9f)
+                    .fillMaxHeight()
+                    .animated(ctx, from = AnimatedDirection.Bottom)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val accent = MaterialTheme.colorScheme.primary
+                Box(
+                    modifier = Modifier
+                        .size(120.dp)
+                        .clip(CircleShape)
+                        .background(if (enabled) accent else Color.Transparent)
+                        .border(4.dp, accent, CircleShape)
+                        .clickable(onClick = toggle),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (enabled) "ON" else "OFF",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Black,
+                        color = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                FutRings(modifier = Modifier.fillMaxWidth().height(60.dp))
+                Text(
+                    text = stringResource(R.string.terracotta_enable),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
+        }
+        AnimatedItem { ctx ->
+            Column(
+                modifier = Modifier
+                    .weight(0.9f)
+                    .animated(ctx, from = AnimatedDirection.Right)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                SwitchSettingsCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    position = CardPosition.Single,
+                    unit = AllSettings.enableTerracottaNodes,
+                    title = stringResource(R.string.terracotta_custom_note_list),
+                    verticalAlignment = Alignment.CenterVertically,
+                    enabled = enabled,
+                    columnLayout = {
+                        AnimatedVisibility(visible = enabled && AllSettings.enableTerracottaNodes.state) {
+                            OwnOutlinedTextField(
+                                modifier = Modifier.fillMaxWidth(),
+                                value = AllSettings.terracottaNodes.state,
+                                onValueChange = { AllSettings.terracottaNodes.save(it) },
+                                label = { Text(text = stringResource(R.string.terracotta_custom_note_list_hint)) },
+                                textStyle = MaterialTheme.typography.labelMedium,
+                                singleLine = true,
+                                shape = MaterialTheme.shapes.large,
+                            )
+                        }
+                    }
+                )
+                SettingsCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    position = CardPosition.Single,
+                    title = stringResource(R.string.terracotta_export_log_share),
+                    onClick = onShareLogs,
+                    enabled = enabled
+                )
+                SettingsCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    position = CardPosition.Single,
+                    title = stringResource(R.string.terracotta_easytier),
+                    onClick = {
+                        eventViewModel.sendEvent(EventViewModel.Event.OpenLink(URL_EASYTIER))
+                    }
+                )
+            }
         }
     }
 }

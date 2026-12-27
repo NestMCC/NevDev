@@ -140,6 +140,9 @@ fun FmBottomBar(
     }
 }
 
+/** true = tombol rail Futuristik mengisi lebar panel. */
+internal val LocalFutRailFill = androidx.compose.runtime.compositionLocalOf { false }
+
 /** 横屏布局的侧边导航栏 */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -164,39 +167,46 @@ fun FmNavRail(
         if (multiSelect) {
             RailItem(
                 icon = painterResource(R.drawable.ic_select_all),
+                futIcon = R.drawable.ic_select_all,
                 labelRes = R.string.fm_select_all,
                 onClick = onSelectAll
             )
             RailItem(
                 icon = painterResource(R.drawable.ic_deselect),
+                futIcon = R.drawable.ic_deselect,
                 labelRes = R.string.fm_clear_selection,
                 onClick = onClearSelection
             )
             RailItem(
                 icon = painterResource(R.drawable.ic_swipe),
+                futIcon = R.drawable.ic_swipe,
                 labelRes = R.string.fm_range_select_help,
                 onClick = onRangeSelectHelp
             )
         } else {
             RailItem(
                 icon = painterResource(R.drawable.ic_keyboard_arrow_up),
+                futIcon = R.drawable.ic_keyboard_arrow_up,
                 labelRes = R.string.fm_nav_back,
                 onClick = onBack,
                 enabled = canBack
             )
             RailItem(
                 icon = painterResource(R.drawable.ic_keyboard_arrow_down),
+                futIcon = R.drawable.ic_keyboard_arrow_down,
                 labelRes = R.string.fm_nav_forward,
                 onClick = onForward,
                 enabled = canForward
             )
             RailItem(
                 icon = painterResource(R.drawable.ic_add),
+                futIcon = R.drawable.ic_add,
                 labelRes = R.string.control_editor_layers_create,
                 onClick = onNew
             )
             RailItem(
                 icon = painterResource(R.drawable.ic_arrow_back),
+                futIcon = R.drawable.ic_arrow_back,
                 labelRes = R.string.fm_nav_parent,
                 onClick = onParent,
                 enabled = canParent
@@ -254,12 +264,25 @@ internal fun RailItem(
     icon: Painter,
     labelRes: Int,
     onClick: () -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    futIcon: Int? = null
 ) {
     val cyber = LocalNevStyle.current.cyber
     val shape = nevShape(14.dp)
     val tint = MaterialTheme.colorScheme.primary
     val label = stringResource(labelRes)
+    if (LocalNevStyle.current.futuristic) {
+        //Futuristik: kapsul (ikon + label); di panel Aksi selebar panel
+        com.movtery.zalithlauncher.ui.components.FutButton(
+            modifier = if (LocalFutRailFill.current) Modifier.fillMaxWidth() else Modifier,
+            text = label,
+            icon = futIcon,
+            primary = labelRes == R.string.control_editor_layers_create,
+            enabled = enabled,
+            onClick = onClick
+        )
+        return
+    }
     if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
         //Default: tombol pil timbul (ikon + label)
         com.movtery.zalithlauncher.ui.components.CyberButton(

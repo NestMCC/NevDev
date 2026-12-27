@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.FutTabDock
 import com.movtery.zalithlauncher.ui.components.HeroRail
 import com.movtery.zalithlauncher.ui.components.HeroRailItem
 import com.movtery.zalithlauncher.ui.components.HeroHeading
@@ -111,6 +112,7 @@ fun SettingsScreen(
         //("Key ... was used multiple times")
         val useRail = com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()
         val currentKey = backStackViewModel.settingsScreen.currentKey
+        val dock = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic
         Row(modifier = Modifier.fillMaxSize()) {
             if (useRail) {
                 val ctx = rememberAnimatedContext(isVisible = isVisible)
@@ -132,7 +134,7 @@ fun SettingsScreen(
                             title = stringResource(item.textRes)
                         )
                     }
-                } else {
+                } else if (!dock) {
                     TabMenu(
                         modifier = Modifier.fillMaxWidth(),
                         isVisible = isVisible,
@@ -143,6 +145,14 @@ fun SettingsScreen(
                     )
                 }
                 content(Modifier.fillMaxWidth().weight(1f))
+                if (!useRail && dock) {
+                    //Futuristik: semua tab di dok bawah
+                    FutTabDock(
+                        labels = settingItems.map { stringResource(it.textRes) },
+                        selectedIndex = settingItems.indexOfFirst { it.key == currentKey },
+                        onSelect = { key.backStack.navigateOnce(settingItems[it].key) }
+                    )
+                }
             }
         }
     }

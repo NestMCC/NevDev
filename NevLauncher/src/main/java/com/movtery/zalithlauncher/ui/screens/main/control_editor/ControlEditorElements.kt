@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
+import com.movtery.zalithlauncher.ui.components.FutBar
+import com.movtery.zalithlauncher.ui.components.FutButton
 import com.movtery.zalithlauncher.ui.components.TintIcon
 import com.movtery.zalithlauncher.ui.components.IconTint
 import com.movtery.zalithlauncher.ui.components.DepthTile
@@ -220,6 +222,7 @@ fun EditorMenu(
 ) {
     val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val pills = com.movtery.zalithlauncher.ui.theme.isModern()
+    val futuristic = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic
     CenterMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
@@ -311,7 +314,7 @@ fun EditorMenu(
 
         //Default: dua panel terpisah berlapis
         val nevPanels = com.movtery.zalithlauncher.ui.theme.isNevDesign()
-        val panelModifier = if (nevPanels) {
+        val panelModifier = if (nevPanels || futuristic) {
             Modifier
                 .clip(RoundedCornerShape(20.dp))
                 .background(com.movtery.zalithlauncher.ui.theme.panelDepthBrush())
@@ -322,8 +325,8 @@ fun EditorMenu(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .then(if (nevPanels) Modifier.padding(8.dp) else Modifier),
-            horizontalArrangement = Arrangement.spacedBy(if (nevPanels) 8.dp else 0.dp)
+                .then(if (nevPanels || futuristic) Modifier.padding(8.dp) else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(if (nevPanels || futuristic) 8.dp else 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -353,7 +356,7 @@ fun EditorMenu(
                     onSave = onSave,
                     saveAndExit = saveAndExit,
                     onExit = onExit,
-                    showSaveActions = !pills
+                    showSaveActions = !pills && !futuristic
                 )
             }
 
@@ -411,6 +414,33 @@ fun EditorMenu(
                     onAttribute = onAttribute,
                     onHideSwitch = onHideSwitch,
                     enabled = isPreviewMode.not()
+                )
+            }
+        }
+
+        if (futuristic) {
+            //Futuristik: simpan / keluar di bilah bawah
+            FutBar(modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
+                FutButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .guideNode(key = GuideKeys.Editor.Step.Save, holeRadius = 16.dp),
+                    text = stringResource(R.string.generic_save),
+                    onClick = onSave
+                )
+                FutButton(
+                    modifier = Modifier
+                        .weight(1.4f)
+                        .guideNode(key = GuideKeys.Editor.Step.Save, holeRadius = 16.dp),
+                    text = stringResource(R.string.control_editor_menu_save_and_exit),
+                    primary = true,
+                    onClick = saveAndExit
+                )
+                FutButton(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.control_editor_exit_confirm),
+                    danger = true,
+                    onClick = onExit
                 )
             }
         }

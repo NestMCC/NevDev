@@ -154,7 +154,7 @@ fun LauncherSettingsScreen(
                 .verticalScrollWithBar(state = rememberScrollState())
                 .padding(all = 12.dp),
             isVisible = isVisible,
-            twoColumns = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+            twoColumns = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.let { it.cyber || it.futuristic }
         ) {
             AnimatedItem { ctx ->
                 SettingsCardColumn(

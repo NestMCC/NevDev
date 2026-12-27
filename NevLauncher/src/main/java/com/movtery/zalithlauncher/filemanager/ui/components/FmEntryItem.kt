@@ -90,7 +90,8 @@ fun FmEntryItem(
     var menuExpanded by remember { mutableStateOf(false) }
     val navStyle = LocalNevStyle.current
     //gaya potong-sudut (Cryogenic/Cyber): bentuk kartu mengikuti launcher; gaya klasik tetap berkelompok
-    val shape = if (navStyle.cutCorners) nevShape(16.dp) else rememberFmCardShape(position)
+    val shape = if (navStyle.futuristic) androidx.compose.foundation.shape.RoundedCornerShape(50)
+    else if (navStyle.cutCorners) nevShape(16.dp) else rememberFmCardShape(position)
     val swipeState = rememberFmSwipeTriggerState()
     val selectionColor = fmSelectionColor()
     val unselectionColor = selectionColor.copy(alpha = 0f)

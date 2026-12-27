@@ -930,6 +930,11 @@ private fun VersionBrowser(
         return
     }
 
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic && groups.isNotEmpty()) {
+        FuturisticSeriesBrowser(modifier, groups, covers, onOpenGroup)
+        return
+    }
+
     if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
         //Hero: daftar seri berupa baris lebar polos (bukan kartu persegi panjang), ikon = gambar sampul
         LazyColumn(
@@ -2175,6 +2180,111 @@ private fun NevSeriesDetail(
                         HorizontalDivider(color = NevRed.Outline.copy(alpha = 0.35f))
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Futuristik: seri terbaru sebagai kartu besar di kiri, seri lain dalam kisi di kanan. */
+@Composable
+private fun FuturisticSeriesBrowser(
+    modifier: Modifier,
+    groups: List<VersionGroup>,
+    covers: Map<String, String>,
+    onOpenGroup: (String?) -> Unit
+) {
+    Row(
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        val first = groups.first()
+        FuturisticSeriesCard(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            group = first,
+            accent = GROUP_ACCENTS[0],
+            coverUrl = first.coverUrl(covers),
+            featured = true,
+            onClick = { onOpenGroup(first.id) }
+        )
+        LazyVerticalGrid(
+            modifier = Modifier.weight(2.4f).fillMaxHeight(),
+            columns = GridCells.Adaptive(minSize = 170.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            gridItems(groups.drop(1), key = { "fut-group-${it.id}" }) { group ->
+                FuturisticSeriesCard(
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1.9f),
+                    group = group,
+                    accent = GROUP_ACCENTS[groups.indexOf(group) % GROUP_ACCENTS.size],
+                    coverUrl = group.coverUrl(covers),
+                    featured = false,
+                    onClick = { onOpenGroup(group.id) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FuturisticSeriesCard(
+    group: VersionGroup,
+    accent: Color,
+    coverUrl: String?,
+    featured: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        color = NevRed.PanelDeep,
+        border = androidx.compose.foundation.BorderStroke(if (featured) 2.dp else 1.5.dp, accent.copy(alpha = 0.8f))
+    ) {
+        Box {
+            NevSeriesImage(group, accent, coverUrl, Modifier.fillMaxSize())
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))
+                    )
+            )
+            Column(modifier = Modifier.align(Alignment.BottomStart).padding(14.dp)) {
+                if (featured) {
+                    Text(
+                        text = stringResource(R.string.download_game_group_badge_latest).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                        maxLines = 1
+                    )
+                }
+                Text(
+                    text = group.key,
+                    style = if (featured) MaterialTheme.typography.displayMedium else MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = accent,
+                    maxLines = 1
+                )
+                group.displayTitle()?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.download_game_group_count, group.versions.size) + " · " +
+                            stringResource(R.string.download_game_group_latest, group.latest.version.id),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.FutTabDock
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -134,13 +135,16 @@ fun DownloadScreen(
         currentKey = backScreenViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) { isVisible: Boolean ->
+        val dock = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic
         Column(modifier = Modifier.fillMaxSize()) {
-            TabMenu(
-                modifier = Modifier.fillMaxWidth(),
-                isVisible = isVisible,
-                backStack = key.backStack,
-                backScreenViewModel = backScreenViewModel,
-            )
+            if (!dock) {
+                TabMenu(
+                    modifier = Modifier.fillMaxWidth(),
+                    isVisible = isVisible,
+                    backStack = key.backStack,
+                    backScreenViewModel = backScreenViewModel,
+                )
+            }
 
             NavigationUI(
                 key = key,
@@ -152,6 +156,16 @@ fun DownloadScreen(
                     .fillMaxWidth()
                     .weight(1f)
             )
+
+            if (dock) {
+                //Futuristik: kategori unduhan di dok bawah
+                TabMenu(
+                    modifier = Modifier.fillMaxWidth(),
+                    isVisible = isVisible,
+                    backStack = key.backStack,
+                    backScreenViewModel = backScreenViewModel,
+                )
+            }
         }
     }
 }
@@ -175,6 +189,16 @@ private fun TabMenu(
     )
 
     val ctx = rememberAnimatedContext(isVisible = isVisible)
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        FutTabDock(
+            modifier = modifier.animated(ctx, from = AnimatedDirection.Bottom),
+            labels = downloadsList.map { stringResource(it.textRes) },
+            selectedIndex = downloadsList.indexOfFirst { backScreenViewModel.downloadScreen.currentKey == it.key },
+            onSelect = { backStack.navigateOnce(downloadsList[it].key) }
+        )
+        return
+    }
 
     val scrollState = rememberScrollState()
     Box(

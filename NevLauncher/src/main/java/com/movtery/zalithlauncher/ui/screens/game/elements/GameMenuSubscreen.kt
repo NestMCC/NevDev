@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.FutButton
 import com.movtery.zalithlauncher.ui.components.HeroButton
 import com.movtery.zalithlauncher.ui.components.HeroRail
 import com.movtery.zalithlauncher.ui.components.HeroRailItem
@@ -158,14 +159,15 @@ fun GameMenuSubscreen(
 ) {
     val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val drawer = com.movtery.zalithlauncher.ui.theme.isNevDesign()
+    val futuristic = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic
     CenterMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
         alignment = if (drawer) Alignment.CenterEnd else Alignment.Center,
         shape = if (cyber) androidx.compose.foundation.shape.CutCornerShape(topStart = 20.dp, bottomEnd = 20.dp)
         else com.movtery.zalithlauncher.ui.theme.RoundedCornerShape(21.dp),
-        widthFraction = if (cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 0.9f else 0.62f,
-        maxWidth = if (cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 960.dp else 640.dp
+        widthFraction = if (cyber || futuristic || com.movtery.zalithlauncher.ui.theme.isBoxy()) 0.9f else 0.62f,
+        maxWidth = if (cyber || futuristic || com.movtery.zalithlauncher.ui.theme.isBoxy()) 960.dp else 640.dp
     ) {
         val tabIndex = controlMenuTabIndex.coerceIn(0, menuTabs.lastIndex)
         val pagerState = rememberPagerState(
@@ -257,6 +259,59 @@ fun GameMenuSubscreen(
                                 text = stringResource(menuTab.labelRes),
                                 icon = menuTab.iconRes,
                                 selected = index == tabIndex,
+                                onClick = { onControlMenuTabChange(index) }
+                            )
+                        }
+                    }
+                    pager(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        } else if (futuristic) {
+            //Futuristik: judul di atas, rail tab kapsul di kiri, isi di kanan
+            Column(modifier = Modifier.fillMaxSize().padding(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Image(
+                        modifier = Modifier.size(30.dp),
+                        painter = painterResource(R.drawable.img_nev_logo),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit
+                    )
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = "NEV SETTING IN GAME",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Black,
+                        color = NevRed.OnPanel,
+                        maxLines = 1
+                    )
+                    FutButton(
+                        text = null,
+                        icon = R.drawable.ic_close,
+                        description = stringResource(R.string.generic_close),
+                        onClick = closeScreen
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .width(140.dp)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        menuTabs.forEachIndexed { index, menuTab ->
+                            FutButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                text = stringResource(menuTab.labelRes),
+                                icon = menuTab.iconRes,
+                                primary = index == tabIndex,
                                 onClick = { onControlMenuTabChange(index) }
                             )
                         }
@@ -430,6 +485,21 @@ private fun GameActionContent(
     //Cyber dan Hero: isi dikelompokkan dan tombol berpasangan
     val cyber = com.movtery.zalithlauncher.ui.theme.isModern() || com.movtery.zalithlauncher.ui.theme.isBoxy()
     val hud = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        FuturisticGameActions(
+            onForceClose = onForceClose,
+            onSwitchLog = onSwitchLog,
+            enableTerracotta = enableTerracotta,
+            onOpenTerracottaMenu = onOpenTerracottaMenu,
+            onRefreshWindowSize = onRefreshWindowSize,
+            onShowToast = onShowToast,
+            modifier = modifier,
+            color = color,
+            contentColor = contentColor
+        )
+        return
+    }
+
     val listState = rememberLazyListState()
     LazyColumn(
         modifier = modifier.lazyScrollWithBar(listState),
@@ -626,77 +696,221 @@ private fun GameActionContent(
 
         // 分辨率规则与游戏窗口分辨率
         item {
+            GameResolutionContent(onRefreshWindowSize, color, contentColor)
+        }
+    }
+}
+
+/** Aturan resolusi + skala / resolusi kustom (dipakai daftar biasa dan tata letak Futuristik). */
+@Composable
+private fun GameResolutionContent(
+    onRefreshWindowSize: () -> Unit,
+    color: Color,
+    contentColor: Color
+) {
+    val context = LocalContext.current
+        Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        // 分辨率规则
+        MenuListLayout(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.settings_renderer_resolution_rule_title),
+            items = ResolutionRule.entries,
+            currentItem = AllSettings.resolutionRule.state,
+            onItemChange = { rule ->
+                AllSettings.resolutionRule.save(rule)
+                // 自定义分辨率尚未初始化时，以屏幕真实宽高填充
+                if (rule == ResolutionRule.CUSTOM) {
+                    ensureCustomResolutionInitialized(context)
+                }
+                onRefreshWindowSize()
+            },
+            getItemText = { stringResource(it.nameRes) },
+            color = color,
+            contentColor = contentColor,
+        )
+
+        // 百分比分辨率
+        AnimatedVisibility(
+            visible = AllSettings.resolutionRule.state == ResolutionRule.PERCENTAGE,
+            enter = fadeIn(animationSpec = getAnimateTween()) +
+                    expandVertically(animationSpec = getAnimateTween()),
+            exit = fadeOut(animationSpec = getAnimateTween()) +
+                    shrinkVertically(animationSpec = getAnimateTween())
+        ) {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
             ) {
-                // 分辨率规则
-                MenuListLayout(
+                MenuSliderLayout(
                     modifier = Modifier.fillMaxWidth(),
-                    title = stringResource(R.string.settings_renderer_resolution_rule_title),
-                    items = ResolutionRule.entries,
-                    currentItem = AllSettings.resolutionRule.state,
-                    onItemChange = { rule ->
-                        AllSettings.resolutionRule.save(rule)
-                        // 自定义分辨率尚未初始化时，以屏幕真实宽高填充
-                        if (rule == ResolutionRule.CUSTOM) {
-                            ensureCustomResolutionInitialized(context)
-                        }
+                    title = stringResource(R.string.settings_renderer_resolution_scale_title),
+                    value = AllSettings.resolutionRatio.state,
+                    valueRange = AllSettings.resolutionRatio.floatRange,
+                    onValueChange = { value ->
+                        AllSettings.resolutionRatio.updateState(value)
+                    },
+                    onValueChangeFinished = { value ->
+                        AllSettings.resolutionRatio.save(value)
                         onRefreshWindowSize()
                     },
-                    getItemText = { stringResource(it.nameRes) },
+                    suffix = "%",
                     color = color,
                     contentColor = contentColor,
                 )
+            }
+        }
 
-                // 百分比分辨率
-                AnimatedVisibility(
-                    visible = AllSettings.resolutionRule.state == ResolutionRule.PERCENTAGE,
-                    enter = fadeIn(animationSpec = getAnimateTween()) +
-                            expandVertically(animationSpec = getAnimateTween()),
-                    exit = fadeOut(animationSpec = getAnimateTween()) +
-                            shrinkVertically(animationSpec = getAnimateTween())
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                    ) {
-                        MenuSliderLayout(
-                            modifier = Modifier.fillMaxWidth(),
-                            title = stringResource(R.string.settings_renderer_resolution_scale_title),
-                            value = AllSettings.resolutionRatio.state,
-                            valueRange = AllSettings.resolutionRatio.floatRange,
-                            onValueChange = { value ->
-                                AllSettings.resolutionRatio.updateState(value)
-                            },
-                            onValueChangeFinished = { value ->
-                                AllSettings.resolutionRatio.save(value)
-                                onRefreshWindowSize()
-                            },
-                            suffix = "%",
-                            color = color,
-                            contentColor = contentColor,
+        // 自定义分辨率
+        AnimatedVisibility(
+            visible = AllSettings.resolutionRule.state == ResolutionRule.CUSTOM,
+            enter = fadeIn(animationSpec = getAnimateTween()) +
+                    expandVertically(animationSpec = getAnimateTween()),
+            exit = fadeOut(animationSpec = getAnimateTween()) +
+                    shrinkVertically(animationSpec = getAnimateTween())
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+            ) {
+                CustomResolutionContent(onValueCommitted = onRefreshWindowSize)
+            }
+        }
+    }
+}
+
+/** Menu Game > Game gaya Futuristik: tiga kolom (aksi & overlay, info di layar, layar). */
+@Composable
+private fun FuturisticGameActions(
+    onForceClose: () -> Unit,
+    onSwitchLog: () -> Unit,
+    enableTerracotta: Boolean,
+    onOpenTerracottaMenu: () -> Unit,
+    onRefreshWindowSize: () -> Unit,
+    onShowToast: (AndroidStringText, Int) -> Unit,
+    color: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        val column = Modifier.weight(1f).fillMaxHeight()
+        Column(
+            modifier = column.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            GameSectionLabel(stringResource(R.string.game_menu_section_actions))
+            FutButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_button_force_close),
+                primary = true,
+                onClick = onForceClose
+            )
+            FutButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_switch_log),
+                onClick = onSwitchLog
+            )
+            if (enableTerracotta) {
+                FutButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.terracotta_menu),
+                    onClick = onOpenTerracottaMenu
+                )
+            }
+            GameSectionLabel(stringResource(R.string.game_menu_section_overlay))
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_show_menu),
+                switch = AllSettings.showMenuBall.state,
+                onSwitch = { value ->
+                    AllSettings.showMenuBall.save(value)
+                    if (!value) {
+                        onShowToast(
+                            androidText(R.string.game_menu_option_show_menu_hided),
+                            Toast.LENGTH_LONG
                         )
                     }
-                }
-
-                // 自定义分辨率
-                AnimatedVisibility(
-                    visible = AllSettings.resolutionRule.state == ResolutionRule.CUSTOM,
-                    enter = fadeIn(animationSpec = getAnimateTween()) +
-                            expandVertically(animationSpec = getAnimateTween()),
-                    exit = fadeOut(animationSpec = getAnimateTween()) +
-                            shrinkVertically(animationSpec = getAnimateTween())
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                    ) {
-                        CustomResolutionContent(onValueCommitted = onRefreshWindowSize)
-                    }
-                }
-            }
+                },
+                color = color,
+                contentColor = contentColor,
+            )
+            MenuSliderLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.game_menu_option_menu_ball_opacity),
+                value = AllSettings.menuBallOpacity.state,
+                valueRange = AllSettings.menuBallOpacity.floatRange,
+                onValueChange = { AllSettings.menuBallOpacity.updateState(it) },
+                onValueChangeFinished = { AllSettings.menuBallOpacity.save(it) },
+                suffix = "%",
+                color = color,
+                contentColor = contentColor,
+                enabled = AllSettings.showMenuBall.state
+            )
+        }
+        Column(
+            modifier = column.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            GameSectionLabel(stringResource(R.string.game_menu_section_info))
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_switch_fps),
+                switch = AllSettings.showFPS.state,
+                onSwitch = { AllSettings.showFPS.save(it) },
+                color = color,
+                contentColor = contentColor,
+                enabled = AllSettings.showMenuBall.state
+            )
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_switch_memory),
+                switch = AllSettings.showMemory.state,
+                onSwitch = { AllSettings.showMemory.save(it) },
+                color = color,
+                contentColor = contentColor,
+                enabled = AllSettings.showMenuBall.state
+            )
+            MenuListLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.game_menu_option_fps_display_mode),
+                items = FpsDisplayMode.entries,
+                currentItem = AllSettings.fpsDisplayMode.state,
+                onItemChange = { AllSettings.fpsDisplayMode.save(it) },
+                getItemText = { stringResource(it.nameRes) },
+                color = color,
+                contentColor = contentColor,
+                enabled = AllSettings.showMenuBall.state && AllSettings.showFPS.state
+            )
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_switch_play_timer),
+                switch = AllSettings.showPlayTimer.state,
+                onSwitch = { AllSettings.showPlayTimer.save(it) },
+                color = color,
+                contentColor = contentColor,
+                enabled = AllSettings.showMenuBall.state
+            )
+        }
+        Column(
+            modifier = column.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            GameSectionLabel(stringResource(R.string.game_menu_section_screen))
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.settings_renderer_max_refresh_rate_title),
+                switch = AllSettings.requestMaxRefreshRate.state,
+                onSwitch = { AllSettings.requestMaxRefreshRate.save(it) },
+                color = color,
+                contentColor = contentColor,
+            )
+            GameResolutionContent(onRefreshWindowSize, color, contentColor)
         }
     }
 }

@@ -182,7 +182,7 @@ fun FmAppBar(
                 }
             }
             //Cyber landscape: isi menu ⋮ dipindah ke baris tombol di atas daftar (FmCyberActions)
-            val moreInline = LocalNevStyle.current.cyber && isLandscape
+            val moreInline = LocalNevStyle.current.let { it.cyber || it.futuristic } && isLandscape
             val drawer = com.movtery.zalithlauncher.ui.theme.isNevDesign()
             if (!moreInline) IconButton(onClick = { menuExpanded = true }) {
                 Icon(
@@ -536,13 +536,13 @@ fun FmCyberActions(
     onExit: () -> Unit
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
-    RailItem(painterResource(R.drawable.ic_refresh), R.string.generic_refresh, onRefresh)
-    RailItem(painterResource(R.drawable.ic_text_snippet_filled), R.string.fm_import_file, onImportFile, enabled = !multiSelect)
-    RailItem(painterResource(R.drawable.ic_create_new_folder_filled), R.string.fm_import_dir, onImportDir, enabled = !multiSelect)
-    RailItem(painterResource(R.drawable.ic_document_search_filled), R.string.fm_browse_external_short, onBrowseExternal)
-    RailItem(painterResource(R.drawable.ic_search), R.string.generic_search, onSearch, enabled = searchEnabled)
+    RailItem(painterResource(R.drawable.ic_refresh), R.string.generic_refresh, onRefresh, futIcon = R.drawable.ic_refresh)
+    RailItem(painterResource(R.drawable.ic_text_snippet_filled), R.string.fm_import_file, onImportFile, futIcon = R.drawable.ic_text_snippet_filled, enabled = !multiSelect)
+    RailItem(painterResource(R.drawable.ic_create_new_folder_filled), R.string.fm_import_dir, onImportDir, futIcon = R.drawable.ic_create_new_folder_filled, enabled = !multiSelect)
+    RailItem(painterResource(R.drawable.ic_document_search_filled), R.string.fm_browse_external_short, onBrowseExternal, futIcon = R.drawable.ic_document_search_filled)
+    RailItem(painterResource(R.drawable.ic_search), R.string.generic_search, onSearch, futIcon = R.drawable.ic_search, enabled = searchEnabled)
     androidx.compose.foundation.layout.Box {
-        RailItem(painterResource(R.drawable.ic_sort), R.string.sort_by_short, { sortExpanded = true })
+        RailItem(painterResource(R.drawable.ic_sort), R.string.sort_by_short, { sortExpanded = true }, futIcon = R.drawable.ic_sort)
         DropdownMenu(
             expanded = sortExpanded,
             onDismissRequest = { sortExpanded = false },
@@ -580,10 +580,11 @@ fun FmCyberActions(
     RailItem(
         painterResource(if (showHidden) R.drawable.ic_visibility_outlined else R.drawable.ic_visibility_off_outlined),
         R.string.fm_show_hidden_short,
-        onToggleHidden
+        onToggleHidden,
+        futIcon = if (showHidden) R.drawable.ic_visibility_outlined else R.drawable.ic_visibility_off_outlined
     )
-    RailItem(painterResource(R.drawable.ic_delete_filled), R.string.fm_trash, onOpenTrash)
-    RailItem(painterResource(R.drawable.ic_exit_to_app), R.string.fm_exit, onExit)
+    RailItem(painterResource(R.drawable.ic_delete_filled), R.string.fm_trash, onOpenTrash, futIcon = R.drawable.ic_delete_filled)
+    RailItem(painterResource(R.drawable.ic_exit_to_app), R.string.fm_exit, onExit, futIcon = R.drawable.ic_exit_to_app)
 }
 
 @Composable

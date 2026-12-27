@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.filemanager.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.background
 import android.content.Intent
 import android.content.res.Configuration
@@ -228,7 +231,7 @@ fun FmMainPage(
                     canBack = uiState.canNavigateBack,
                     canForward = uiState.canNavigateForward,
                     horizontal = horizontal,
-                    extra = if (horizontal && !com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
+                    extra = if (horizontal && !com.movtery.zalithlauncher.ui.theme.isNevDesign() && !com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
                         {
                             com.movtery.zalithlauncher.filemanager.ui.components.FmCyberActions(
                                 multiSelect = uiState.multiSelect,
@@ -260,7 +263,65 @@ fun FmMainPage(
                     contentAlpha = contentAlpha
                 )
             }
-            if (cyberTop) {
+            if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+                //Futuristik: daftar berkas + bilah navigasi di bawah, semua aksi menu di panel kanan
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(inner)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) { listContent() }
+                        com.movtery.zalithlauncher.ui.components.BackgroundCard(
+                            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+                        ) { navRail(true) }
+                    }
+                    com.movtery.zalithlauncher.ui.components.BackgroundCard(
+                        modifier = Modifier
+                            .width(230.dp)
+                            .fillMaxHeight()
+                            .padding(end = 12.dp, bottom = 8.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                com.movtery.zalithlauncher.filemanager.ui.components.LocalFutRailFill provides true
+                            ) {
+                                com.movtery.zalithlauncher.filemanager.ui.components.FmCyberActions(
+                                    multiSelect = uiState.multiSelect,
+                                    showHidden = uiState.showHidden,
+                                    searchEnabled = !searchUi.running,
+                                    sortConfig = uiState.sortConfig,
+                                    onRefresh = { vm.refresh() },
+                                    onImportFile = { vm.showImportFilesDialog() },
+                                    onImportDir = { vm.showImportDirDialog() },
+                                    onBrowseExternal = { vm.browseInExternalManager() },
+                                    onSearch = { vm.showSearchDialog() },
+                                    onSortChange = { vm.setSortConfig(it) },
+                                    onToggleHidden = { vm.toggleHidden() },
+                                    onOpenTrash = onOpenTrash,
+                                    onExit = onExit
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (cyberTop) {
                 //Cyber: tombol aksi (Kembali, Maju, Buat Baru, Induk) di atas, mendatar rata kiri; daftar berkas ke bawah
                 Column(
                     modifier = Modifier
@@ -491,8 +552,9 @@ private fun EntryList(
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             //Cyber: kartu berjarak lebih lega (tiap berkas kartu terpisah bersudut neon)
             val nev = com.movtery.zalithlauncher.ui.theme.isNevDesign()
-            val gap = if (nev || com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) 3.dp else 2.dp
-            val minColumnSize = 280.dp
+            val fut = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic
+            val gap = if (fut) 10.dp else if (nev || com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) 8.dp else if (com.movtery.zalithlauncher.ui.theme.isBoxy()) 3.dp else 2.dp
+            val minColumnSize = if (fut) 210.dp else 280.dp
             // 与 GridCells.Adaptive 相同的列数公式，保证条目方位与实际网格一致
             //Cyber: daftar berkas satu kolom, tersusun ke bawah (seperti usulan); gaya lain tetap grid adaptif
             val columns = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber || com.movtery.zalithlauncher.ui.theme.isBoxy()) 1 else if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) 3 else floor(
