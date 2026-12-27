@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.shape.CircleShape
 import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import androidx.compose.foundation.basicMarquee
@@ -1659,8 +1664,8 @@ private fun FuturisticCardTitle(text: String, modifier: Modifier = Modifier, tra
 }
 
 /**
- * Beranda tema Futuristik: kartu sambutan + kartu versi dengan tombol MAIN emas di atas,
- * lalu daftar versi, akun, dan statistik waktu bermain. Dapat digulir ke bawah.
+ * Beranda tema Futuristik "Panggung": skin pemain berdiri di atas cincin cahaya, sambutan + akun +
+ * waktu bermain di kiri, daftar versi di kanan, dan bilah MAIN (pilih versi + pengaturan) di bawah.
  */
 @Composable
 private fun FuturisticHome(
@@ -1679,34 +1684,36 @@ private fun FuturisticHome(
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val ready = !isRefreshing && version?.isValid() == true
     val primary = MaterialTheme.colorScheme.primary
-    val chipShape = com.movtery.zalithlauncher.ui.theme.nevPillShape()
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)
                 .animated(ctx),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            //baris atas: sambutan + versi Minecraft
             Row(
-                modifier = Modifier.fillMaxWidth().height(200.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                FuturisticCard(modifier = Modifier.weight(1.6f).fillMaxHeight()) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
+                //kiri: sambutan, akun, waktu bermain
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 6.dp)) {
                         Text(
+                            modifier = Modifier.alpha(0.8f),
                             text = stringResource(R.string.fut_welcome),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
+                            style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
-                            text = "Minecraft Java",
+                            text = account?.username ?: "Minecraft Java",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.ExtraBold,
                             maxLines = 1,
@@ -1715,138 +1722,37 @@ private fun FuturisticHome(
                         Text(
                             modifier = Modifier.alpha(0.8f),
                             text = stringResource(R.string.fut_subtitle),
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodySmall
                         )
-                        if (ready) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                version?.getVersionInfo()?.let { info ->
-                                    listOf(
-                                        version!!.getVersionName(),
-                                        info.primaryLoader?.loader?.displayName
-                                    ).filterNotNull().forEach { label ->
-                                        Surface(
-                                            shape = chipShape,
-                                            color = Color.Transparent,
-                                            border = BorderStroke(1.dp, NevRed.Outline)
-                                        ) {
-                                            Text(
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                                                text = label,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        NevGradientButton(onClick = { onLaunchGame(null) }) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    modifier = Modifier.size(20.dp),
-                                    painter = painterResource(R.drawable.ic_play_arrow_filled),
-                                    contentDescription = null
-                                )
-                                Text(
-                                    text = stringResource(R.string.fut_play_now),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                            }
-                        }
                     }
+                    FuturisticAccountCard(
+                        account = account,
+                        refreshKey = refreshWardrobe,
+                        toAccountManageScreen = toAccountManageScreen
+                    )
+                    com.movtery.zalithlauncher.ui.screens.content.home.PlayTimeStatsCard(
+                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                        compact = true
+                    )
                 }
 
+                //tengah: panggung hologram
+                FuturisticStage(
+                    modifier = Modifier.weight(1.1f).fillMaxHeight(),
+                    account = account,
+                    refreshKey = refreshWardrobe
+                )
+
+                //kanan: versi kamu
                 FuturisticCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        FuturisticCardTitle(stringResource(R.string.fut_version_card))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            version?.let { v ->
-                                CommonVersionInfoLayout(
-                                    modifier = Modifier.weight(1f),
-                                    version = v,
-                                    iconSize = 40.dp
-                                )
-                            } ?: Text(
-                                modifier = Modifier.weight(1f),
-                                text = stringResource(R.string.hero_empty_title),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            NevGradientButton(
-                                modifier = Modifier.weight(1f),
-                                onClick = { onLaunchGame(null) }
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        modifier = Modifier.size(18.dp),
-                                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                                        contentDescription = null
-                                    )
-                                    Text(
-                                        modifier = Modifier.padding(start = 6.dp),
-                                        text = stringResource(R.string.main_play).uppercase(),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 1.sp,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                            if (ready) {
-                                Surface(
-                                    shape = androidx.compose.foundation.shape.CircleShape,
-                                    color = Color.Transparent,
-                                    border = BorderStroke(1.5.dp, primary),
-                                    onClick = toVersionSettingsScreen
-                                ) {
-                                    Icon(
-                                        modifier = Modifier.padding(9.dp).size(20.dp),
-                                        painter = painterResource(R.drawable.ic_settings_filled),
-                                        contentDescription = stringResource(R.string.versions_manage_settings)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            //baris tengah: daftar versi + akun
-            Row(
-                modifier = Modifier.fillMaxWidth().height(208.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                FuturisticCard(modifier = Modifier.weight(1.4f).fillMaxHeight()) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         FuturisticCardTitle(stringResource(R.string.fut_your_versions)) {
                             Text(
                                 modifier = Modifier
-                                    .clip(chipShape)
+                                    .clip(com.movtery.zalithlauncher.ui.theme.nevPillShape())
                                     .clickable(onClick = toVersionManageScreen)
                                     .padding(horizontal = 8.dp, vertical = 2.dp),
                                 text = stringResource(R.string.fut_see_all) + "  \u203A",
@@ -1856,96 +1762,66 @@ private fun FuturisticHome(
                                 maxLines = 1
                             )
                         }
-                        versions.take(3).forEach { v ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                CommonVersionInfoLayout(
-                                    modifier = Modifier.weight(1f),
-                                    version = v,
-                                    iconSize = 32.dp
-                                )
-                                Surface(
-                                    shape = androidx.compose.foundation.shape.CircleShape,
-                                    color = Color.Transparent,
-                                    border = BorderStroke(1.5.dp, primary),
-                                    onClick = {
-                                        if (version != v) VersionsManager.saveVersion(v)
-                                        onLaunchGame(v)
-                                    }
+                        Column(
+                            modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            versions.forEach { v ->
+                                val selected = v == version
+                                val rowShape = MaterialTheme.shapes.large
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(rowShape)
+                                        .background(if (selected) primary.copy(alpha = 0.2f) else Color.Transparent)
+                                        .border(1.dp, if (selected) primary else NevRed.Outline.copy(alpha = 0.5f), rowShape)
+                                        .clickable { if (!selected) VersionsManager.saveVersion(v) }
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Icon(
-                                        modifier = Modifier.padding(8.dp).size(20.dp),
-                                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                                        contentDescription = stringResource(R.string.main_play)
+                                    CommonVersionInfoLayout(
+                                        modifier = Modifier.weight(1f),
+                                        version = v,
+                                        iconSize = 32.dp
                                     )
+                                    Surface(
+                                        shape = androidx.compose.foundation.shape.CircleShape,
+                                        color = Color.Transparent,
+                                        border = BorderStroke(1.5.dp, primary),
+                                        onClick = {
+                                            if (!selected) VersionsManager.saveVersion(v)
+                                            onLaunchGame(v)
+                                        }
+                                    ) {
+                                        Icon(
+                                            modifier = Modifier.padding(8.dp).size(18.dp),
+                                            painter = painterResource(R.drawable.ic_play_arrow_filled),
+                                            contentDescription = stringResource(R.string.main_play)
+                                        )
+                                    }
                                 }
                             }
-                        }
-                    }
-                }
-
-                FuturisticCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        FuturisticCardTitle(stringResource(R.string.fut_account))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            account?.let {
-                                PlayerFace(account = it, avatarSize = 44.dp, refreshKey = refreshWardrobe)
-                            } ?: Icon(
-                                modifier = Modifier.size(32.dp),
-                                painter = painterResource(R.drawable.ic_add),
-                                contentDescription = null
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = account?.username ?: stringResource(R.string.account_add_new_account),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                account?.let {
-                                    Text(
-                                        modifier = Modifier.alpha(0.75f),
-                                        text = getAccountTypeName(it),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        }
-                        OutlinedButton(
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = toAccountManageScreen,
-                            border = BorderStroke(1.dp, primary)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.fut_manage_account),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
-                            )
                         }
                     }
                 }
             }
 
-            //waktu bermain
-            com.movtery.zalithlauncher.ui.screens.content.home.PlayTimeStatsCard(
-                modifier = Modifier.fillMaxWidth()
+            FuturisticLaunchBar(
+                modifier = Modifier.fillMaxWidth(0.62f),
+                version = version,
+                versions = versions,
+                ready = ready,
+                onLaunch = { onLaunchGame(null) },
+                toVersionSettingsScreen = toVersionSettingsScreen,
+                toVersionManageScreen = toVersionManageScreen
             )
 
-            Spacer(Modifier.height(if (AllSettings.musicEnabled.state) 72.dp else 0.dp))
+            //ruang untuk mini player musik
+            if (AllSettings.musicEnabled.state) Spacer(Modifier.height(64.dp))
         }
 
+        //kemajuan pemasangan komponen + mini player musik tetap ada
         ComponentInstallCard(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -1956,5 +1832,211 @@ private fun FuturisticHome(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 12.dp)
         )
+    }
+}
+
+@Composable
+private fun FuturisticAccountCard(
+    account: Account?,
+    refreshKey: Boolean,
+    toAccountManageScreen: () -> Unit
+) {
+    FuturisticCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            FuturisticCardTitle(stringResource(R.string.fut_account))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                account?.let {
+                    PlayerFace(account = it, avatarSize = 40.dp, refreshKey = refreshKey)
+                } ?: Icon(
+                    modifier = Modifier.size(32.dp),
+                    painter = painterResource(R.drawable.ic_add),
+                    contentDescription = null
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = account?.username ?: stringResource(R.string.account_add_new_account),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    account?.let {
+                        Text(
+                            modifier = Modifier.alpha(0.75f),
+                            text = getAccountTypeName(it),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = toAccountManageScreen,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+            ) {
+                Text(
+                    text = stringResource(R.string.fut_manage_account),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** Model 3D pemain di atas dua cincin cahaya. */
+@Composable
+private fun FuturisticStage(
+    account: Account?,
+    refreshKey: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val skinStamp = account?.getSkinFile()?.lastModified()
+    val capeStamp = account?.getCapeFile()?.lastModified()
+    val skin by produceState<ByteArray?>(null, account, refreshKey, skinStamp) {
+        value = withContext(Dispatchers.IO) {
+            account?.getSkinFile()?.takeIf { it.exists() }?.readBytes()
+        }
+    }
+    val cape by produceState<ByteArray?>(null, account, refreshKey, capeStamp) {
+        value = withContext(Dispatchers.IO) {
+            account?.getCapeFile()?.takeIf { it.exists() }?.readBytes()
+        }
+    }
+    val glow = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = modifier.drawBehind {
+            val cx = size.width / 2f
+            val cy = size.height - 30.dp.toPx()
+            val wide = minOf(size.width * 0.48f, 150.dp.toPx())
+            listOf(1f to 0.45f, 0.74f to 1f).forEach { (scale, alpha) ->
+                val rx = wide * scale
+                val ry = rx * 0.22f
+                val topLeft = Offset(cx - rx, cy - ry)
+                val oval = Size(rx * 2, ry * 2)
+                //pendar: garis lebar transparan di bawah garis terang
+                drawOval(glow.copy(alpha = alpha * 0.22f), topLeft, oval, style = Stroke(10.dp.toPx()))
+                drawOval(glow.copy(alpha = alpha), topLeft, oval, style = Stroke(2.dp.toPx()))
+            }
+        }
+    ) {
+        PetModelView(
+            modifier = Modifier.fillMaxSize(),
+            skin = skin,
+            cape = cape,
+            arm = account?.skinModelType?.toArmModel(),
+            yaw = Math.toRadians(20.0).toFloat()
+        )
+    }
+}
+
+/** Bilah bawah: pilih versi, MAIN, dan pengaturan versi. */
+@Composable
+private fun FuturisticLaunchBar(
+    version: Version?,
+    versions: List<Version>,
+    ready: Boolean,
+    onLaunch: () -> Unit,
+    toVersionSettingsScreen: () -> Unit,
+    toVersionManageScreen: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var showVersions by remember { mutableStateOf(false) }
+    val primary = MaterialTheme.colorScheme.primary
+    BackgroundCard(
+        modifier = modifier,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                        .clickable { showVersions = true }
+                        .padding(horizontal = 14.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    version?.let { v ->
+                        CommonVersionInfoLayout(
+                            modifier = Modifier.weight(1f),
+                            version = v,
+                            iconSize = 34.dp
+                        )
+                    } ?: Text(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(R.string.hero_empty_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1
+                    )
+                    Text(text = "\u25B4")
+                }
+                DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
+                    versions.forEach { v ->
+                        DropdownMenuItem(
+                            text = { Text(v.getVersionName(), maxLines = 1) },
+                            onClick = {
+                                VersionsManager.saveVersion(v)
+                                showVersions = false
+                            }
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.fut_see_all) + "  \u203A", maxLines = 1) },
+                        onClick = {
+                            showVersions = false
+                            toVersionManageScreen()
+                        }
+                    )
+                }
+            }
+            NevGradientButton(modifier = Modifier.weight(1f), onClick = onLaunch) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(22.dp),
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = null
+                    )
+                    Text(
+                        modifier = Modifier.padding(start = 8.dp),
+                        text = stringResource(R.string.main_play).uppercase(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 3.sp,
+                        maxLines = 1
+                    )
+                }
+            }
+            if (ready) {
+                Surface(
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    color = Color.Transparent,
+                    border = BorderStroke(1.5.dp, primary),
+                    onClick = toVersionSettingsScreen
+                ) {
+                    Icon(
+                        modifier = Modifier.padding(13.dp).size(22.dp),
+                        painter = painterResource(R.drawable.ic_settings_filled),
+                        contentDescription = stringResource(R.string.versions_manage_settings)
+                    )
+                }
+            }
+        }
     }
 }
