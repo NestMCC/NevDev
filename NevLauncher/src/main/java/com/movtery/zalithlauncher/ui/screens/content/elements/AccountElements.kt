@@ -1521,7 +1521,6 @@ fun ChangeSkinDialog(
     onSkinFromSource: (directLink: String, textureUrl: String, skinValue: String, skinSignature: String) -> Unit = { _, _, _, _ -> }
 ) {
     var showCapeSelector by remember { mutableStateOf(false) }
-    var showSkinSource by remember { mutableStateOf(false) }
 
     var isFetchingCapes by remember { mutableStateOf(false) }
 
@@ -1755,50 +1754,14 @@ fun ChangeSkinDialog(
             },
             onClick = { skinUrlHandler.openUri("https://mineskin.org/id") }
         )
-
-        //impor skin dari Direct Link / Texture URL / Skin Value / Skin Signature
-        SkinActionRow(
-            modifier = Modifier.fillMaxWidth(),
-            number = 3,
-            title = stringResource(R.string.account_skin_source_title),
-            icon = {
-                Icon(
-                    modifier = Modifier.size(22.dp),
-                    painter = painterResource(R.drawable.ic_link),
-                    contentDescription = null
-                )
-            },
-            onClick = { showSkinSource = true },
-            enabled = !isImportingSkin
-        )
-
     }
 
     val rightActions: @Composable () -> Unit = {
-        //akun offline: impor cape PNG ke perpustakaan cape
-        if (account.isLocalAccount()) {
-            SkinActionRow(
-                modifier = Modifier.fillMaxWidth(),
-                number = 4,
-                title = stringResource(R.string.account_change_cape_import),
-                icon = {
-                    Icon(
-                        modifier = Modifier.size(22.dp),
-                        painter = painterResource(R.drawable.ic_upload),
-                        contentDescription = null
-                    )
-                },
-                onClick = {
-                    capePicker.launch(arrayOf("image/png"))
-                }
-            )
-        }
-
         //akun Microsoft (cape yang dimiliki) dan akun offline (perpustakaan cape) bisa ganti cape
         if (account.isMicrosoftAccount() || account.isLocalAccount()) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
-                number = 5,
+                number = 3,
                 title = if (isFetchingCapes) {
                     stringResource(R.string.account_change_cape_fetch_all)
                 } else {
@@ -1829,7 +1792,7 @@ fun ChangeSkinDialog(
         if (account.isLocalAccount() && account.hasSkinFile && skinState != ChangeSkin.ResetSkin) {
             SkinActionRow(
                 modifier = Modifier.fillMaxWidth(),
-                number = 6,
+                number = 4,
                 title = stringResource(R.string.generic_reset),
                 icon = {
                     Icon(
@@ -2105,16 +2068,6 @@ fun ChangeSkinDialog(
                 }
             }
         }
-    }
-
-    if (showSkinSource) {
-        SkinSourceDialog(
-            onDismiss = { showSkinSource = false },
-            onImport = { direct, texture, value, signature ->
-                showSkinSource = false
-                onSkinFromSource(direct, texture, value, signature)
-            }
-        )
     }
 
     if (showCapeSelector) {
