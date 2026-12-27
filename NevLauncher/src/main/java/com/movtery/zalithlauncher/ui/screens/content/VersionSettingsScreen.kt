@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.FutBar
 import com.movtery.zalithlauncher.ui.components.CyberNumberTab
 import androidx.compose.foundation.layout.Arrangement
 import com.movtery.zalithlauncher.ui.components.HeroRail
@@ -155,6 +156,8 @@ fun VersionSettingsScreen(
             }
             //content() harus tetap di posisi yang sama untuk semua gaya (lihat SettingsScreen)
             val useRail = com.movtery.zalithlauncher.ui.theme.isBoxy() || com.movtery.zalithlauncher.ui.theme.isNevDesign()
+            //Futuristik: tab menjadi dok di bawah
+            val dock = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic
             Row(modifier = Modifier.fillMaxSize()) {
                 if (useRail) {
                     HeroTabRail(
@@ -164,7 +167,7 @@ fun VersionSettingsScreen(
                     )
                 }
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    if (!useRail) {
+                    if (!useRail && !dock) {
                         TabMenu(
                             isVisible = isVisible,
                             backStack = key.backStack,
@@ -174,6 +177,59 @@ fun VersionSettingsScreen(
                         )
                     }
                     content(Modifier.fillMaxWidth().weight(1f))
+                    if (dock) {
+                        FuturisticTabDock(
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            isVisible = isVisible,
+                            backStack = key.backStack,
+                            versionsScreenKey = key.currentKey
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Gaya Futuristik: semua tab dalam satu dok kapsul di bawah, bisa digeser. */
+@Composable
+private fun FuturisticTabDock(
+    isVisible: Boolean,
+    backStack: NavBackStack<TitledNavKey>,
+    versionsScreenKey: TitledNavKey?,
+    modifier: Modifier = Modifier
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    FutBar(
+        modifier = modifier
+            .padding(start = 8.dp, end = 12.dp, bottom = 10.dp)
+            .animated(ctx, from = AnimatedDirection.Left)
+    ) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            settingItems.forEach { item ->
+                val selected = versionsScreenKey === item.key
+                androidx.compose.material3.Surface(
+                    onClick = { backStack.navigateOnce(item.key) },
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                    color = if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        item.icon()
+                        Text(
+                            text = stringResource(item.textRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }

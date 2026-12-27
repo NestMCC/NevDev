@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.clickable
+import com.movtery.zalithlauncher.ui.components.FutBar
+import com.movtery.zalithlauncher.ui.components.FutButton
 import com.movtery.zalithlauncher.ui.components.TintIcon
 import com.movtery.zalithlauncher.ui.components.IconTint
 import com.movtery.zalithlauncher.ui.components.DepthTile
@@ -194,6 +197,23 @@ fun FileSelectorScreen(
         currentKey = backScreenViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) { isVisible ->
+        if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+            FuturisticFileSelector(
+                isVisible = isVisible,
+                startPath = key.startPath,
+                currentPath = currentPath,
+                files = files,
+                selectFile = key.selectFile,
+                updatePath = { currentPath = it },
+                createDir = { operation = SelectorOperation.CreateDir },
+                selectDir = {
+                    val path = currentPath
+                    key.onSelected(path)
+                    back()
+                }
+            )
+            return@BaseScreen
+        }
         if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
             HeroFileSelector(
                 isVisible = isVisible,
@@ -828,6 +848,144 @@ private fun HeroFileSelector(
                 onClick = createDir
             )
             HeroButton(
+                text = stringResource(R.string.files_select_dir),
+                icon = R.drawable.ic_check,
+                primary = true,
+                onClick = selectDir
+            )
+        }
+    }
+}
+
+/** Pilih Lokasi gaya Futuristik: jejak folder kapsul, kisi folder kapsul, bilah aksi di bawah. */
+@Composable
+private fun FuturisticFileSelector(
+    isVisible: Boolean,
+    startPath: String,
+    currentPath: String,
+    files: List<File>,
+    selectFile: Boolean,
+    updatePath: (String) -> Unit,
+    createDir: () -> Unit,
+    selectDir: () -> Unit
+) {
+    val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val crumbs = remember(currentPath) {
+        generateSequence(File(currentPath)) { it.parentFile }
+            .filter { it.name.isNotEmpty() }
+            .toList()
+            .asReversed()
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 10.dp)
+            .animated(ctx, from = AnimatedDirection.Right),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        val crumbScroll = rememberScrollState()
+        LaunchedEffect(currentPath, crumbScroll.maxValue) {
+            crumbScroll.scrollTo(crumbScroll.maxValue)
+        }
+        FutBar(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.weight(1f).horizontalScroll(crumbScroll),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                crumbs.forEach { dir ->
+                    FutButton(
+                        text = dir.name,
+                        primary = dir.absolutePath == currentPath,
+                        //tidak boleh naik melewati folder awal
+                        enabled = dir.absolutePath == startPath ||
+                                dir.absolutePath.startsWith(startPath.trimEnd('/') + "/"),
+                        onClick = { updatePath(dir.absolutePath) }
+                    )
+                }
+            }
+        }
+
+        if (files.isNotEmpty()) {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 190.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(files, key = { it.absolutePath }) { file ->
+                    val openable = !selectFile && file.isDirectory
+                    BackgroundCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = openable) { updatePath(file.absolutePath) }
+                                .padding(start = 8.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(
+                                        MaterialTheme.colorScheme.primary,
+                                        androidx.compose.foundation.shape.CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    painter = painterResource(
+                                        if (file.isDirectory) R.drawable.ic_folder_outlined
+                                        else R.drawable.ic_description_outlined
+                                    ),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                MarqueeText(
+                                    text = file.name,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                                Text(
+                                    modifier = Modifier.alpha(0.6f),
+                                    text = formatDate(
+                                        date = Date(file.lastModified()),
+                                        pattern = stringResource(R.string.date_format)
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            }
+                            if (openable) Text(text = "\u203A", style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                }
+            }
+        } else {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                ScalingLabel(text = stringResource(R.string.files_no_selectable_content))
+            }
+        }
+
+        FutBar {
+            FutButton(
+                text = stringResource(R.string.files_back_to_parent),
+                icon = R.drawable.ic_arrow_back,
+                enabled = currentPath != startPath,
+                onClick = { File(currentPath).parentFile?.let { updatePath(it.absolutePath) } }
+            )
+            FutButton(
+                text = stringResource(R.string.files_create_dir),
+                icon = R.drawable.ic_create_new_folder_filled,
+                onClick = createDir
+            )
+            FutButton(
                 text = stringResource(R.string.files_select_dir),
                 icon = R.drawable.ic_check,
                 primary = true,

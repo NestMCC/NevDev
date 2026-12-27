@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.FutRings
+import com.movtery.zalithlauncher.ui.components.FutButton
 import com.movtery.zalithlauncher.ui.components.CyberCommand
 import com.movtery.zalithlauncher.ui.components.CyberCommandTitle
 import com.movtery.zalithlauncher.ui.components.CyberHexShape
@@ -218,7 +221,20 @@ fun VersionOverViewScreen(
                 .padding(all = 12.dp),
             isVisible = isVisible
         ) {
-            if (cyber) {
+            if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+                //Futuristik: versi di atas cincin, pengelolaan di kiri, operasi cepat di kanan
+                AnimatedItem { ctx ->
+                    Row(
+                        modifier = Modifier.animated(ctx).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        management(Modifier.weight(1f))
+                        info(Modifier.weight(1.1f))
+                        quickActions(Modifier.weight(1f))
+                    }
+                }
+            } else if (cyber) {
                 //Cyber: inti versi di kiri, dua daftar perintah di kanan
                 AnimatedItem { ctx ->
                     Row(
@@ -323,6 +339,40 @@ private fun VersionInfoLayout(
                 text = stringResource(R.string.versions_overview_reset_version_icon)
             )
         }
+    }
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Spacer(Modifier.height(16.dp))
+            VersionIconImage(version = version, modifier = Modifier.size(80.dp), refreshKey = refreshKey)
+            FutRings(modifier = Modifier.fillMaxWidth().height(64.dp))
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = version.getVersionName(),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1
+            )
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = versionSummary,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1
+            )
+            BackgroundCard(shape = MaterialTheme.shapes.extraLarge) {
+                FlowRow(
+                    modifier = Modifier.padding(8.dp),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    actionButtons()
+                }
+            }
+        }
+        return
     }
 
     if (cyber) {
@@ -442,6 +492,22 @@ private fun VersionManagementLayout(
         return
     }
 
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        FuturisticActionList(
+            modifier = modifier,
+            title = stringResource(R.string.versions_settings_overview_management)
+        ) {
+            val row = Modifier.fillMaxWidth()
+            FutButton(stringResource(R.string.versions_overview_edit_version_summary), onEditSummary, row)
+            FutButton(stringResource(R.string.versions_manage_rename_version), onRename, row)
+            FutButton(stringResource(R.string.versions_export), onExport, row)
+            FutButton(stringResource(R.string.versions_overview_log), { onShareLog(logFile) }, row, enabled = logExists)
+            FutButton(stringResource(R.string.crash_ai_button), { showAnalysis = true }, row, enabled = logExists)
+            FutButton(stringResource(R.string.versions_manage_delete_version), onDelete, row, danger = true)
+        }
+        return
+    }
+
     if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
         Column(modifier = modifier) {
             CyberCommandTitle(stringResource(R.string.versions_settings_overview_management))
@@ -554,6 +620,27 @@ private fun VersionQuickActions(
                 HeroTile(textRes, R.drawable.ic_folder_outlined) { accessFolder(folder) }
             }
         )
+        return
+    }
+
+    if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.futuristic) {
+        FuturisticActionList(
+            modifier = modifier,
+            title = stringResource(R.string.versions_settings_overview_quick_actions)
+        ) {
+            listOf(
+                "" to R.string.versions_overview_version_folder,
+                VersionFolders.SAVES.folderName to R.string.versions_overview_saves_folder,
+                VersionFolders.RESOURCE_PACK.folderName to R.string.versions_overview_resource_pack_folder,
+                VersionFolders.SHADERS.folderName to R.string.versions_overview_shaders_pack_folder,
+                VersionFolders.MOD.folderName to R.string.versions_overview_mod_folder,
+                "screenshots" to R.string.versions_overview_screenshot_folder,
+                "logs" to R.string.versions_overview_logs_folder,
+                "crash-reports" to R.string.versions_overview_crash_report_folder
+            ).forEach { (folder, textRes) ->
+                FutButton(stringResource(textRes), { accessFolder(folder) }, Modifier.fillMaxWidth())
+            }
+        }
         return
     }
 
@@ -832,3 +919,26 @@ private fun VersionsOperation(
     }
 }
 
+
+/** Panel daftar aksi gaya Futuristik. */
+@Composable
+private fun FuturisticActionList(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    BackgroundCard(modifier = modifier, shape = MaterialTheme.shapes.extraLarge) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                modifier = Modifier.padding(start = 6.dp, bottom = 4.dp),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+            content()
+        }
+    }
+}
