@@ -36,7 +36,7 @@ Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalit
 - Installer komponen di latar (`components/ComponentInstaller.kt`) dengan kartu progres di beranda hero; layar loading game bermerek "NEV LAUNCHER" (`GameLoadingOverlay.kt`). Loading saat membuka aplikasi SENGAJA DIHAPUS (jangan dikembalikan): `SplashActivity` langsung ke beranda, komponen diperiksa di latar (`ComponentInstaller.checkAndStart()`).
 - `setting/SettingsGuard.kt`: cadangan pengaturan (MMKV) saat versi berubah + pemulihan bila kosong. Pengaturan baru harus lewat `AllSettings` dengan nilai bawaan agar update tidak mereset.
 - Startup game: cache verifikasi file (`VerifiedFileCache`), cache pemindaian mod (`ModScanCache`), log waktu per tahap `LaunchTiming` di `GameLaunchFlow.kt`.
-- Lemari Pakaian: panel **Info skin** (Direct Link/Skin Value/Signature/Texture URL, `SkinInfoFetcher`, setting `mineSkinApiKey`) DIHAPUS atas permintaan pemilik: jangan dikembalikan. Yang tetap ada (`ChangeSkinDialog` di `AccountElements.kt`): tombol "Impor skin dari sumber" (`SkinSourceDialog`; intent `OnSkinSource` di `AccountManageViewModel`): Direct Link (URL PNG), Texture URL/hash textures.minecraft.net, Skin Value (Base64 properti textures, deteksi model slim) + Skin Signature opsional (hanya diperiksa format Base64).
+- Lemari Pakaian: panel **Info skin** (Direct Link/Skin Value/Signature/Texture URL, `SkinInfoFetcher`, setting `mineSkinApiKey`) DIHAPUS atas permintaan pemilik: jangan dikembalikan. **(Diubah 27 Des: tombol "Impor skin dari sumber"/Tempel skin URL dan "Impor Cape (PNG)" DIHAPUS atas permintaan pemilik, jangan dikembalikan; yang ada kini tombol "Dapatkan skin URL" ke https://mineskin.org/id. Kode `SkinSourceDialog` tersisa tak terpakai.)** Riwayat: tombol "Impor skin dari sumber" (`SkinSourceDialog`; intent `OnSkinSource` di `AccountManageViewModel`): Direct Link (URL PNG), Texture URL/hash textures.minecraft.net, Skin Value (Base64 properti textures, deteksi model slim) + Skin Signature opsional (hanya diperiksa format Base64).
 - Dialog pasang mod: kotak info dependensi otomatis + tombol hijau "+ INSTAL" (`_Download.Single.kt`).
 - Donasi "Dukung Nev Launcher", akun Ely.by, folder data di beranda penyimpanan, kredit NestMC, teks "Nev Launcher" (pakai spasi).
 
@@ -57,7 +57,7 @@ Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalit
 - **JANGAN pakai jar Smeariom** (berkas yang dikirim pemilik berisi muatan tersembunyi yang mencurigakan seperti malware). Mod hanya boleh dibangun dari kode sumber sendiri; jangan salin kode/jar orang lain.
 - **Nev Launcher Lite**: build `-Dlite=true` (ID `.v2.lite`, nama "Nev Launcher Lite", `BuildConfig.LITE`, `LiteMode.kt`): tanpa jre-17, Server Hub, musik, dan tema berat (hanya Nev Lava); animasi pindah halaman + efek hari raya mati bawaan; tombol "Pasang Java 21/25 (Internal)" di Pengaturan → Java hanya di Lite. Lite harus dibangun ulang manual tiap ada perubahan kode.
 - **Fix 26.4 (SPIR-V)**: MC 26.4 memanggil `org.lwjgl.util.shaderc.SPV` (`PipelineValidator.validateSPIRV`), tetapi `libshaderc.so` bawaan natives LWJGL 3.4.1 arm64 tidak mengekspor `spvSoftwareVersionString`, `spvSoftwareVersionDetailsString`, dan fungsi `spvFuzzer*`/`spvReducer*` -> crash `NullPointerException: A required function is missing` di `SPV$Functions.<clinit>`. `lwjgl-shaderc.jar` 3.4.1 (di `LWJGL/3.4.1/libs/3.4.1/` dan `assets/app_runtime/lwjgl/3.4.1/`) sudah ditambal dengan `LWJGL/3.4.1/patch-shaderc-spv.py` (SPV$Functions memakai `apiGetFunctionAddressOptional`, fungsi yang hilang jadi NULL). Bila jar LWJGL diganti, tambal ulang. Log uji pemilik: HP TECNO KL5n (Mali-G52), renderer MobileGlues.
-- Renderer bawaan: Krypton Wrapper (`NGGL4ESRenderer`, urutan pertama di `Renderers.init`, batas 26.2); Nev Renderer (Vulkan) untuk 26.3+.
+- Renderer: urutan pertama di `Renderers.init` Krypton Wrapper (`NGGL4ESRenderer`, batas 26.2); Nev Renderer (Vulkan) untuk 26.3+. Sejak 27 Des nilai BAWAAN setting `renderer` = MobileGlues (OpenGL 4.0, id `acaf8100-bbaf-4d68-b30d-38bf42fcd640`); bila tidak tersedia pakai perender pertama.
 - Belum diputuskan: jar Nevtimasion dikirim lewat artifact Actions (sekarang), Google Form/Sheet ulasan di `index.html`, tab Rust/Starling, "Bagikan log", Java diunduh sesuai kebutuhan agar APK kecil.
 
 ## Tambahan sesi 7.x (Java, bawaan, bersih pasang baru)
@@ -76,7 +76,7 @@ Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalit
 - Cyber (24 Des, rombak sesuai rancangan 2): daftar versi = `CyberVersionShowcase` (`SelectGameVersionScreen.kt`: gambar seri penuh, versi terbaru besar + Pasang, versi lain deretan kartu geser); pasang versi (layar lebar) = `CyberInstallLayout` + kartu loader tegak `CyberAddonCard` (`CyberInstall.kt`, lewat `LocalAddonCardMode`, daftar versi loader di dialog) + bilah Pasang di bawah.
 - Cyber (24 Des, rombak rancangan 3, 8 layar; komponen bersama `ui/components/CyberKit.kt`: `CyberButton`, `CyberPanel`, `CyberHeader`, `CyberDialog`): Pilih Lokasi (`CyberFileSelector`: jejak folder bisa diketuk, bilah pilih di bawah), Daftar Versi (`CyberVersionsLayout`: versi terpilih kartu besar bergambar drop + menu ⋯), Tambah Akun (`CyberLoginMenu`: kartu tegak), Daftar Akun (`CyberAccountContent`), Lemari Pakaian (kotak 2 kolom via `LocalSkinTileWidth`), Pilih Jubah (`CyberCapeDialog`: pratinjau + tombol Pakai), jendela proses (`CyberTaskFlowDialog`, dipakai semua `TitleTaskFlowDialog`), versi modpack/mod (`CyberAddonPage`). Gaya lain tidak berubah. Belum dikonfirmasi build maupun di HP.
 - Hero (25 Des, rombak 11 layar; komponen bersama `ui/components/HeroKit.kt`: `HeroBlock`, `HeroButton`, `HeroHeading`, `HeroSectionLabel`, `HeroRail`/`HeroRailItem`; semua digerbang `isBoxy()`, gaya lain tidak berubah): Multiplayer (`HeroMultiplayer`), Menginstal Game (`HeroTaskFlowDialog`), versi proyek modpack/mod/paket sumber daya/dunia/shader (`HeroAddonPage`), Kelola Versi dan Pengaturan (tab jadi rail kiri; Ringkasan jadi ubin; kartu pengaturan menyambung), Daftar Versi (`HeroVersionsLayout`), Pilih Lokasi (`HeroFileSelector`), Daftar Akun (`HeroAccountContent`), Pengelola File (satu kolom, bilah dan rail solid), Menu Game (rail kiri, isi berkelompok), Editor Kontrol (ubin). Garis tepi kartu Hero kini tipis dan samar (`NevCardBorder`), bukan putih tebal. Build berhasil; belum dikonfirmasi di HP.
-- Hero: menu teks atas (`HeroTextNav` di `MainScreen.kt`) memberi garis bawah aksen pada halaman yang sedang tampil, dan teksnya bertepi gelap (stroke hitam + bayangan) agar terbaca di atas gambar latar.
+- Hero: menu teks atas (`HeroTextNav` di `MainScreen.kt`) memberi garis bawah aksen pada halaman yang sedang tampil, agar terbaca di atas gambar latar (garis tepi hitam pada teks DIHAPUS 27 Des atas permintaan pemilik: jangan dikembalikan).
 - Default (25 Des, rombak 21 layar; gerbang `isNevDesign()`, gaya Cyber/Hero/Futuristik tidak diubah): menu utama dok melayang di bawah (`ModernDock` `MainScreen.kt`), panel bulat berwarna rata (`boxyShapes()`, `NevCardFill/Border`), Beranda baru (`DashboardHome`), tata letak Cyber/Hero dipakai ulang lewat `isModern()` (`BoxyShapes.kt`) dengan komponen `CyberKit`/`HeroKit` versi bulat, dialog tengah (`NevAlertDialog`), Menu Game laci kanan + saklar ubin (`MenuSwitchButton`), laci aksi Pengelola File (`FmMenuItem`). Belum dikonfirmasi build maupun di HP.
 - Warna berlapis (26 Des): `layeredDark()` di `Theme.kt` + `panelDepthBrush/tileDepthBrush/accentDepthBrush/topHighlight` (`NevRedStyle.kt`) untuk 7 warna (Gelap-Terang dan Polos) di gaya Default, Futuristik, Cyber; Polos kini juga berlapis (tetap tanpa bening). Hero tidak berubah. Warna Hero (hitam putih) HANYA untuk gaya Hero (`activeColorTheme()`; gaya lain punya chip "Bawaan"). Susunan Default disamakan dengan rancangan: Pengelola File, Multiplayer, Unduh (seri + detail), versi Modpack/Mod (`NevAddonPage`), Tambah Akun, Lemari, Jubah, Pilih Lokasi, Editor Kontrol (`DepthKit.kt`). Belum dikonfirmasi di HP.
 - Cyber bentuk khas (26 Des, `ui/components/CyberHud.kt`): pemilik ingin Cyber BEDA bentuknya dari Default. Kelola Versi = strip tab bernomor + inti heksagon + daftar perintah bernomor; Lemari Pakaian = skin hologram di tengah, simpul aksi kiri/kanan; jendela instalasi = cincin persen + garis waktu. Jangan disamakan lagi dengan Default. Belum dikonfirmasi di HP.
@@ -93,3 +93,50 @@ Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalit
 - Kolom isian (`nevTextFieldColors`) di gaya berlapis memakai `surfaceContainerLow`, setingkat panel.
 - Status build: semua build sampai commit `09c8e2fc` (26 Des) SUKSES, jadi catatan "belum dikonfirmasi build" di atas sudah lewat. Yang belum dikonfirmasi pemilik di HP: bentuk HUD Cyber (Kelola Versi, Lemari, jendela instalasi, Daftar Versi), pilih mod loader di tempat, Daftar Akun Default, daftar semua versi, kisi ikut ukuran launcher, warna halaman cari Unduh.
 - Branch remote `tema-cyber-desain`: penghapusan ditolak (403), pemilik menghapusnya sendiri lewat GitHub.
+
+## Sesi 27–28 Des (jangan sampai hilang)
+Catatan di bagian ini lebih baru; bila bertentangan dengan catatan di atas, ikuti yang ini.
+
+### Permintaan pemilik soal tampilan
+- Empat gaya harus punya susunan sendiri, bukan cuma ganti warna/sudut. Rombak tampilan: kirim gambar rancangan dulu, tunggu "terapkan"/"kerjakan", lalu hasilnya harus SAMA dengan rancangan (pernah ditegur "masih belum sama").
+- Saat pemilik kirim screenshot, pastikan dulu itu gaya yang mana (cek kode) sebelum mengubah. Pernah salah: perubahan untuk Futuristik diterapkan ke Default.
+- Kalau pemilik bilang "jangan build dulu" pakai `[skip ci]`; "jangan pantau" = push tanpa menunggu CI.
+- Semua pop up (launcher maupun dalam game) dan loading screen harus ikut "Ukuran launcher".
+- Semua tampilan baru harus ikut tema warna dan gaya, termasuk bagian dalam, bukan cuma layar depan.
+
+### Komponen dan pola baru
+- `ui/theme/ScaledWindows.kt`: `Dialog`, `AlertDialog`, `DropdownMenu` versi ikut ukuran launcher + `ScaledDensity {}` + `LocalLauncherDensity`. Jendela/pop up baru WAJIB pakai versi `ui.theme.*` ini (atau bungkus isi/tooltip dengan `ScaledDensity`), jangan langsung dari Compose/Material. `popupDensity` di `Theme.kt` membuat pop up tetap ikut ukuran di Editor Kontrol.
+- `ui/components/DesignCanvas.kt`: `launcherSizeFactor(uiScale)` (20=0,45; 65=0,88; 100=1,04; 150=1,17), `UiLook`/`currentLook()` untuk dispatch per gaya, `DesignCanvas` (satuan rancangan 1600x720), `KitButton`/`KitBar`/`KitSegments`/`kitPanelBrush`.
+- `CenterMenuSubscreen` (`Menu.kt`; dipakai Menu Game bola in game + menu Editor Kontrol) ikut ukuran launcher, dibatasi 60–100%.
+- Dialog sistem Android (`MaterialAlertDialogBuilder`) TIDAK ikut ukuran launcher.
+- `ui/components/FuturisticKit.kt`: komponen bersama Futuristik (`FuturisticDialog`, `FutButton`, `FutBar`, dok tab, panel pengaturan).
+
+### Yang dirombak
+- Kontrol Liquid: kaca bening baru (sudut bulat, garis tepi putih berkilau, terang saat ditekan; `LiquidEffect.kt`).
+- Pilih mod loader di tempat: hanya panel daftar versi yang berganti, gambar tetap.
+- Loading game layar penuh (`GameLoadingScreen.kt`) dengan susunan sendiri untuk Default, Futuristik, Cyber, Hero; Cyber mengikuti warna tema (dulu terkunci cyan).
+- Layar crash: susunan sendiri per gaya (`ui/screens/main/CrashLayouts.kt`).
+- Futuristik (menu samping kiri TETAP): beranda panggung skin di tengah, Daftar Versi, Kelola Versi (dok tab), Pilih Lokasi, Daftar Akun, Tambah Akun, Lemari, Pengelola File, Multiplayer (tombol daya besar + panel OPSI), Unduh Game (bilah kapsul + kartu unggulan), Pengaturan (dok tab penuh, Perender dua panel), Menu Game, Editor Kontrol, jendela instalasi (`FuturisticTaskFlowDialog`). Pemilik belum mengonfirmasi di HP; Pengelola File, Menu Game, dan Editor Kontrol Futuristik masih beda dari rancangannya.
+- Default: jendela instalasi TIDAK dipakaikan panel bawah (sempat salah, sudah dikembalikan).
+- Menu bola Cyber berbentuk HUD.
+- Mengedit tombol (`StyledInspector.kt`), menu tombol (`StyledWidgetMenu.kt`), Menu Tugas (`StyledTaskMenu.kt`), jendela instalasi Hero, jendela berhasil/peringatan Futuristik (medali) dan Hero (kotak terbelah) (`StyledAlert.kt`, lewat `NevAlertDialog`).
+- Beranda Cyber: tombol menu solid sewarna.
+
+### Warna Hero
+- Hitam putih lebih lembut dan BERLAPIS (gradasi halus + kilau tepi atas).
+- 7 warna Hero mengikuti tingkatan warna gaya lain dan bertekstur sama berlapisnya dengan hitam putih (bukan datar).
+
+### Bawaan baru
+- `skipGameIntegrityCheck` = aktif; `javaRuntime` = `Internal-21` (versi game lama yang butuh Java 8 tetap otomatis pakai Java 8, lihat `GameLauncher.kt`); `renderer` = MobileGlues. Hanya berlaku bila pengguna belum pernah menyimpan nilainya.
+
+### Tampilan menu di dalam game
+- `game/resourcepack/NevUiPack.kt`: membuat `resourcepacks/nev-ui.zip` (tekstur GUI game diwarnai ulang + tombol sesuai gaya launcher) dan mengaktifkannya di options.txt. Saklar di Pengaturan → Game (`gameUiTheme`, bawaan aktif; `gameUiAccent`/`gameUiPanel` menyimpan warna terakhir). Naikkan `DRAW_VERSION` bila cara menggambar berubah. Belum dikonfirmasi pemilik di game.
+
+### Versi dan status
+- Versi 8.0.0 (800000). Build terakhir SUKSES (commit `6471759d`, arm64). Rilis 8.0.0 di `NestMCC/Nev-Launcher` BELUM dibuat.
+- Belum dikonfirmasi pemilik di HP: hampir semua rombakan sesi ini, termasuk ukuran pop up dan warna loading Cyber.
+
+### Daftar tampilan yang masih kembar antar gaya (cek kode 28 Des; belum diminta dirombak)
+- Susunan sama di 4 gaya: tab Kelola Versi (Mod, Dunia, Paket Sumber Daya, Shader, Screenshot, Server, Ubah Versi, Konfigurasi, Backup, Ekspor); Pengaturan Java, Gamepad, Kelola Kontrol; hasil cari Unduh, Favorit, cari ID; pop up Multiplayer in game, menu rekam; dialog gaya tombol; sambutan, ekstrak komponen, layar error.
+- Dipakai bersama: Tambah Akun, Pilih Lokasi, Pengelola File (Default & Cyber); halaman Pasang mod loader, Pilih Jubah (Futuristik & Hero); dialog konfirmasi sederhana (Default, Futuristik, Hero); Server Hub (Default & Futuristik); rail tab Pengaturan/Kelola Versi (Default & Hero).
+- Saran urutan yang sudah disampaikan: tab Kelola Versi → hasil cari Unduh → bagian Cyber yang sama dengan Default. Menunggu pemilik memilih.
