@@ -1897,4 +1897,19 @@
     <string name="inspector_position">Posisi</string>
     <string name="inspector_size">Ukuran</string>
     <string name="inspector_map">Peta posisi</string>
+    <string name="donate_menu">Donasi</string>
+    <string name="donate_title">Dukung Nev Launcher</string>
+    <string name="donate_message">Donasimu membantu Nev Launcher tetap gratis dan terus berkembang. Terima kasih!</string>
+    <string name="donate_button">Donasi Sekarang</string>
+    <string name="donate_via">Donasi via %1$s</string>
+    <string name="donate_copy">Salin link</string>
+    <string name="donate_supporters">Sudah Mendukung</string>
+    <string name="donate_supporters_loading">Memuat…</string>
+    <string name="donate_supporters_empty">Jadilah pendukung pertama</string>
+    <string name="donate_choose">PILIH JALUR DONASI</string>
+    <string name="donate_new_title">Dukungan baru!</string>
+    <string name="donate_new_message">%1$s baru saja mendukung Nev Launcher. Terima kasih!</string>
+    <string name="donate_new_more">%1$s dan %2$d lainnya</string>
+    <string name="donate_new_close">Tutup</string>
+    <string name="donate_new_see">Lihat</string>
 </resources>

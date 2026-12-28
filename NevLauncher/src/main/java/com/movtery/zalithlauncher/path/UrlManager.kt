@@ -66,6 +66,9 @@ const val URL_WEBLATE: String = "https://hosted.weblate.org/projects/zalithlaunc
 const val URL_SUPPORT: String = "https://ifdian.net/a/MovTery"
 /** Halaman donasi Nev Launcher (NestMC) */
 const val URL_DONATE: String = "https://sociabuzz.com/nestmc/tribe"
+const val URL_DONATE_SAWERIA: String = "https://saweria.co/nevlauncher"
+/** Daftar nama pendukung (array JSON berisi nama), diisi manual di repo rilis. */
+const val URL_SUPPORTERS: String = "https://raw.githubusercontent.com/$URL_RELEASE_REPO/HEAD/pendukung.json"
 const val URL_EASYTIER: String = "https://easytier.cn/"
 
 const val URL_GITHUB_RENDERER_PLUGINS = "https://github.com/ShirosakiMio/FCLRendererPlugin/releases/tag/Renderer"

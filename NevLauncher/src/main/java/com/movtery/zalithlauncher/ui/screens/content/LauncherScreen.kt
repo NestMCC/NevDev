@@ -200,6 +200,17 @@ fun LauncherScreen(
             if (!isVisible) dragState.onDragCancel()
         }
 
+        //pop up saat ada pendukung baru (berlaku untuk semua gaya beranda)
+        SupporterPopup(
+            isVisible = isVisible,
+            toDonateScreen = {
+                backStackViewModel.mainScreen.removeAndNavigateTo(
+                    removes = backStackViewModel.clearBeforeNavKeys,
+                    screenKey = NormalNavKey.Donate
+                )
+            }
+        )
+
         if (LocalNevStyle.current.futuristic) {
             FuturisticHome(
                 isVisible = isVisible,

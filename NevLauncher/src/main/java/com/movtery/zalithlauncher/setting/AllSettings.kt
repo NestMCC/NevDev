@@ -757,4 +757,9 @@ object AllSettings : SettingsRegistry() {
      * 搜索光影的初始搜索平台
      */
     val searchShadersPlatform = enumSetting("searchShadersPlatform", Platform.CURSEFORGE)
+
+    /**
+     * Nama pendukung yang sudah pernah dilihat (array JSON); kosong = belum pernah memeriksa
+     */
+    val seenSupporters = stringSetting("seenSupporters", "")
 }
