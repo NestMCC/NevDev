@@ -368,8 +368,10 @@ private fun HoverTooltip(card: ServerCardState?, content: @Composable () -> Unit
         ),
         tooltip = {
             tooltipText(card)?.let { tooltip ->
-                PlainTooltip {
-                    Text(text = tooltip)
+                com.movtery.zalithlauncher.ui.theme.ScaledDensity {
+                    PlainTooltip {
+                        Text(text = tooltip)
+                    }
                 }
             }
         },

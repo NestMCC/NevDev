@@ -47,6 +47,16 @@ import com.movtery.zalithlauncher.ui.theme.isLayered
 import com.movtery.zalithlauncher.ui.theme.isNevDesign
 import com.movtery.zalithlauncher.ui.theme.panelDepthBrush
 
+/** Faktor ukuran pop up dan loading screen menurut "Ukuran launcher" (20..150). */
+internal fun launcherSizeFactor(uiScale: Int): Float {
+    val points = listOf(20 to 0.45f, 65 to 0.88f, 100 to 1.04f, 150 to 1.17f)
+    val value = uiScale.coerceIn(points.first().first, points.last().first)
+    val i = points.indexOfFirst { value <= it.first }.coerceAtLeast(1)
+    val (x0, y0) = points[i - 1]
+    val (x1, y1) = points[i]
+    return y0 + (y1 - y0) * (value - x0) / (x1 - x0)
+}
+
 /** Empat gaya desain yang punya tata letak sendiri; [OTHER] memakai tampilan lama. */
 enum class UiLook { DEFAULT, FUTURISTIC, CYBER, HERO, OTHER }
 
@@ -69,7 +79,8 @@ fun DesignCanvas(
     content: @Composable BoxScope.() -> Unit
 ) {
     BoxWithConstraints(modifier = modifier) {
-        val scale = (AllSettings.launcherUiScale.state / 65f).coerceIn(0.9f, 1.1f)
+        //65 (bawaan) = ukuran rancangan
+        val scale = (launcherSizeFactor(AllSettings.launcherUiScale.state) / 0.88f).coerceIn(0.55f, 1.33f)
         val k = minOf(constraints.maxWidth / 1600f, constraints.maxHeight / 720f) * scale
         CompositionLocalProvider(LocalDensity provides Density(k.coerceAtLeast(0.5f), 1f)) {
             Box(modifier = Modifier.fillMaxSize(), content = content)

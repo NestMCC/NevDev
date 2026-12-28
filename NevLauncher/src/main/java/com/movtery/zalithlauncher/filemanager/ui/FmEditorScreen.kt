@@ -836,8 +836,10 @@ private fun SearchOptionToggle(
             positioning = TooltipAnchorPosition.Below
         ),
         tooltip = {
-            PlainTooltip {
-                Text(contentDescription)
+            com.movtery.zalithlauncher.ui.theme.ScaledDensity {
+                PlainTooltip {
+                    Text(contentDescription)
+                }
             }
         },
         state = tooltipState,

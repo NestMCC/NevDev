@@ -1042,6 +1042,11 @@ fun NevLauncherTheme(
     val scaledDensity = remember(baseDensity, uiScale) {
         Density(baseDensity.density * uiScale, baseDensity.fontScale)
     }
+    //pop up selalu mengikuti "Ukuran launcher", termasuk di editor kontrol
+    val popupScale = AllSettings.launcherUiScale.state / 100f
+    val popupDensity = remember(baseDensity, popupScale) {
+        Density(baseDensity.density * popupScale, baseDensity.fontScale)
+    }
 
     //satu animasi putar bersama untuk garis tepi semua tombol Liquid (hanya berjalan bila fitur aktif)
     val liquidOn = AllSettings.controlLiquid.state
@@ -1060,7 +1065,7 @@ fun NevLauncherTheme(
         LocalBackgroundViewModel provides backgroundViewModel,
         LocalFestivals provides festivals,
         LocalDensity provides scaledDensity,
-        LocalLauncherDensity provides scaledDensity,
+        LocalLauncherDensity provides popupDensity,
         LocalNevStyle provides nevStyle,
         //warna Polos: kartu rata tanpa gradasi
         LocalNevGradientCards provides (!hero || accentOf(colorTheme)?.second != AccentTone.SOLID),

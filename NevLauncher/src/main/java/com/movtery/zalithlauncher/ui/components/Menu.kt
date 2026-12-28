@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import com.movtery.zalithlauncher.ui.theme.ScaledDensity
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -198,6 +199,8 @@ fun CenterMenuSubscreen(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val visible = state == MenuState.SHOW
+    //ukuran panel ikut "Ukuran launcher", dibatasi agar isinya tetap terpakai
+    val sizeFactor = launcherSizeFactor(AllSettings.launcherUiScale.state).coerceIn(0.6f, 1f)
 
     Box(modifier = Modifier.fillMaxSize()) {
         AnimatedVisibility(
@@ -221,9 +224,9 @@ fun CenterMenuSubscreen(
         Box(
             modifier = Modifier
                 .align(alignment)
-                .fillMaxWidth(fraction = widthFraction)
+                .fillMaxWidth(fraction = widthFraction * sizeFactor)
                 .widthIn(max = maxWidth)
-                .fillMaxHeight()
+                .fillMaxHeight(sizeFactor)
                 .padding(all = 12.dp)
         ) {
             AnimatedVisibility(
@@ -239,7 +242,10 @@ fun CenterMenuSubscreen(
                         containerColor = backgroundColor(),
                         contentColor = onBackgroundColor()
                     ),
-                    content = content
+                    content = {
+                        val column = this
+                        ScaledDensity { column.content() }
+                    }
                 )
             }
         }

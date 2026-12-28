@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.launcherSizeFactor
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -61,17 +62,6 @@ import com.movtery.zalithlauncher.ui.theme.isSolidTone
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val CyberCyan = Color(0xFF22E5FF)
-
-/** Ukuran launcher -> pembesaran layar loading: 20=0.45, 65=0.88, 100=1.04, 150=1.17. */
-private fun loadingSizeFactor(uiScale: Int): Float {
-    val points = listOf(20 to 0.45f, 65 to 0.88f, 100 to 1.04f, 150 to 1.17f)
-    val value = uiScale.coerceIn(points.first().first, points.last().first)
-    val i = points.indexOfFirst { value <= it.first }.coerceAtLeast(1)
-    val (x0, y0) = points[i - 1]
-    val (x1, y1) = points[i]
-    return y0 + (y1 - y0) * (value - x0) / (x1 - x0)
-}
 
 private class LoadingInfo(
     val name: String,
@@ -104,7 +94,7 @@ fun GameLoadingScreen(
     )
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         //ikut "Ukuran launcher" di seluruh rentang 20..150 (1.17 = terbesar yang masih muat)
-        val sizeFactor = loadingSizeFactor(AllSettings.launcherUiScale.state)
+        val sizeFactor = launcherSizeFactor(AllSettings.launcherUiScale.state)
         val unit = minOf(constraints.maxWidth / 1600f, constraints.maxHeight / 720f) * sizeFactor
         CompositionLocalProvider(LocalDensity provides Density(unit, 1f)) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -323,7 +313,12 @@ private fun BoxScope.FuturisticLayout(data: LoadingInfo) {
 /** Cyber: bingkai sudut HUD, logo dalam heksagon, daftar bernomor, bar segmen miring. */
 @Composable
 private fun BoxScope.CyberLayout(data: LoadingInfo) {
-    val dark = panelColor(Color(0xEB060A10))
+    //warna mengikuti tema launcher
+    val accent = MaterialTheme.colorScheme.primary
+    val accentText = NevRed.AccentText
+    val muted = NevRed.Muted
+    val track = NevRed.SurfaceHigh
+    val dark = panelColor(NevRed.PanelDeep.copy(alpha = 0.92f))
     Canvas(modifier = Modifier.fillMaxSize().padding(40.dp)) {
         val len = 70.dp.toPx()
         val w = 4.dp.toPx()
@@ -333,8 +328,8 @@ private fun BoxScope.CyberLayout(data: LoadingInfo) {
             Triple(Offset(0f, size.height), 1f, -1f),
             Triple(Offset(size.width, size.height), -1f, -1f)
         ).forEach { (p, dx, dy) ->
-            drawLine(CyberCyan, p, Offset(p.x + len * dx, p.y), w)
-            drawLine(CyberCyan, p, Offset(p.x, p.y + len * dy), w)
+            drawLine(accent, p, Offset(p.x + len * dx, p.y), w)
+            drawLine(accent, p, Offset(p.x, p.y + len * dy), w)
         }
     }
     Column(
@@ -355,7 +350,7 @@ private fun BoxScope.CyberLayout(data: LoadingInfo) {
                 modifier = Modifier
                     .size(260.dp, 300.dp)
                     .background(dark, hexagon)
-                    .border(3.dp, CyberCyan, hexagon),
+                    .border(3.dp, accent, hexagon),
                 contentAlignment = Alignment.Center
             ) { Logo(160.dp) }
             Spacer(Modifier.width(90.dp))
@@ -364,17 +359,17 @@ private fun BoxScope.CyberLayout(data: LoadingInfo) {
                 modifier = Modifier
                     .width(880.dp)
                     .background(dark, panel)
-                    .border(2.dp, CyberCyan.copy(alpha = 0.7f), panel)
+                    .border(2.dp, accent.copy(alpha = 0.7f), panel)
                     .padding(start = 40.dp, end = 30.dp, top = 20.dp, bottom = 22.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Label(
                         "NEV // " + stringResource(R.string.game_loading_title), 20,
-                        Modifier.weight(1f), color = CyberCyan
+                        Modifier.weight(1f), color = accentText
                     )
                     CloseButton(
                         data.onClose, 60.dp, CutCornerShape(topEnd = 16.dp, bottomStart = 16.dp),
-                        Color(0xFF141E28), CyberCyan
+                        track, accent
                     )
                 }
                 listOf(
@@ -386,18 +381,18 @@ private fun BoxScope.CyberLayout(data: LoadingInfo) {
                         modifier = Modifier.fillMaxWidth().height(61.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Label("0${i + 1}", 20, Modifier.width(60.dp), color = CyberCyan)
-                        Label(key, 20, Modifier.width(150.dp), color = Color(0xFF8CA0AF))
+                        Label("0${i + 1}", 20, Modifier.width(60.dp), color = accentText)
+                        Label(key, 20, Modifier.width(150.dp), color = muted)
                         Label(value, 28)
                     }
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(CyberCyan.copy(alpha = 0.5f)))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(accent.copy(alpha = 0.5f)))
                 }
             }
         }
         Spacer(Modifier.height(70.dp))
-        GameLoadingBar(accent = CyberCyan, modifier = Modifier.height(46.dp))
+        GameLoadingBar(accent = accent, modifier = Modifier.height(46.dp))
         Spacer(Modifier.height(32.dp))
-        Label(stringResource(R.string.game_loading), 20, color = Color(0xFFC8E6F0), bold = false)
+        Label(stringResource(R.string.game_loading), 20, color = muted, bold = false)
     }
 }
 

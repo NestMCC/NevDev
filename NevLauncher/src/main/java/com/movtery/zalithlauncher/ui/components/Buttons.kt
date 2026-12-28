@@ -312,7 +312,10 @@ fun TooltipIconButton(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
             positioning = TooltipAnchorPosition.Below
         ),
-        tooltip = tooltip,
+        tooltip = {
+            val scope = this
+            com.movtery.zalithlauncher.ui.theme.ScaledDensity { scope.tooltip() }
+        },
         state = tooltipState,
         enableUserInput = false
     ) {
