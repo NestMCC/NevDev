@@ -140,3 +140,10 @@ Catatan di bagian ini lebih baru; bila bertentangan dengan catatan di atas, ikut
 - Susunan sama di 4 gaya: tab Kelola Versi (Mod, Dunia, Paket Sumber Daya, Shader, Screenshot, Server, Ubah Versi, Konfigurasi, Backup, Ekspor); Pengaturan Java, Gamepad, Kelola Kontrol; hasil cari Unduh, Favorit, cari ID; pop up Multiplayer in game, menu rekam; dialog gaya tombol; sambutan, ekstrak komponen, layar error.
 - Dipakai bersama: Tambah Akun, Pilih Lokasi, Pengelola File (Default & Cyber); halaman Pasang mod loader, Pilih Jubah (Futuristik & Hero); dialog konfirmasi sederhana (Default, Futuristik, Hero); Server Hub (Default & Futuristik); rail tab Pengaturan/Kelola Versi (Default & Hero).
 - Saran urutan yang sudah disampaikan: tab Kelola Versi → hasil cari Unduh → bagian Cyber yang sama dengan Default. Menunggu pemilik memilih.
+
+## Situs `index.html` (28 Des, malam)
+- Berkas situs TIDAK ada di repo NevDev: pemilik melampirkan `index.html` di chat dan mengunggahnya sendiri. Minta berkas terbarunya sebelum mengubah situs.
+- Changelog situs sudah berisi entri 8.0.0 ("Terbaru": Tampilan, Fitur dan kontrol, Bawaan dan perbaikan). Bagian "Yang dihapus" dan peringatan pasang baru menghapus folder versi TIDAK ada di teks dari pemilik, jadi tidak dimasukkan.
+- Tampilan situs dirombak modern (rancangan disetujui "terapkan"): menu bilah kaca melayang, judul "Minecraft Java, di saku kamu.", pemilih gaya Default/Futuristik/Cyber/Hero yang mengganti warna + bentuk seluruh situs (`data-gaya`, diingat di `localStorage`) beserta ilustrasi layar CSS (ditandai bukan tangkapan layar), keunggulan bentuk bento + ajakan unduh, ikon garis SVG (bukan emoji), kartu Tampilan & tema di halaman Fitur disesuaikan 8.0.0; di layar lebar beranda dua kolom. Nomor versi, tautan APK, total unduhan, dan ulasan tetap otomatis dari GitHub.
+- Berkas hasil sudah dikirim ke pemilik; BELUM dikonfirmasi sudah diunggah atau dicek di HP. Sebaiknya rilis 8.0.0 dibuat dulu sebelum situs diunggah.
+- Rombakan tampilan situs juga ikut aturan: gambar rancangan dulu, tunggu "terapkan".
