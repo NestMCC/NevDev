@@ -58,6 +58,8 @@ import com.movtery.zalithlauncher.ui.theme.NevPopupDivider
 import com.movtery.zalithlauncher.ui.theme.NevPopupRow
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.style_cabinet.OpenCabinetSource
 import com.movtery.zalithlauncher.viewmodel.EditorViewModel
+import com.movtery.zalithlauncher.ui.components.UiLook
+import com.movtery.zalithlauncher.ui.components.currentLook
 import java.io.File
 
 /**
@@ -112,6 +114,27 @@ fun BoxWithConstraintsScope.ControlEditor(
                     viewModel.selectedWidget = null
                 },
                 floatingButtons = {
+                    val clone = {
+                        val widget = viewModel.selectedWidget
+                        if (widget != null) {
+                            viewModel.requestCloneWidget(widget.data, widget.layer)
+                        }
+                    }
+                    val delete = {
+                        val widget = viewModel.selectedWidget
+                        if (widget != null) {
+                            viewModel.requestDeleteWidget(widget.data, widget.layer)
+                        }
+                    }
+                    val look = currentLook()
+                    if (look != UiLook.OTHER) {
+                        StyledWidgetMenu(
+                            look = look,
+                            onSettings = viewModel::openWidgetEditor,
+                            onClone = { clone() },
+                            onDelete = { delete() }
+                        )
+                    } else {
                     NevPopupContainer {
                         NevPopupRow {
                             //设置属性
@@ -146,6 +169,7 @@ fun BoxWithConstraintsScope.ControlEditor(
                                 }
                             )
                         }
+                    }
                     }
                 },
                 enableSnap = AllSettings.editorEnableWidgetSnap.state,

@@ -3496,4 +3496,13 @@
     <string name="task_stat_size">Size</string>
     <string name="task_stat_speed">Speed</string>
     <string name="task_stat_status">Status</string>
+    <string name="styled_alert_done">Done</string>
+    <string name="styled_alert_info">Info</string>
+    <string name="task_running_now">Running now</string>
+    <string name="task_step_of">Step %1$d of %2$d</string>
+    <string name="task_count_running">%1$d tasks running</string>
+    <string name="task_hide">Hide</string>
+    <string name="inspector_position">Position</string>
+    <string name="inspector_size">Size</string>
+    <string name="inspector_map">Position map</string>
 </resources>

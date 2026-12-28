@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import com.movtery.zalithlauncher.ui.components.currentLook
+import com.movtery.zalithlauncher.ui.components.UiLook
 import androidx.compose.ui.draw.shadow
 import com.movtery.zalithlauncher.ui.theme.glassAlpha
 import com.movtery.zalithlauncher.ui.theme.nevGlow
@@ -399,13 +401,19 @@ fun MainScreen(
                     }
                 }
 
+                val styledTasks = currentLook() != UiLook.OTHER
                 TaskMenu(
                     isExpanded = isTaskMenuExpanded,
-                    modifier = Modifier
-                        .fillMaxWidth(0.6f)
-                        .widthIn(max = 460.dp)
-                        .align(Alignment.Center)
-                        .padding(all = 6.dp)
+                    modifier = if (styledTasks) {
+                        //tata letak per gaya memakai seluruh area layar
+                        Modifier.fillMaxSize()
+                    } else {
+                        Modifier
+                            .fillMaxWidth(0.6f)
+                            .widthIn(max = 460.dp)
+                            .align(Alignment.Center)
+                            .padding(all = 6.dp)
+                    }
                 ) {
                     changeTasksExpandedState()
                 }
@@ -1166,6 +1174,11 @@ private fun TaskMenu(
         exit = scaleOut(targetScale = 0.9f, animationSpec = getAnimateTween()) + fadeOut(),
         visible = show
     ) {
+        val look = currentLook()
+        if (look != UiLook.OTHER) {
+            StyledTaskMenu(look = look, tasks = tasks, onCollapse = changeExpandedState)
+            return@AnimatedVisibility
+        }
         BackgroundCard(
             modifier = Modifier
                 .fillMaxWidth()

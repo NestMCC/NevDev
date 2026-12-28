@@ -690,6 +690,20 @@ fun NevAlertDialog(
     onDismiss: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
+    val look = currentLook()
+    if (look == UiLook.HERO || look == UiLook.FUTURISTIC) {
+        StyledAlertDialog(
+            hero = look == UiLook.HERO,
+            title = title,
+            onDismissRequest = onDismissRequest,
+            confirmText = confirmText,
+            onConfirm = onConfirm,
+            dismissText = dismissText,
+            onDismiss = onDismiss,
+            content = content
+        )
+        return
+    }
     if (com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
         //Default: ikon di tengah, judul, isi, lalu tombol kapsul
         Dialog(onDismissRequest = onDismissRequest) {

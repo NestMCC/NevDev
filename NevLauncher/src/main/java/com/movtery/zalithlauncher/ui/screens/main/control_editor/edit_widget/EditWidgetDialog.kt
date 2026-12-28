@@ -82,6 +82,8 @@ import com.movtery.layer_controller.observable.ObservableTranslatableString
 import com.movtery.layer_controller.observable.ObservableWidget
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.components.EdgeDirection
+import com.movtery.zalithlauncher.ui.components.UiLook
+import com.movtery.zalithlauncher.ui.components.currentLook
 import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.clearWith
@@ -171,7 +173,46 @@ fun EditWidgetDialog(
                     }
                 }
 
-                Surface(
+                val look = currentLook()
+                if (look != UiLook.OTHER) {
+                    StyledInspector(
+                        look = look,
+                        categories = categories,
+                        currentKey = backStack.lastOrNull(),
+                        navigateTo = { key -> backStack.clearWith(key) },
+                        previewText = if (dialogTransparent != EditWidgetDialogState.SEMI_TRANSPARENT) {
+                            stringResource(dialogTransparent.buttonText)
+                        } else null,
+                        onPreview = { dialogTransparent = dialogTransparent.nextByUser() },
+                        onDelete = { onDelete(data.data, data.layer) },
+                        onClone = { onClone(data.data, data.layer) },
+                        onClose = onDismissRequest
+                    ) { contentModifier ->
+                        EditWidgetNavigation(
+                            modifier = contentModifier,
+                            backStack = backStack,
+                            data = data.data,
+                            styles = styles,
+                            joystickStyles = joystickStyles,
+                            switchControlLayers = switchControlLayers,
+                            sendText = sendText,
+                            openStyleList = openStyleList,
+                            openJoystickStyleList = openJoystickStyleList,
+                            onEditWidgetText = onEditWidgetText,
+                            onPreviewRequested = {
+                                if (dialogTransparent != EditWidgetDialogState.SEMI_TRANSPARENT_USER) {
+                                    dialogTransparent = EditWidgetDialogState.SEMI_TRANSPARENT
+                                }
+                            },
+                            onDismissRequested = {
+                                if (dialogTransparent != EditWidgetDialogState.SEMI_TRANSPARENT_USER) {
+                                    dialogTransparent = EditWidgetDialogState.OPAQUE
+                                }
+                            },
+                            onEditJoystickEvents = onEditJoystickEvents,
+                        )
+                    }
+                } else Surface(
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
                         .fillMaxHeight()

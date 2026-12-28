@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -47,6 +48,8 @@ import com.movtery.layer_controller.observable.ObservableTextData
 import com.movtery.layer_controller.observable.ObservableWidget
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.base.BaseScreen
+import com.movtery.zalithlauncher.ui.components.UiLook
+import com.movtery.zalithlauncher.ui.components.currentLook
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutListItem
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutSliderItem
@@ -74,6 +77,19 @@ fun EditWidgetInfo(
         }
         val screenHeight = remember(screenSize, density) {
             with(density) { screenSize.height.toDp() }.value
+        }
+
+        val look = currentLook()
+        if (look != UiLook.OTHER) {
+            val fields = rememberInfoFields(data, screenWidth, screenHeight, onPreviewRequested, onDismissRequested)
+            CompositionLocalProvider(LocalDensity provides (LocalCanvasDensity.current ?: density)) {
+                StyledInfoContent(
+                    look = look,
+                    fields = fields,
+                    preview = previewRect(data, screenWidth, screenHeight)
+                )
+            }
+            return@BaseScreen
         }
 
         LazyColumn(
@@ -436,5 +452,178 @@ private fun LazyListScope.joystickInfos(
             }
         }
         ButtonSize.Type.WrapContent -> {}
+    }
+}
+/** Daftar isian tab Informasi; aturannya sama dengan daftar lama di bawah. */
+@Composable
+private fun rememberInfoFields(
+    data: ObservableWidget,
+    screenWidth: Float,
+    screenHeight: Float,
+    onPreview: () -> Unit,
+    onFinished: () -> Unit
+): List<InfoField> {
+    val fields = mutableListOf<InfoField>()
+
+    val visibilityTitle = stringResource(R.string.control_editor_edit_visibility)
+    val xTitle = stringResource(R.string.control_editor_edit_position_x)
+    val yTitle = stringResource(R.string.control_editor_edit_position_y)
+    val typeTitle = stringResource(R.string.control_editor_edit_size_type)
+    val visibilityTexts = VisibilityType.entries.map { it.getVisibilityText() }
+    val typeTexts = mapOf(
+        ButtonSize.Type.Dp to stringResource(R.string.control_editor_edit_size_type_dp),
+        ButtonSize.Type.Percentage to stringResource(R.string.control_editor_edit_size_type_percentage),
+        ButtonSize.Type.WrapContent to stringResource(R.string.control_editor_edit_size_type_wrap_content)
+    )
+
+    fun slide(
+        title: String,
+        sizeGroup: Boolean,
+        value: Float,
+        range: ClosedFloatingPointRange<Float>,
+        suffix: String,
+        onChange: (Float) -> Unit
+    ) = InfoField.Slide(
+        title = title,
+        sizeGroup = sizeGroup,
+        value = value,
+        range = range,
+        suffix = suffix,
+        onChange = {
+            onChange(it)
+            onPreview()
+        },
+        onFinished = onFinished
+    )
+
+    fun common(
+        visibility: VisibilityType,
+        setVisibility: (VisibilityType) -> Unit,
+        position: ButtonPosition,
+        setPosition: (ButtonPosition) -> Unit
+    ) {
+        fields += InfoField.Choice(visibilityTitle, false, visibilityTexts, VisibilityType.entries.indexOf(visibility)) {
+            setVisibility(VisibilityType.entries[it])
+        }
+        fields += slide(xTitle, false, position.x / 100f, 0f..100f, "%") {
+            setPosition(position.copy(x = (it * 100).toInt()))
+        }
+        fields += slide(yTitle, false, position.y / 100f, 0f..100f, "%") {
+            setPosition(position.copy(y = (it * 100).toInt()))
+        }
+    }
+
+    if (data is ObservableJoystickData) {
+        common(data.visibilityType, { data.visibilityType = it }, data.position, { data.position = it })
+        val types = listOf(ButtonSize.Type.Dp, ButtonSize.Type.Percentage)
+        fields += InfoField.Choice(typeTitle, true, types.map { typeTexts.getValue(it) }, types.indexOf(data.sizeType)) {
+            data.sizeType = types[it]
+        }
+        val sizeTitle = stringResource(R.string.control_editor_edit_size_joystick)
+        when (data.sizeType) {
+            ButtonSize.Type.Dp -> fields += slide(sizeTitle, true, data.sizeDp, JOYSTICK_MIN_SIZE_DP..screenHeight, "Dp") {
+                data.sizeDp = it
+            }
+            ButtonSize.Type.Percentage -> fields += slide(
+                sizeTitle, true, data.sizePercentage / 100f, (JOYSTICK_MIN_SIZE_PERCENTAGE / 100f)..100f, "%"
+            ) {
+                data.sizePercentage = (it * 100).toInt()
+            }
+            ButtonSize.Type.WrapContent -> {}
+        }
+        return fields
+    }
+
+    val size: ButtonSize
+    val setSize: (ButtonSize) -> Unit
+    when (data) {
+        is ObservableTextData -> {
+            common(data.visibilityType, { data.visibilityType = it }, data.position, { data.position = it })
+            size = data.buttonSize
+            setSize = { data.buttonSize = it }
+        }
+        is ObservableNormalData -> {
+            common(data.visibilityType, { data.visibilityType = it }, data.position, { data.position = it })
+            size = data.buttonSize
+            setSize = { data.buttonSize = it }
+        }
+        else -> return fields
+    }
+
+    val types = ButtonSize.Type.entries
+    fields += InfoField.Choice(typeTitle, true, types.map { typeTexts.getValue(it) }, types.indexOf(size.type)) {
+        setSize(size.copy(type = types[it]))
+    }
+    val widthTitle = stringResource(R.string.control_editor_edit_size_width)
+    val heightTitle = stringResource(R.string.control_editor_edit_size_height)
+    val widthReferenceTitle = stringResource(R.string.control_editor_edit_size_width_reference)
+    val heightReferenceTitle = stringResource(R.string.control_editor_edit_size_height_reference)
+    val references = ButtonSize.Reference.entries
+    val screenWidthText = stringResource(R.string.control_editor_edit_size_reference_screen_width)
+    val screenHeightText = stringResource(R.string.control_editor_edit_size_reference_screen_height)
+    val referenceTexts = references.map {
+        when (it) {
+            ButtonSize.Reference.ScreenWidth -> screenWidthText
+            ButtonSize.Reference.ScreenHeight -> screenHeightText
+        }
+    }
+    when (size.type) {
+        ButtonSize.Type.Dp -> {
+            fields += slide(widthTitle, true, size.widthDp, MIN_SIZE_DP..screenWidth, "Dp") {
+                setSize(size.copy(widthDp = it))
+            }
+            fields += slide(heightTitle, true, size.heightDp, MIN_SIZE_DP..screenHeight, "Dp") {
+                setSize(size.copy(heightDp = it))
+            }
+        }
+        ButtonSize.Type.Percentage -> {
+            fields += slide(widthTitle, true, size.widthPercentage / 100f, SIZE_PERCENTAGE_EDITOR, "%") {
+                setSize(size.copy(widthPercentage = (it * 100).toInt()))
+            }
+            fields += InfoField.Choice(widthReferenceTitle, true, referenceTexts, references.indexOf(size.widthReference)) {
+                setSize(size.copy(widthReference = references[it]))
+            }
+            fields += slide(heightTitle, true, size.heightPercentage / 100f, SIZE_PERCENTAGE_EDITOR, "%") {
+                setSize(size.copy(heightPercentage = (it * 100).toInt()))
+            }
+            fields += InfoField.Choice(heightReferenceTitle, true, referenceTexts, references.indexOf(size.heightReference)) {
+                setSize(size.copy(heightReference = references[it]))
+            }
+        }
+        ButtonSize.Type.WrapContent -> {}
+    }
+    return fields
+}
+
+/** Perkiraan letak dan ukuran tombol untuk peta posisi. */
+private fun previewRect(data: ObservableWidget, screenWidth: Float, screenHeight: Float): PreviewRect {
+    val width = screenWidth.coerceAtLeast(1f)
+    val height = screenHeight.coerceAtLeast(1f)
+    fun box(position: ButtonPosition, w: Float, h: Float) =
+        PreviewRect(position.x / 10000f, position.y / 10000f, w / width, h / height, width / height)
+
+    fun rect(position: ButtonPosition, size: ButtonSize): PreviewRect {
+        fun reference(reference: ButtonSize.Reference) =
+            if (reference == ButtonSize.Reference.ScreenWidth) width else height
+        return when (size.type) {
+            ButtonSize.Type.Dp -> box(position, size.widthDp, size.heightDp)
+            ButtonSize.Type.Percentage -> box(
+                position,
+                size.widthPercentage / 10000f * reference(size.widthReference),
+                size.heightPercentage / 10000f * reference(size.heightReference)
+            )
+            ButtonSize.Type.WrapContent -> box(position, width * 0.1f, height * 0.1f)
+        }
+    }
+
+    return when (data) {
+        is ObservableTextData -> rect(data.position, data.buttonSize)
+        is ObservableNormalData -> rect(data.position, data.buttonSize)
+        is ObservableJoystickData -> {
+            val side = if (data.sizeType == ButtonSize.Type.Dp) data.sizeDp
+            else data.sizePercentage / 10000f * height
+            box(data.position, side, side)
+        }
+        else -> box(ButtonPosition(0, 0), 0f, 0f)
     }
 }

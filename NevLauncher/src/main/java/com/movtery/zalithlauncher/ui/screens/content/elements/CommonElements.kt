@@ -17,6 +17,10 @@
  */
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -500,138 +504,230 @@ private fun HeroTaskFlowDialog(
             usePlatformDefaultWidth = false
         )
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            NevGradientSurface(
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f),
-                shape = MaterialTheme.shapes.large,
-                color = NevRed.PanelDeep,
-                contentColor = NevRed.OnPanel
-            ) {
-                Column {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
+        com.movtery.zalithlauncher.ui.components.DesignCanvas(modifier = Modifier.fillMaxSize()) {
+            val strong = MaterialTheme.colorScheme.primary
+            val onStrong = MaterialTheme.colorScheme.onPrimary
+            Row(modifier = Modifier.fillMaxSize().background(NevRed.PanelDeep)) {
+                //kolom persen: terisi dari bawah mengikuti progres
+                androidx.compose.foundation.layout.BoxWithConstraints(
+                    modifier = Modifier.width(500.dp).fillMaxHeight().background(NevRed.SurfaceHigh)
+                ) {
+                    val full = maxHeight
+                    val column: @Composable (Color) -> Unit = { color ->
+                        Column(
+                            modifier = Modifier.fillMaxWidth().height(full).padding(40.dp),
+                            verticalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
                                 Text(
                                     text = stringResource(R.string.download_task_flow_label),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = NevRed.Muted
+                                    fontSize = 14.sp,
+                                    letterSpacing = 4.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = color.copy(alpha = 0.7f)
                                 )
                                 Text(
                                     text = title.uppercase(),
-                                    style = MaterialTheme.typography.titleLarge,
+                                    fontSize = 34.sp,
+                                    lineHeight = 40.sp,
                                     fontWeight = FontWeight.Black,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    color = color,
+                                    maxLines = 2
                                 )
                             }
                             Text(
                                 text = "${(animated * 100).toInt()}%",
-                                style = MaterialTheme.typography.displayMedium,
-                                fontWeight = FontWeight.Black
+                                fontSize = 150.sp,
+                                lineHeight = 160.sp,
+                                fontWeight = FontWeight.Black,
+                                color = color,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = stringResource(R.string.task_step_of, (activeIndex + 1).coerceAtLeast(1), tasks.size),
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = color
                             )
                         }
+                    }
+                    column(NevRed.OnPanel)
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(full * animated.coerceIn(0f, 1f))
+                            .clipToBounds()
+                            .background(strong)
+                    ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(8.dp)
-                                .background(NevRed.SurfaceHigh)
+                                .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(animated.coerceIn(0f, 1f))
-                                    .fillMaxHeight()
-                                    .background(MaterialTheme.colorScheme.primary)
+                            column(onStrong)
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 36.dp, vertical = 30.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.task_running_now),
+                            fontSize = 17.sp,
+                            color = NevRed.Muted
+                        )
+                        if (active != null) {
+                            AndroidStringText(
+                                text = active.title,
+                                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 38.sp, lineHeight = 44.sp),
+                                fontWeight = FontWeight.Black,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Row(
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            val listState = rememberLazyListState()
-                            LaunchedEffect(activeIndex) {
-                                if (activeIndex >= 0) listState.animateScrollToItem(activeIndex)
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(116.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (active != null) {
+                            key(active.task.id) {
+                                HeroTaskStats(task = active.task)
                             }
-                            LazyColumn(
-                                modifier = Modifier.weight(1.2f).fillMaxHeight(),
-                                state = listState,
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                itemsIndexed(tasks) { index, item ->
-                                    val stage = stages.getOrNull(index)?.value ?: TaskStage.PREPARING
-                                    com.movtery.zalithlauncher.ui.components.HeroBlock(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        selected = index == activeIndex && !allDone
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = when {
-                                                    stage == TaskStage.COMPLETED -> "✓"
-                                                    index == activeIndex -> "■"
-                                                    else -> "□"
-                                                },
-                                                style = MaterialTheme.typography.labelLarge
-                                            )
-                                            AndroidStringText(
-                                                modifier = Modifier.weight(1f),
-                                                text = item.title,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "${index + 1} / ${tasks.size}",
-                                                style = MaterialTheme.typography.labelSmall
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                        }
+                    }
+
+                    val gridState = rememberLazyGridState()
+                    LaunchedEffect(activeIndex) {
+                        if (activeIndex >= 0) gridState.animateScrollToItem(activeIndex)
+                    }
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(3),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        state = gridState,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(count = tasks.size) { index ->
+                            val stage = stages.getOrNull(index)?.value ?: TaskStage.PREPARING
+                            val current = index == activeIndex && !allDone
+                            val content = if (current) onStrong else NevRed.OnPanel
                             Column(
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (active != null) {
-                                    key(active.task.id) {
-                                        ActiveTaskStatus(task = active.task, allDone = allDone)
-                                    }
-                                }
-                                if (logOutput != null) {
-                                    TaskLogCard(
-                                        logOutput = logOutput,
-                                        modifier = Modifier.weight(1f).fillMaxWidth()
+                                modifier = Modifier
+                                    .height(128.dp)
+                                    .background(
+                                        when {
+                                            current -> strong
+                                            stage == TaskStage.COMPLETED -> NevRed.SurfaceHighest
+                                            else -> NevRed.SurfaceHigh
+                                        }
                                     )
-                                } else {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
-                                com.movtery.zalithlauncher.ui.components.HeroButton(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    text = stringResource(R.string.generic_cancel),
-                                    primary = true,
-                                    onClick = onCancel
+                                    .padding(horizontal = 20.dp, vertical = 14.dp)
+                                    .alpha(if (!current && stage == TaskStage.PREPARING) 0.6f else 1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (stage == TaskStage.COMPLETED) "✓" else (index + 1).toString().padStart(2, '0'),
+                                    fontSize = 32.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = content
+                                )
+                                AndroidStringText(
+                                    text = tasks[index].title,
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontSize = 16.sp,
+                                        lineHeight = 20.sp,
+                                        color = content
+                                    ),
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
                     }
+
+                    if (logOutput != null) {
+                        TaskLogCard(
+                            logOutput = logOutput,
+                            modifier = Modifier.height(150.dp).fillMaxWidth()
+                        )
+                    }
+
+                    com.movtery.zalithlauncher.ui.components.KitButton(
+                        modifier = Modifier.fillMaxWidth().height(68.dp),
+                        text = stringResource(R.string.generic_cancel).uppercase(),
+                        background = strong,
+                        content = onStrong,
+                        size = 19.sp,
+                        spacing = 4.sp,
+                        onClick = onCancel
+                    )
                 }
             }
         }
+    }
+}
+
+/** Ubin File, Ukuran, dan Kecepatan pada jendela proses Hero. */
+@Composable
+private fun RowScope.HeroTaskStats(task: Task) {
+    val stage by task.stage.collectAsStateWithLifecycle()
+    val message by task.message.collectAsStateWithLifecycle()
+    val rate by task.rateBytesPerSec.collectAsStateWithLifecycle()
+    if (stage != TaskStage.RUNNING) return
+
+    @Composable
+    fun Tile(label: String, weight: Float, content: @Composable () -> Unit) {
+        Column(
+            modifier = Modifier
+                .weight(weight)
+                .fillMaxHeight()
+                .background(NevRed.SurfaceHigh)
+                .border(1.dp, NevRed.Outline)
+                .padding(horizontal = 22.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = label.uppercase(),
+                fontSize = 13.sp,
+                letterSpacing = 3.sp,
+                fontWeight = FontWeight.Bold,
+                color = NevRed.Muted
+            )
+            content()
+        }
+    }
+
+    @Composable
+    fun Value(text: String) {
+        Text(text = text, fontSize = 28.sp, fontWeight = FontWeight.Black, maxLines = 1)
+    }
+
+    message?.let { current ->
+        //pesan unduhan berisi: file selesai, total file, ukuran selesai, total ukuran
+        val args = (current as? com.movtery.zalithlauncher.ui.AndroidStringText.StringRes)?.args
+        if (args != null && args.size == 4) {
+            Tile(stringResource(R.string.task_stat_files), 1f) { Value("${args[0]} / ${args[1]}") }
+            Tile(stringResource(R.string.task_stat_size), 1.4f) { Value("${args[2]} / ${args[3]}") }
+        } else {
+            Tile(stringResource(R.string.task_stat_status), 2.4f) {
+                AndroidStringText(
+                    text = current,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 19.sp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+    rate?.let { bytes ->
+        Tile(stringResource(R.string.task_stat_speed), 1f) { Value("${formatFileSize(bytes)}/s") }
     }
 }
 
