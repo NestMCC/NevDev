@@ -39,6 +39,7 @@ private data class MsidServer(
     val maxPlayers: Int = 0,
     val version: String? = null,
     val iconUrl: String? = null,
+    val bannerUrl: String? = null,
     val tags: List<String> = emptyList()
 )
 
@@ -100,6 +101,7 @@ suspend fun fetchMsidServers(
                 },
                 tags = s.tags,
                 iconUrl = s.iconUrl,
+                bannerUrl = s.bannerUrl,
                 detailUrl = "https://minecraftserver.id/id/server/${s.slug}"
             )
         }

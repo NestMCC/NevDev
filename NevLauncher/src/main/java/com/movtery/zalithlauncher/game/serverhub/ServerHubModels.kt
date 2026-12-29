@@ -44,11 +44,13 @@ data class HubServer(
     val tags: List<String> = emptyList(),
     val iconUrl: String? = null,
     val iconBytes: ByteArray? = null,
-    val detailUrl: String? = null
+    val detailUrl: String? = null,
+    /** Banner server dari sumbernya: video MP4 atau gambar (GIF/WebP/PNG); null bila tidak ada */
+    val bannerUrl: String? = null
 ) {
     override fun equals(other: Any?): Boolean = other is HubServer && other.id == id &&
             other.players == players && other.online == online && other.name == name &&
-            other.tags == tags && other.version == version
+            other.tags == tags && other.version == version && other.bannerUrl == bannerUrl && other.iconUrl == iconUrl
 
     override fun hashCode(): Int = id.hashCode() * 31 + players
 }

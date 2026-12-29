@@ -1,14 +1,7 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
-import com.movtery.zalithlauncher.ui.theme.isSolidTone
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,21 +16,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import com.movtery.zalithlauncher.ui.components.NevAlertDialog
+import com.movtery.zalithlauncher.ui.components.UiLook
+import com.movtery.zalithlauncher.ui.components.currentLook
 import com.movtery.zalithlauncher.ui.theme.CircleShape
 import com.movtery.zalithlauncher.ui.theme.RoundedCornerShape
 import com.movtery.zalithlauncher.ui.theme.AlertDialog
 import com.movtery.zalithlauncher.ui.theme.nevTextFieldColors
-import com.movtery.zalithlauncher.ui.theme.NevGradientButton
-import com.movtery.zalithlauncher.ui.theme.NevCardBorder
 import com.movtery.zalithlauncher.ui.theme.NevRed
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.border
 import androidx.compose.material3.ButtonDefaults
 import com.movtery.zalithlauncher.ui.theme.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.movtery.zalithlauncher.ui.theme.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -52,15 +43,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.serverhub.HUB_ONLINE_STEPS
 import com.movtery.zalithlauncher.game.serverhub.HubLocation
@@ -72,16 +59,11 @@ import com.movtery.zalithlauncher.game.serverhub.normalizeAddress
 import com.movtery.zalithlauncher.game.serverhub.normalizeTag
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.base.BaseScreen
-import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardManager
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardPingStatus
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import kotlinx.coroutines.delay
-
-private val GreenOnline = Color(0xFF3DDC84)
-private val RedOffline = Color(0xFFE5484D)
-private val GreyUnknown = Color(0xFF8A8A8A)
 
 /**
  * Server Hub: jelajahi server dari beberapa website, simpan favorit, lalu main sekali ketuk.
@@ -119,6 +101,7 @@ private fun ServerHubContent(
     var mode by remember { mutableStateOf<String?>(null) }
     var favoritesOnly by remember { mutableStateOf(false) }
     var showAdd by remember { mutableStateOf(false) }
+    var joinTarget by remember { mutableStateOf<HubServer?>(null) }
 
     LaunchedEffect(Unit) { ServerHubRepository.refresh() }
 
@@ -175,17 +158,8 @@ private fun ServerHubContent(
             .fillMaxSize()
             .padding(horizontal = 12.dp)
     ) {
-        //Cyber: judul sudah tampil di bar atas, jadi tidak diulang di sini
-        if (!com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) Text(
-            text = stringResource(R.string.server_hub_title),
-            style = MaterialTheme.typography.titleLarge
-        )
-        Text(
-            text = stringResource(R.string.server_hub_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(10.dp))
+        //Judul halaman sudah tampil di bar atas, jadi tidak diulang di sini
+        Spacer(modifier = Modifier.height(4.dp))
 
         //Baris atas: Cari | lokasi | online | game | Favorit
         Row(
@@ -286,17 +260,20 @@ private fun ServerHubContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
+                val look = currentLook()
                 LazyVerticalGrid(
                     modifier = Modifier.fillMaxSize(),
-                    //Hero: kartu panjang satu kolom (baris penuh); gaya lain tetap grid
-                    columns = if (com.movtery.zalithlauncher.ui.theme.isBoxy()) GridCells.Fixed(1)
-                    else if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) GridCells.Adaptive(minSize = 180.dp)
-                    else GridCells.Adaptive(minSize = 250.dp),
+                    //Tiap gaya punya susunan sendiri (lihat ServerCards.kt)
+                    columns = when (look) {
+                        UiLook.HERO -> GridCells.Fixed(1)
+                        UiLook.CYBER, UiLook.FUTURISTIC -> GridCells.Adaptive(minSize = 320.dp)
+                        else -> GridCells.Adaptive(minSize = 250.dp)
+                    },
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
-                    items(visible, key = { it.id }) { server ->
+                    itemsIndexed(visible, key = { _, it -> it.id }) { index, server ->
                         val isFavorite = normalizeAddress(server.address) in favoriteIds
                         val onToggle: () -> Unit = {
                             if (isFavorite) {
@@ -309,16 +286,29 @@ private fun ServerHubContent(
                             if (server.source == HubSource.CUSTOM && server.id.startsWith("custom:")) {
                                 { ServerHubRepository.removeCustom(server.address) }
                             } else null
-                        if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
-                            ServerHubWideCard(server, isFavorite, onToggle, { onQuickPlay(null, server.address) }, onRemoveCustom)
-                        } else {
-                            ServerHubCard(server, isFavorite, onToggle, { onQuickPlay(null, server.address) }, onRemoveCustom)
-                        }
+                        ServerHubItem(look, index, server, isFavorite, onToggle, { joinTarget = server }, onRemoveCustom)
                     }
                 }
             }
         }
 
+    }
+
+    //Ketuk kartu: konfirmasi dulu agar tidak masuk karena salah sentuh saat menggeser
+    joinTarget?.let { server ->
+        NevAlertDialog(
+            title = stringResource(R.string.server_hub_join_title),
+            onDismissRequest = { joinTarget = null },
+            confirmText = stringResource(R.string.server_hub_join),
+            onConfirm = {
+                joinTarget = null
+                onQuickPlay(null, server.address)
+            },
+            dismissText = stringResource(R.string.generic_cancel),
+            onDismiss = { joinTarget = null }
+        ) {
+            Text("${server.name}\n${server.address}")
+        }
     }
 
     if (showAdd) {
@@ -379,320 +369,6 @@ private fun <T> FilterDropdown(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ServerHubWideCard(
-    server: HubServer,
-    isFavorite: Boolean,
-    onToggleFavorite: () -> Unit,
-    onPlay: () -> Unit,
-    onRemove: (() -> Unit)?
-) {
-    val context = LocalContext.current
-    BackgroundCard(
-        modifier = Modifier.fillMaxWidth(),
-        influencedByBackground = false,
-        shape = RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(22.dp, 20.dp)),
-        border = NevCardBorder
-    ) {
-        //Kartu panjang (Hero): ikon | nama + status + alamat + chip | favorit, hapus, main
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ServerIcon(server)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        modifier = Modifier.weight(1f, fill = false),
-                        text = server.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(
-                                when (server.online) {
-                                    true -> GreenOnline
-                                    false -> RedOffline
-                                    null -> GreyUnknown
-                                }
-                            )
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = when (server.online) {
-                            true -> stringResource(R.string.server_hub_status_online)
-                            false -> stringResource(R.string.server_hub_status_offline)
-                            null -> stringResource(R.string.server_hub_status_unknown)
-                        } + if (server.online == true && server.maxPlayers > 0) {
-                            "  ·  ${server.players}/${server.maxPlayers}"
-                        } else "",
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("server", server.address))
-                            Toast.makeText(context, R.string.generic_copied, Toast.LENGTH_SHORT).show()
-                        },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        modifier = Modifier.weight(1f, fill = false),
-                        text = server.address,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Icon(
-                        modifier = Modifier.padding(start = 6.dp).size(14.dp),
-                        painter = painterResource(R.drawable.ic_content_copy_filled),
-                        contentDescription = stringResource(R.string.generic_copy),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                val chips = buildList {
-                    server.edition?.let { add(it) }
-                    server.version?.takeIf { it.isNotBlank() }?.let { add(it.take(16)) }
-                    addAll(server.tags.take(3))
-                }
-                if (chips.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        chips.take(4).forEach { Chip(it) }
-                    }
-                }
-            }
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    painter = painterResource(
-                        if (isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_outlined
-                    ),
-                    contentDescription = stringResource(R.string.server_hub_filter_favorite),
-                    tint = if (isFavorite) RedOffline else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (onRemove != null) {
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_delete_outlined),
-                        contentDescription = stringResource(R.string.generic_delete)
-                    )
-                }
-            }
-            NevGradientButton(onClick = onPlay) {
-                Icon(
-                    modifier = Modifier.size(16.dp),
-                    painter = painterResource(R.drawable.ic_play_arrow_filled),
-                    contentDescription = null
-                )
-                Text(
-                    text = stringResource(R.string.server_hub_play),
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ServerHubCard(
-    server: HubServer,
-    isFavorite: Boolean,
-    onToggleFavorite: () -> Unit,
-    onPlay: () -> Unit,
-    onRemove: (() -> Unit)?
-) {
-    val context = LocalContext.current
-    BackgroundCard(
-        modifier = Modifier.fillMaxWidth(),
-        influencedByBackground = false,
-        shape = if (com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber) {
-            androidx.compose.foundation.shape.CutCornerShape(topStart = 14.dp, bottomEnd = 14.dp)
-        } else RoundedCornerShape(com.movtery.zalithlauncher.ui.theme.nevRectRadius(22.dp, 20.dp)),
-        border = NevCardBorder
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ServerIcon(server)
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = server.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    when (server.online) {
-                                        true -> GreenOnline
-                                        false -> RedOffline
-                                        null -> GreyUnknown
-                                    }
-                                )
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = when (server.online) {
-                                true -> stringResource(R.string.server_hub_status_online)
-                                false -> stringResource(R.string.server_hub_status_offline)
-                                null -> stringResource(R.string.server_hub_status_unknown)
-                            } + if (server.online == true && server.maxPlayers > 0) {
-                                "  ·  ${server.players}/${server.maxPlayers}"
-                            } else "",
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1
-                        )
-                    }
-                }
-                IconButton(onClick = onToggleFavorite) {
-                    Icon(
-                        painter = painterResource(
-                            if (isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_outlined
-                        ),
-                        contentDescription = stringResource(R.string.server_hub_filter_favorite),
-                        tint = if (isFavorite) RedOffline else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            //Ketuk alamat server untuk menyalinnya ke clipboard
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("server", server.address))
-                        Toast.makeText(context, R.string.generic_copied, Toast.LENGTH_SHORT).show()
-                    },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    modifier = Modifier.weight(1f, fill = false),
-                    text = server.address,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Icon(
-                    modifier = Modifier
-                        .padding(start = 6.dp)
-                        .size(14.dp),
-                    painter = painterResource(R.drawable.ic_content_copy_filled),
-                    contentDescription = stringResource(R.string.generic_copy),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            val chips = buildList {
-                server.edition?.let { add(it) }
-                server.version?.takeIf { it.isNotBlank() }?.let { add(it.take(16)) }
-                addAll(server.tags.take(3))
-            }
-            if (chips.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    chips.take(4).forEach { Chip(it) }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                NevGradientButton(onClick = onPlay) {
-                    Icon(
-                        modifier = Modifier.size(16.dp),
-                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                        contentDescription = null
-                    )
-                    Text(
-                        text = stringResource(R.string.server_hub_play),
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                if (onRemove != null) {
-                    IconButton(onClick = onRemove) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_delete_outlined),
-                            contentDescription = stringResource(R.string.generic_delete)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Chip(text: String) {
-    Text(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(NevRed.SurfaceHigh)
-            .border(1.dp, NevRed.Outline, CircleShape)
-            .padding(horizontal = 10.dp, vertical = 3.dp),
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = NevRed.Muted,
-        maxLines = 1
-    )
-}
-
-@Composable
-private fun ServerIcon(server: HubServer) {
-    val modifier = Modifier
-        .size(44.dp)
-        .clip(RoundedCornerShape(10.dp))
-    val fallback = painterResource(R.drawable.ic_unknown_icon)
-    when {
-        server.iconBytes != null -> AsyncImage(
-            model = server.iconBytes,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            placeholder = fallback,
-            error = fallback,
-            modifier = modifier
-        )
-        server.iconUrl != null -> AsyncImage(
-            model = server.iconUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            placeholder = fallback,
-            error = fallback,
-            modifier = modifier
-        )
-        else -> Image(
-            painter = fallback,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = modifier
-        )
     }
 }
 

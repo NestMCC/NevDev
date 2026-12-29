@@ -88,13 +88,17 @@ suspend fun fetchHubSource(
             .filter { normalizeAddress(it) !in found }
             .take(MAX_CANDIDATES_PER_PAGE)
 
+        val banners = extractBanners(html, page.url)
         val gate = Semaphore(CONCURRENT_PINGS)
         val pinged = coroutineScope {
             candidates.map { address ->
                 async { gate.withPermit { pingCandidate(address, source, page) } }
             }.awaitAll().filterNotNull()
         }
-        pinged.forEach { found.putIfAbsent(normalizeAddress(it.address), it) }
+        pinged.forEach {
+            val key = normalizeAddress(it.address)
+            found.putIfAbsent(key, it.copy(bannerUrl = banners[key]))
+        }
         onProgress(found.values.toList())
     }
 
@@ -145,6 +149,39 @@ internal fun extractAddressCandidates(html: String, ownHost: String): List<Strin
         seen.putIfAbsent(normalizeAddress(address), address)
     }
     return seen.values.toList()
+}
+
+private val BANNER_REGEX = Regex(
+    """["']([^"'\s<>]*/banners/[^"'\s<>?]+\.(?:gif|png|jpe?g|webp|mp4)(?:\?[^"'\s<>]*)?)["']""",
+    RegexOption.IGNORE_CASE
+)
+
+/**
+ * Cocokkan banner dengan alamat server: di halaman daftar, gambar banner muncul sebelum alamat servernya,
+ * jadi alamat pertama di antara sebuah banner dan banner berikutnya adalah pemiliknya
+ */
+internal fun extractBanners(html: String, pageUrl: String): Map<String, String> {
+    val scheme = pageUrl.substringBefore("://")
+    val host = pageUrl.substringAfter("://").substringBefore('/')
+    val matches = BANNER_REGEX.findAll(html).toList()
+    val result = HashMap<String, String>()
+    matches.forEachIndexed { index, match ->
+        val raw = match.groupValues[1]
+        val end = matches.getOrNull(index + 1)?.range?.first ?: minOf(html.length, match.range.last + 4000)
+        //Lewati sisa tag gambarnya agar atribut tidak terbaca sebagai teks
+        val start = html.indexOf('>', match.range.last)
+        if (start < 0 || start >= end) return@forEachIndexed
+        val address = extractAddressCandidates(html.substring(start + 1, end), host).firstOrNull()
+            ?: return@forEachIndexed
+        val url = when {
+            raw.startsWith("http", ignoreCase = true) -> raw
+            raw.startsWith("//") -> "$scheme:$raw"
+            raw.startsWith("/") -> "$scheme://$host$raw"
+            else -> "$scheme://$host/$raw"
+        }
+        result.putIfAbsent(normalizeAddress(address), url)
+    }
+    return result
 }
 
 private suspend fun pingCandidate(address: String, source: HubSource, page: ListPage): HubServer? {

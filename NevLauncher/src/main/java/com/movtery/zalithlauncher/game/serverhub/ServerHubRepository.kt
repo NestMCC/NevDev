@@ -243,7 +243,16 @@ object ServerHubRepository {
         val order = listOf(HubSource.MSID, HubSource.MINECRAFTSERVERS_ORG, HubSource.MINECRAFT_MP, HubSource.CUSTOM)
         val all = order.flatMap { bySource.value[it].orEmpty() } + extra.value
         val merged = LinkedHashMap<String, HubServer>()
-        all.forEach { merged.putIfAbsent(normalizeAddress(it.address), it) }
+        all.forEach { server ->
+            val key = normalizeAddress(server.address)
+            val first = merged[key]
+            //Server yang sama dari sumber lain melengkapi banner/ikon yang belum ada
+            merged[key] = first?.copy(
+                bannerUrl = first.bannerUrl ?: server.bannerUrl,
+                iconUrl = first.iconUrl ?: server.iconUrl,
+                iconBytes = first.iconBytes ?: server.iconBytes
+            ) ?: server
+        }
         _servers.value = merged.values.sortedByDescending { it.players }
 
         //Tambahkan tag dari server yang dimuat ke daftar mode
