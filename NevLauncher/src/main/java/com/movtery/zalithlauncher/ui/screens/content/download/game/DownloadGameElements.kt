@@ -212,6 +212,15 @@ fun <E> AddonListLayout(
     contentColor: Color = onCardColor(),
     blur: Int = AllSettings.backgroundBlur.state,
 ) {
+    //Hero (pasang versi): ubin; daftar versinya tampil di panel kanan
+    val heroPane = LocalHeroPane.current
+    if (heroPane != null) {
+        HeroAddonTile(
+            heroPane, modifier, state, items, current, incompatibleSet, checkIncompatible, triggerCheckIncompatible,
+            error, iconPainter, title, getItemText, summary, onValueChange, onReload
+        )
+        return
+    }
     //Cyber (pasang versi): kartu tegak
     if (LocalAddonCardMode.current) {
         CyberAddonCard(

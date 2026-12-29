@@ -1912,4 +1912,10 @@
     <string name="donate_new_more">%1$s dan %2$d lainnya</string>
     <string name="donate_new_close">Tutup</string>
     <string name="donate_new_see">Lihat</string>
+    <string name="editor_group_tools">Tambah dan Gaya</string>
+    <string name="editor_group_settings">Pengaturan</string>
+    <string name="editor_group_commands">// PERINTAH</string>
+    <string name="editor_group_system">// SISTEM</string>
+    <string name="download_game_pane_versions">Versi %1$s</string>
+    <string name="download_game_pane_hint">Pilih mod loader untuk melihat versinya</string>
 </resources>

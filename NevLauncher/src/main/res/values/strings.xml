@@ -3516,4 +3516,10 @@
     <string name="inspector_position">Position</string>
     <string name="inspector_size">Size</string>
     <string name="inspector_map">Position map</string>
+    <string name="editor_group_tools">Add and style</string>
+    <string name="editor_group_settings">Settings</string>
+    <string name="editor_group_commands">// COMMANDS</string>
+    <string name="editor_group_system">// SYSTEM</string>
+    <string name="download_game_pane_versions">%1$s versions</string>
+    <string name="download_game_pane_hint">Pick a mod loader to see its versions</string>
 </resources>

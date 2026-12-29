@@ -19,6 +19,8 @@
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
 import com.movtery.zalithlauncher.ui.components.FutBar
+import com.movtery.zalithlauncher.ui.components.UiLook
+import com.movtery.zalithlauncher.ui.components.currentLook
 import com.movtery.zalithlauncher.ui.components.FutButton
 import com.movtery.zalithlauncher.ui.components.TintIcon
 import com.movtery.zalithlauncher.ui.components.IconTint
@@ -231,6 +233,59 @@ fun EditorMenu(
         widthFraction = 0.92f,
         maxWidth = 960.dp
     ) {
+        val look = currentLook()
+        if (look != UiLook.OTHER) {
+            //empat gaya utama: susunan sendiri-sendiri (EditorLayouts.kt)
+            StyledEditorBody(
+                look,
+                EditorActions(
+                    addNewButton = addNewButton,
+                    addNewText = addNewText,
+                    addNewJoystick = addNewJoystick,
+                    openStyleList = { openStyleList(); closeScreen() },
+                    openJoystickStyleList = { openJoystickStyleList(); closeScreen() },
+                    openStyleCabinet = { openStyleCabinet(); closeScreen() },
+                    isPreviewMode = isPreviewMode,
+                    onPreviewChanged = onPreviewChanged,
+                    previewScenario = previewScenario,
+                    onPreviewScenarioChanged = onPreviewScenarioChanged,
+                    previewHideLayerWhen = previewHideLayerWhen,
+                    onPreviewHideLayerChanged = onPreviewHideLayerChanged,
+                    onSave = onSave,
+                    saveAndExit = saveAndExit,
+                    onExit = onExit
+                ),
+                layersTitle = {
+                    IconButton(
+                        modifier = Modifier.size(28.dp),
+                        onClick = { onLayerFocusChanged(isLayerFocus.not()) },
+                        enabled = isPreviewMode.not() && selectedLayer != null
+                    ) {
+                        Icon(
+                            painter = painterResource(
+                                if (isLayerFocus) R.drawable.ic_center_focus_strong_filled
+                                else R.drawable.ic_center_focus_strong_outlined
+                            ),
+                            contentDescription = null
+                        )
+                    }
+                },
+                layerList = {
+                    ControlLayerMenu(
+                        layers = layers,
+                        onReorder = onReorder,
+                        selectedLayer = selectedLayer,
+                        onLayerSelected = onLayerSelected,
+                        createLayer = createLayer,
+                        onAttribute = onAttribute,
+                        onHideSwitch = onHideSwitch,
+                        enabled = isPreviewMode.not(),
+                        stagger = look == UiLook.CYBER
+                    )
+                }
+            )
+            return@CenterMenuSubscreen
+        }
         if (com.movtery.zalithlauncher.ui.theme.isBoxy()) Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -962,7 +1017,7 @@ private fun EditorMenuContent(
 }
 
 @Composable
-private fun ColumnScope.ControlLayerMenu(
+internal fun ColumnScope.ControlLayerMenu(
     layers: List<ObservableControlLayer>,
     onReorder: (from: Int, to: Int) -> Unit,
     selectedLayer: ObservableControlLayer?,
@@ -972,7 +1027,9 @@ private fun ColumnScope.ControlLayerMenu(
     onHideSwitch: (ObservableControlLayer) -> Unit,
     color: Color = cardColor(false),
     contentColor: Color = onCardColor(),
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    //Cyber: lapisan bertingkat dan bernomor
+    stagger: Boolean = false
 ) {
     val lazyListState = rememberLazyListState()
     val reorderableLazyListState = rememberReorderableLazyListState(
@@ -1021,8 +1078,13 @@ private fun ColumnScope.ControlLayerMenu(
                 enabled = enabled,
             ) { isDragging ->
                 val shadowElevation by animateDpAsState(if (isDragging) 4.dp else 0.dp)
+                val index = layers.indexOf(layer)
+                val step = if (stagger) index.coerceIn(0, 2) * 14 else 0
                 ControlLayerItem(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = step.dp, end = if (stagger) (28 - step).dp else 0.dp),
+                    prefix = if (stagger) "L${index + 1} · " else "",
                     layer = layer,
                     dragButtonModifier = Modifier.draggableHandle(),
                     selected = selectedLayer == layer,
@@ -1075,7 +1137,8 @@ private fun ControlLayerItem(
     borderColor: Color = MaterialTheme.colorScheme.primary,
     shape: Shape = MaterialTheme.shapes.large,
     shadowElevation: Dp = 0.dp,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    prefix: String = ""
 ) {
     val borderWidth by animateDpAsState(
         if (selected && enabled) 4.dp
@@ -1126,7 +1189,7 @@ private fun ControlLayerItem(
             }
             MarqueeText(
                 modifier = Modifier.weight(1f),
-                text = layer.name.orUnspecified(),
+                text = prefix + layer.name.orUnspecified(),
                 style = MaterialTheme.typography.bodyMedium
             )
             IconButton(
@@ -1157,7 +1220,7 @@ private fun ControlLayerItem(
 
 /** Tombol pil kecil di header Editor Kontrol bergaya Cyber (Simpan / Simpan & Keluar / Keluar). */
 @Composable
-private fun EditorHeaderPill(
+internal fun EditorHeaderPill(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

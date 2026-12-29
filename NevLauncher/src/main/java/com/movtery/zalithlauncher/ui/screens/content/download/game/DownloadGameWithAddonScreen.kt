@@ -608,6 +608,20 @@ fun DownloadGameWithAddonScreen(
                         onInstall = install,
                         cards = loaderCards
                     )
+                } else if (wide && com.movtery.zalithlauncher.ui.theme.isBoxy()) {
+                    HeroInstallLayout(
+                        gameVersion = key.gameVersion,
+                        currentAddon = viewModel.currentAddon,
+                        refreshErrorCheck = refreshErrorCheck,
+                        missingApis = missingApis,
+                        tileCount = 2 +
+                                (if (loaderSupports.isNeoForgeSupports) 1 else 0) +
+                                (if (loaderSupports.isFabricSupports) 2 else 0) +
+                                (if (loaderSupports.isLegacyFabricSupports) 2 else 0) +
+                                (if (loaderSupports.isQuiltSupports) 2 else 0),
+                        onInstall = install,
+                        cards = loaderCards
+                    )
                 } else if (wide && !com.movtery.zalithlauncher.ui.theme.isNevDesign()) {
                     Row(
                         modifier = Modifier.fillMaxSize(),
@@ -1143,7 +1157,7 @@ private fun VersionIconPreview(
  * @param editedByUser 版本名称是否已被用户修改，如果用户已经修改过版本名称，则阻止自动修改
  */
 @Composable
-private fun AutoChangeVersionName(
+internal fun AutoChangeVersionName(
     gameVersion: String,
     currentAddon: CurrentAddon,
     editedByUser: Boolean,
