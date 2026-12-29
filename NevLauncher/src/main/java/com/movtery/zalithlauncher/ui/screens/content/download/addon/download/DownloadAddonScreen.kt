@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.download
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.AutoInstallRequest
 import com.movtery.zalithlauncher.ui.components.HeroBlock
 import com.movtery.zalithlauncher.ui.components.HeroButton
 import com.movtery.zalithlauncher.ui.theme.Dialog
@@ -554,7 +555,10 @@ private fun Versions(
                     }
                     if (autoVersion != null) {
                         FilledTonalButton(
-                            onClick = { onItemClicked(autoVersion) },
+                            onClick = {
+                                AutoInstallRequest.version = autoVersion
+                                onItemClicked(autoVersion)
+                            },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                         ) {
                             Text(
@@ -1035,7 +1039,10 @@ private fun CyberAddonPage(
                         CyberButton(
                             text = stringResource(R.string.download_addon_auto_install_button),
                             primary = true,
-                            onClick = { onItemClicked(autoVersion) }
+                            onClick = {
+                                AutoInstallRequest.version = autoVersion
+                                onItemClicked(autoVersion)
+                            }
                         )
                     }
                     CyberButton(
@@ -1277,7 +1284,10 @@ private fun NevAddonPage(
                         CyberButton(
                             text = stringResource(R.string.download_addon_auto_install_button),
                             primary = true,
-                            onClick = { onItemClicked(autoVersion) }
+                            onClick = {
+                                AutoInstallRequest.version = autoVersion
+                                onItemClicked(autoVersion)
+                            }
                         )
                     }
                     CyberButton(
@@ -1777,7 +1787,10 @@ private fun HeroAddonPage(
                         HeroButton(
                             text = stringResource(R.string.download_addon_auto_install_button),
                             primary = true,
-                            onClick = { onItemClicked(autoVersion) }
+                            onClick = {
+                                AutoInstallRequest.version = autoVersion
+                                onItemClicked(autoVersion)
+                            }
                         )
                     }
                     HeroButton(

@@ -70,6 +70,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -1346,57 +1347,17 @@ private fun CyberVersionsLayout(
                 hero == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     ScalingLabel(text = stringResource(R.string.versions_manage_no_versions))
                 }
-                else -> {
-                    val others = versions.filter { it != hero }
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        CyberHeroVersion(
-                            modifier = Modifier.weight(if (others.isEmpty()) 1f else 1.3f).fillMaxHeight(),
-                            version = hero,
-                            selected = hero == currentVersion,
-                            onSelect = { select(hero) },
-                            onSettings = { navigateToVersions(hero) },
-                            onPin = { togglePin(hero) },
-                            menu = { menu(hero) }
-                        )
-                        if (others.isNotEmpty()) {
-                            LazyColumn(
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                items(versions, key = { it.toString() }) { version ->
-                                    CyberPanel(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        //versi aktif tetap ada di daftar, ditandai warna utama
-                                        selected = version == currentVersion,
-                                        onClick = { select(version) }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            CommonVersionInfoLayout(
-                                                modifier = Modifier.weight(1f),
-                                                version = version
-                                            )
-                                            CyberButton(
-                                                text = null,
-                                                icon = R.drawable.ic_settings_filled,
-                                                description = stringResource(R.string.versions_manage_settings),
-                                                enabled = version.isValid(),
-                                                onClick = { navigateToVersions(version) }
-                                            )
-                                            menu(version)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                //Selalu satu kartu penuh; versi lain dipilih dari deretan strip di dalamnya
+                else -> CyberHeroVersion(
+                    modifier = Modifier.fillMaxSize(),
+                    version = hero,
+                    versions = versions,
+                    selected = hero == currentVersion,
+                    onSelect = { select(it) },
+                    onSettings = { navigateToVersions(hero) },
+                    onPin = { togglePin(hero) },
+                    menu = { menu(hero) }
+                )
             }
         }
     }
@@ -1735,8 +1696,9 @@ private fun FuturisticVersionsLayout(
 private fun CyberHeroVersion(
     modifier: Modifier,
     version: Version,
+    versions: List<Version>,
     selected: Boolean,
-    onSelect: () -> Unit,
+    onSelect: (Version) -> Unit,
     onSettings: () -> Unit,
     onPin: () -> Unit,
     menu: @Composable () -> Unit
@@ -1770,12 +1732,34 @@ private fun CyberHeroVersion(
             modifier = Modifier.fillMaxSize().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)
         ) {
-            CyberPanel(modifier = Modifier.fillMaxWidth()) {
-                CommonVersionInfoLayout(
-                    modifier = Modifier.padding(10.dp),
-                    version = version,
-                    iconSize = 44.dp
-                )
+            //Satu versi: satu strip penuh. Lebih dari satu: strip bisa digeser, ketuk untuk memilih
+            val listState = rememberLazyListState()
+            //Versi aktif selalu terlihat di deretan
+            LaunchedEffect(version) {
+                val index = versions.indexOf(version)
+                if (index >= 0) listState.animateScrollToItem(index)
+            }
+            LazyRow(
+                state = listState,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(versions, key = { it.toString() }) { item ->
+                    CyberPanel(
+                        modifier = if (versions.size == 1) Modifier.fillParentMaxWidth()
+                        else Modifier.fillParentMaxWidth(0.46f),
+                        selected = versions.size > 1 && item == version,
+                        onClick = if (versions.size > 1) {
+                            { onSelect(item) }
+                        } else null
+                    ) {
+                        CommonVersionInfoLayout(
+                            modifier = Modifier.padding(10.dp),
+                            version = item,
+                            iconSize = 44.dp
+                        )
+                    }
+                }
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1786,7 +1770,7 @@ private fun CyberHeroVersion(
                         text = stringResource(R.string.cyber_select),
                         icon = R.drawable.ic_check,
                         primary = true,
-                        onClick = onSelect
+                        onClick = { onSelect(version) }
                     )
                 }
                 CyberButton(
