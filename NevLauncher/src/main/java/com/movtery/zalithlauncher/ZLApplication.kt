@@ -127,7 +127,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             .memoryCachePolicy(CachePolicy.ENABLED)
             .memoryCache {
                 MemoryCache.Builder()
-                    .maxSizeBytes(20L * 1024 * 1024) // 20MB
+                    .maxSizePercent(context, 0.2) // 20% RAM aplikasi: sampul tidak di-decode ulang tiap digulir
                     .weakReferencesEnabled(true) //弱引用
                     .build()
             }

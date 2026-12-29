@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.CompositionLocalProvider
 import com.movtery.zalithlauncher.ui.components.NevAlertDialog
 import com.movtery.zalithlauncher.ui.components.UiLook
 import com.movtery.zalithlauncher.ui.components.currentLook
@@ -261,7 +263,11 @@ private fun ServerHubContent(
                 )
             } else {
                 val look = currentLook()
+                val gridState = rememberLazyGridState()
+                val scrolling = remember(gridState) { { gridState.isScrollInProgress } }
+                CompositionLocalProvider(LocalBannerScrolling provides scrolling) {
                 LazyVerticalGrid(
+                    state = gridState,
                     modifier = Modifier.fillMaxSize(),
                     //Tiap gaya punya susunan sendiri (lihat ServerCards.kt)
                     columns = when (look) {
@@ -273,7 +279,7 @@ private fun ServerHubContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
-                    itemsIndexed(visible, key = { _, it -> it.id }) { index, server ->
+                    itemsIndexed(visible, key = { _, it -> it.id }, contentType = { _, _ -> "server" }) { index, server ->
                         val isFavorite = normalizeAddress(server.address) in favoriteIds
                         val onToggle: () -> Unit = {
                             if (isFavorite) {
@@ -288,6 +294,7 @@ private fun ServerHubContent(
                             } else null
                         ServerHubItem(look, index, server, isFavorite, onToggle, { joinTarget = server }, onRemoveCustom)
                     }
+                }
                 }
             }
         }

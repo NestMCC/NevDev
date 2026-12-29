@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.serverhub.HubServer
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
@@ -320,8 +322,16 @@ internal fun ServerIcon(server: HubServer, size: Modifier) {
     val fallback = painterResource(R.drawable.ic_unknown_icon)
     val model: Any? = server.iconBytes ?: server.iconUrl
     if (model != null) {
+        val context = LocalContext.current
+        //Ikon dari ping berupa byte: beri kunci cache agar tidak di-decode ulang tiap digulir
+        val request = remember(server.id, model) {
+            ImageRequest.Builder(context)
+                .data(model)
+                .apply { if (server.iconBytes != null) memoryCacheKey("server-icon:${server.id}:${server.iconBytes.size}") }
+                .build()
+        }
         AsyncImage(
-            model = model,
+            model = request,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             placeholder = fallback,

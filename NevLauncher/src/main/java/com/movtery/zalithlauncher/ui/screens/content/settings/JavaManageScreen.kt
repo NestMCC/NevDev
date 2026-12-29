@@ -401,7 +401,7 @@ private fun JavaRuntimeItem(
     onClick: () -> Unit = {},
     onDeleteClick: (() -> Unit)? = null
 ) {
-    val scale = remember { Animatable(initialValue = 0.95f) }
+    val scale = remember { Animatable(initialValue = 1f) }
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }

@@ -794,7 +794,7 @@ private fun ScreenshotItemLayout(
     shape: Shape = MaterialTheme.shapes.large,
 ) {
     val borderWidth by animateDpAsState(if (selected) 2.dp else (-1).dp)
-    val scale = remember { Animatable(initialValue = 0.95f) }
+    val scale = remember { Animatable(initialValue = 1f) }
 
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())

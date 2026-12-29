@@ -470,7 +470,7 @@ private fun FileItem(
     color: Color = NevRed.Panel,
     contentColor: Color = NevRed.OnPanel,
 ) {
-    val scale = remember { Animatable(initialValue = 0.95f) }
+    val scale = remember { Animatable(initialValue = 1f) }
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
