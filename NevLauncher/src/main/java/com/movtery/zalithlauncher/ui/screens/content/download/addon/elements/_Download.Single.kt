@@ -113,14 +113,6 @@ class DependencyEntry(
 /**
  * 操作状态：下载单个资源文件
  */
-/**
- * Penanda bahwa berkas dipilih lewat tombol "Unduh otomatis"; ketukan biasa pada berkas
- * tetap membuka jendela pilihan versi dulu
- */
-object AutoInstallRequest {
-    var version: PlatformVersion? = null
-}
-
 sealed interface DownloadSingleOperation {
     data object None : DownloadSingleOperation
     /** 警告用户正在使用移动网络 */
@@ -162,7 +154,6 @@ fun DownloadSingleOperation(
                 text = stringResource(R.string.download_install_warning_mobile_data),
                 confirmText = stringResource(R.string.generic_anyway),
                 onDismiss = {
-                    AutoInstallRequest.version = null
                     changeOperation(DownloadSingleOperation.None)
                 },
                 onConfirm = {
@@ -183,11 +174,8 @@ fun DownloadSingleOperation(
 
             // 自动模式：资源版本与当前游戏版本（含 Fabric 等加载器）匹配时，跳过对话框，直接选中当前版本并下载
             val currentVersion by VersionsManager.currentVersion.collectAsStateWithLifecycle()
-            val byButton = remember(operation) {
-                (AutoInstallRequest.version === operation.version).also { AutoInstallRequest.version = null }
-            }
             val autoTarget = currentVersion?.takeIf { target ->
-                byButton && target.isValid() &&
+                target.isValid() &&
                         operation.version.isAutoInstallable(target, classes)
             }
 

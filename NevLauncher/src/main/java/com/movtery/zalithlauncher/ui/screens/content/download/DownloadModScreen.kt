@@ -166,6 +166,9 @@ fun DownloadModScreen(
                         key = addonKey,
                         eventViewModel = eventViewModel,
                         installedChecker = installedViewModel::checkVersion,
+                        autoInstall = true,
+                        autoInstallReady = !installedViewModel.matching,
+                        alreadyInstalled = installedViewModel.installedByProject.containsKey(addonKey.projectId),
                         onItemClicked = { classes, version, _, deps ->
                             operation = if (isUsingMobileData(context)) {
                                 DownloadSingleOperation.WarningForMobileData(classes, version, deps)

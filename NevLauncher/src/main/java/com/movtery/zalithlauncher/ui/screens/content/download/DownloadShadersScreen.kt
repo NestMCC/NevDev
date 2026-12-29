@@ -129,6 +129,7 @@ fun DownloadShadersScreen(
                         parentCurrentKey = downloadScreenKey,
                         currentKey = downloadShadersScreenKey,
                         key = addonKey,
+                        autoInstall = true,
                         eventViewModel = eventViewModel,
                         onItemClicked = { classes, version, _, deps ->
                             operation = if (isUsingMobileData(context)) {

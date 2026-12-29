@@ -129,6 +129,7 @@ fun DownloadResourcePackScreen(
                         parentCurrentKey = downloadScreenKey,
                         currentKey = downloadResourcePackScreenKey,
                         key = addonKey,
+                        autoInstall = true,
                         eventViewModel = eventViewModel,
                         onItemClicked = { classes, version, _, deps ->
                             operation = if (isUsingMobileData(context)) {

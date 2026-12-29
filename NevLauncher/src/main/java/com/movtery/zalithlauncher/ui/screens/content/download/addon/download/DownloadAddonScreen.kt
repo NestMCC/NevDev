@@ -18,7 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.download
 
-import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.AutoInstallRequest
+import java.io.File
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.game.download.addon.isAutoInstallable
 import com.movtery.zalithlauncher.ui.components.HeroBlock
 import com.movtery.zalithlauncher.ui.components.HeroButton
 import com.movtery.zalithlauncher.ui.theme.Dialog
@@ -160,6 +162,9 @@ private class DownloadScreenViewModel(
     var versionsResult by mutableStateOf<DownloadAddonState<List<VersionInfoMap>>>(DownloadAddonState.Getting())
     var versionsLoading by mutableStateOf<DownloadAddonVersionLoading>(DownloadAddonVersionLoading.None)
         private set
+
+    /** Pasang otomatis hanya sekali selama halaman proyek ini terbuka */
+    var autoInstallDone = false
 
     var showOnlyMCRelease by mutableStateOf(true)
     var searchMCVersion by mutableStateOf("")
@@ -376,6 +381,12 @@ fun DownloadAddonScreen(
     versionsUIWeight: Float = 6.5f,
     projectUIWeight: Float = 3.5f,
     installedChecker: ((PlatformVersion) -> InstalledMod?)? = null,
+    /** Langsung pasang file yang cocok dengan versi game aktif saat halaman dibuka */
+    autoInstall: Boolean = false,
+    /** false selama daftar mod terpasang masih diperiksa */
+    autoInstallReady: Boolean = true,
+    /** true bila proyek ini sudah terpasang */
+    alreadyInstalled: Boolean = false,
 ) {
     val viewModel: DownloadScreenViewModel = rememberDownloadAddonViewModel(key)
 
@@ -401,6 +412,34 @@ fun DownloadAddonScreen(
                 }
             }
             onItemClicked(viewModel.classes, version, key.iconUrl, deps)
+        }
+        val versions = viewModel.versionsResult
+        val projectLoaded = viewModel.projectResult is DownloadAddonState.Success
+        LaunchedEffect(isVisible, versions, projectLoaded, autoInstallReady) {
+            if (!autoInstall || !isVisible || viewModel.autoInstallDone || !autoInstallReady) return@LaunchedEffect
+            if (versions !is DownloadAddonState.Success || !projectLoaded) return@LaunchedEffect
+            val classes = viewModel.classes
+            if (classes != PlatformClasses.MOD && classes != PlatformClasses.RESOURCE_PACK &&
+                classes != PlatformClasses.SHADERS
+            ) return@LaunchedEffect
+            val target = VersionsManager.currentVersion.value?.takeIf { it.isValid() } ?: return@LaunchedEffect
+            val candidates = versions.result
+                .flatMap { it.versions }
+                .distinctBy { it.platformId() }
+                .filter { it.isAutoInstallable(target, classes) }
+                .sortedByDescending { it.platformDatePublished() }
+            val best = candidates.firstOrNull { it.platformReleaseType() == PlatformReleaseType.RELEASE }
+                ?: candidates.firstOrNull { it.platformReleaseType() == PlatformReleaseType.BETA }
+                ?: candidates.firstOrNull()
+                ?: return@LaunchedEffect
+            viewModel.autoInstallDone = true
+            //Jangan pasang ulang: proyek sudah terpasang, atau file yang sama sudah ada di foldernya
+            val folder = File(target.getGameDir(), classes.versionFolder.folderName)
+            val exists = candidates.any {
+                File(folder, it.platformFileName()).exists() ||
+                        File(folder, it.platformFileName() + ".disabled").exists()
+            }
+            if (!alreadyInstalled && !exists) itemClicked(best)
         }
         if (com.movtery.zalithlauncher.ui.theme.isBoxy()) {
             val heroCtx = rememberAnimatedContext(isVisible = isVisible)
@@ -555,10 +594,7 @@ private fun Versions(
                     }
                     if (autoVersion != null) {
                         FilledTonalButton(
-                            onClick = {
-                                AutoInstallRequest.version = autoVersion
-                                onItemClicked(autoVersion)
-                            },
+                            onClick = { onItemClicked(autoVersion) },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                         ) {
                             Text(
@@ -1039,10 +1075,7 @@ private fun CyberAddonPage(
                         CyberButton(
                             text = stringResource(R.string.download_addon_auto_install_button),
                             primary = true,
-                            onClick = {
-                                AutoInstallRequest.version = autoVersion
-                                onItemClicked(autoVersion)
-                            }
+                            onClick = { onItemClicked(autoVersion) }
                         )
                     }
                     CyberButton(
@@ -1284,10 +1317,7 @@ private fun NevAddonPage(
                         CyberButton(
                             text = stringResource(R.string.download_addon_auto_install_button),
                             primary = true,
-                            onClick = {
-                                AutoInstallRequest.version = autoVersion
-                                onItemClicked(autoVersion)
-                            }
+                            onClick = { onItemClicked(autoVersion) }
                         )
                     }
                     CyberButton(
@@ -1787,10 +1817,7 @@ private fun HeroAddonPage(
                         HeroButton(
                             text = stringResource(R.string.download_addon_auto_install_button),
                             primary = true,
-                            onClick = {
-                                AutoInstallRequest.version = autoVersion
-                                onItemClicked(autoVersion)
-                            }
+                            onClick = { onItemClicked(autoVersion) }
                         )
                     }
                     HeroButton(
