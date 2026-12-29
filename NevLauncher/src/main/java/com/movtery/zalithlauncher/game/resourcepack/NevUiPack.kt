@@ -32,7 +32,7 @@ private const val TAG = "NevUiPack"
 private const val FILE_NAME = "nev-ui.zip"
 
 /** Naikkan bila cara menggambar berubah agar paket lama dibuat ulang. */
-private const val DRAW_VERSION = 1
+private const val DRAW_VERSION = 2
 
 private const val GUI = "assets/minecraft/textures/gui/"
 
@@ -235,20 +235,55 @@ object NevUiPack {
         //teks tombol game berwarna putih: isi tidak boleh terlalu terang
         fun dim(color: Int): Int {
             var c = color or black
-            while (ColorUtils.calculateLuminance(c) > 0.22) c = mix(c, black, 0.12f)
+            while (ColorUtils.calculateLuminance(c) > 0.22) c = mix(c, black, 0.08f)
             return c
         }
 
-        val base = dim(panel)
-        val top = mix(base, white, 0.10f)
-        val bottom = mix(base, black, 0.22f)
-        val edge = mix(base, accent, if (style == DesignStyleType.CYBER || style == DesignStyleType.CRYOGENIC) 0.85f else 0.50f)
-        val shine = mix(accent, white, 0.45f)
-        val hoverTop = dim(mix(accent, white, 0.10f))
-        val hoverBottom = mix(hoverTop, black, 0.28f)
-        val off = mix(base, Color.GRAY, 0.25f)
+        val hsl = FloatArray(3)
+        ColorUtils.colorToHSL(accent, hsl)
+        val hue = hsl[0]
+        //warna netral (hitam putih) tetap netral, warna lain dibuat hidup
+        val sat = if (hsl[1] < 0.15f) hsl[1] else hsl[1].coerceIn(0.65f, 0.80f)
+        fun tone(saturation: Float, light: Float) =
+            ColorUtils.HSLToColor(floatArrayOf(hue, saturation.coerceIn(0f, 1f), light.coerceIn(0f, 1f))) or black
 
-        fun draw(w: Int, h: Int, from: Int, to: Int, line: Int, highlight: Int): Bitmap {
+        val base = dim(panel)
+        val shine = mix(accent, white, 0.45f)
+        val edge = mix(base, accent, if (style == DesignStyleType.CYBER || style == DesignStyleType.CRYOGENIC) 0.85f else 0.50f)
+
+        /** Satu set warna tombol timbul: kilau atas, badan bergradasi, dan alas tebal */
+        class Face(val line: Int, val shine: Int, val top: Int, val bottom: Int, val lip: Int, val lipDark: Int)
+
+        fun face(boost: Float, line: Int) = Face(
+            line = line,
+            shine = tone(sat + 0.12f, 0.72f + boost),
+            top = dim(tone(sat, 0.50f + boost)),
+            bottom = dim(tone(sat, 0.36f + boost)),
+            lip = dim(tone(sat, 0.23f + boost)),
+            lipDark = tone(sat - 0.08f, 0.16f)
+        )
+
+        //garis tepi mengikuti gaya launcher: Cyber neon, Futuristik bingkai terang, lainnya gelap
+        val line = when (style) {
+            DesignStyleType.CYBER -> tone(sat, 0.62f)
+            DesignStyleType.CRYOGENIC -> tone(sat, 0.74f)
+            else -> tone(sat - 0.15f, 0.09f)
+        }
+        val normal = face(0f, line)
+        val hover = face(0.06f, white)
+        val gray = mix(base, Color.GRAY, 0.30f)
+        val disabled = Face(
+            line = mix(gray, black, 0.65f),
+            shine = mix(gray, white, 0.18f),
+            top = gray,
+            bottom = mix(gray, black, 0.20f),
+            lip = mix(gray, black, 0.40f),
+            lipDark = mix(gray, black, 0.52f)
+        )
+        //gaya Hero kotak dan beralas lebih tebal
+        val lipHeight = if (style == DesignStyleType.HERO) 4 else 3
+
+        fun shape(w: Int, h: Int, paint: (x: Int, y: Int, inside: (Int, Int) -> Boolean) -> Int): Bitmap {
             val cut = when (corner) {
                 Corner.SQUARE -> 0
                 Corner.ROUND -> 3
@@ -271,31 +306,58 @@ object NevUiPack {
 
             val pixels = IntArray(w * h)
             for (y in 0 until h) {
-                val fill = mix(from, to, y / (h - 1f))
                 for (x in 0 until w) {
-                    if (!inside(x, y)) continue
-                    val isEdge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)
-                    pixels[y * w + x] = when {
-                        isEdge -> line
-                        !inside(x, y - 2) -> highlight
-                        else -> fill
-                    }
+                    if (inside(x, y)) pixels[y * w + x] = paint(x, y, ::inside)
                 }
             }
             return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
         }
 
+        fun isEdge(x: Int, y: Int, inside: (Int, Int) -> Boolean) =
+            !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)
+
+        /** Tombol timbul 3D */
+        fun raised(w: Int, h: Int, f: Face): Bitmap = shape(w, h) { x, y, inside ->
+            when {
+                isEdge(x, y, inside) -> f.line
+                y >= h - 1 - lipHeight -> if (y < h - 2) f.lip else f.lipDark
+                y == 1 || !inside(x, y - 2) -> f.shine
+                y == 2 -> mix(f.top, f.shine, 0.40f)
+                y == h - 2 - lipHeight -> mix(f.bottom, black, 0.12f)
+                else -> {
+                    val t = ((y - 3) / (h - 7f - lipHeight)).coerceIn(0f, 1f)
+                    var color = mix(f.top, f.bottom, t)
+                    //sisi kiri terang, sisi kanan gelap
+                    if (x == 1) color = mix(color, white, 0.18f)
+                    if (x == w - 2) color = mix(color, black, 0.22f)
+                    color
+                }
+            }
+        }
+
+        /** Cekung (rel slider dan kolom isian): bayangan di tepi atas */
+        fun sunken(w: Int, h: Int, fill: Int, outline: Int, shadow: Int): Bitmap = shape(w, h) { x, y, inside ->
+            when {
+                isEdge(x, y, inside) -> outline
+                !inside(x, y - 3) -> shadow
+                y == h - 2 -> mix(fill, white, 0.10f)
+                else -> fill
+            }
+        }
+
         val border = 6
+        val track = mix(base, black, 0.40f)
+        val field = mix(base, black, 0.55f)
         return listOf(
-            Sprite("button", draw(200, 20, top, bottom, edge, mix(top, shine, 0.45f)), border),
-            Sprite("button_highlighted", draw(200, 20, hoverTop, hoverBottom, shine, mix(hoverTop, white, 0.30f)), border),
-            Sprite("button_disabled", draw(200, 20, off, off, mix(off, black, 0.4f), off), border),
-            Sprite("slider", draw(200, 20, bottom, bottom, edge, mix(bottom, black, 0.3f)), border),
-            Sprite("slider_highlighted", draw(200, 20, bottom, bottom, shine, mix(bottom, black, 0.3f)), border),
-            Sprite("slider_handle", draw(8, 20, hoverTop, hoverBottom, edge, shine), 3),
-            Sprite("slider_handle_highlighted", draw(8, 20, shine, hoverTop, white, white), 3),
-            Sprite("text_field", draw(200, 20, mix(base, black, 0.55f), mix(base, black, 0.55f), edge, mix(base, black, 0.65f)), border),
-            Sprite("text_field_highlighted", draw(200, 20, mix(base, black, 0.55f), mix(base, black, 0.55f), shine, mix(base, black, 0.65f)), border)
+            Sprite("button", raised(200, 20, normal), border),
+            Sprite("button_highlighted", raised(200, 20, hover), border),
+            Sprite("button_disabled", raised(200, 20, disabled), border),
+            Sprite("slider", sunken(200, 20, track, edge, mix(track, black, 0.35f)), border),
+            Sprite("slider_highlighted", sunken(200, 20, track, shine, mix(track, black, 0.35f)), border),
+            Sprite("slider_handle", raised(8, 20, normal), 3),
+            Sprite("slider_handle_highlighted", raised(8, 20, hover), 3),
+            Sprite("text_field", sunken(200, 20, field, edge, mix(base, black, 0.65f)), border),
+            Sprite("text_field_highlighted", sunken(200, 20, field, shine, mix(base, black, 0.65f)), border)
         )
     }
 }
