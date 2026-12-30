@@ -49,6 +49,7 @@ import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.renderer.getSfpewLibraryPath
 import com.movtery.zalithlauncher.game.renderer.isSfpewEnabledFor
 import com.movtery.zalithlauncher.game.renderer.prepareRendererLaunchConfig
+import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.NevRenderer
 import com.movtery.zalithlauncher.game.support.touch_controller.ControllerProxy
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -492,8 +493,14 @@ private fun setRendererEnv(
     // MC 26.3+ membandingkan alamat glGetError dari LWJGL dan dari SDL_GL_GetProcAddress.
     // SDL harus memuat library GL yang sama dengan LWJGL (org.lwjgl.opengl.libname),
     // bukan libGLESv2 sistem, kalau tidak muncul "glGetError mismatch".
-    if (renderer === NevRenderer) {
-        val glLib = File(PathManager.DIR_NATIVE_LIB, renderer.getRendererLibrary())
+    // MobileGlues (bawaan maupun plugin) juga harus begitu: tanpa ini SDL memakai GLES sistem dan
+    // shader "#version 330" gagal dikompilasi (crash pipeline/gui_default di 26.4).
+    if (renderer === NevRenderer || renderer === MobileGluesRenderer ||
+        renderer.getUniqueIdentifier() == Renderers.MOBILEGLUES_PLUGIN_ID
+    ) {
+        //plugin memberi path absolut, renderer bawaan hanya nama berkas
+        val library = renderer.getRendererLibrary()
+        val glLib = File(library).takeIf { it.isAbsolute } ?: File(PathManager.DIR_NATIVE_LIB, library)
         if (glLib.isFile) envMap["SDL_OPENGL_LIBRARY"] = glLib.absolutePath
     }
 
