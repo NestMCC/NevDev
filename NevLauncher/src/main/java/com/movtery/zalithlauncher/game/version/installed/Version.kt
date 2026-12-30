@@ -30,6 +30,8 @@ import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.launch.LogName
 import com.movtery.zalithlauncher.game.path.getVersionsHome
+import com.movtery.zalithlauncher.game.renderer.Renderers
+import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.game.support.touch_controller.VibrationHandler
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
@@ -207,7 +209,14 @@ class Version(
 
     private fun String.getValueOrDefault(default: String): String = this.takeIf { it.isNotEmpty() } ?: default
 
-    fun getRenderer(): String = versionConfig.renderer.getValueOrDefault(AllSettings.renderer.getValue())
+    fun getRenderer(): String {
+        val id = versionConfig.renderer.getValueOrDefault(AllSettings.renderer.getValue())
+        if (id != Renderers.MOBILEGLUES_PLUGIN_ID) return id
+        //plugin MobileGlues hanya untuk 1.17+ dan bisa saja sudah dicopot
+        val loaded = Renderers.getRenderers().any { it.getUniqueIdentifier() == id }
+        val tooOld = getVersionInfo()?.minecraftVersion?.isLowerVer("1.17") == true
+        return if (!loaded || tooOld) Renderers.MOBILEGLUES_BUILTIN_ID else id
+    }
 
     fun isSfpewPluginLayerEnabled(): Boolean = versionConfig.isSfpewPluginLayerEnabled()
 

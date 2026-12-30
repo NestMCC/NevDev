@@ -56,7 +56,8 @@ object AllSettings : SettingsRegistry() {
     /**
      * 全局渲染器
      */
-    //bawaan: MobileGlues (OpenGL 4.0); bila tidak tersedia, otomatis pakai perender pertama
+    //bawaan: plugin MobileGlues (1.17+) bila terpasang (diset di PluginLoader selama pengguna belum memilih);
+    //selain itu MobileGlues bawaan (lihat Version.getRenderer)
     val renderer = stringSetting("renderer", "acaf8100-bbaf-4d68-b30d-38bf42fcd640")
 
     /**

@@ -28,6 +28,8 @@ import com.movtery.zalithlauncher.game.plugin.natives.NativePluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer_v2.RendererV2PluginManager
 import com.movtery.zalithlauncher.game.renderer.Renderers
+import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.setting.launcherMMKV
 import com.movtery.zalithlauncher.utils.logging.Logger
 
 /**
@@ -90,6 +92,13 @@ object PluginLoader {
             it.isNotEmpty()
         }?.let { failedToLoadList ->
             RendererV2PluginManager.removeRenderer(failedToLoadList)
+        }
+
+        // Pengguna belum pernah memilih perender: pakai plugin MobileGlues bila terpasang
+        if (!launcherMMKV().containsKey(AllSettings.renderer.key) &&
+            Renderers.getRenderers().any { it.getUniqueIdentifier() == Renderers.MOBILEGLUES_PLUGIN_ID }
+        ) {
+            AllSettings.renderer.save(Renderers.MOBILEGLUES_PLUGIN_ID)
         }
 
         // 去重已加载的插件

@@ -34,6 +34,10 @@ private const val TAG = "Renderers"
  * 启动器所有渲染器总管理者，启动器内置的渲染器与渲染器插件加载的渲染器，都会加载到这里
  */
 object Renderers {
+    /** ID plugin MobileGlues (nama paket) dan ID MobileGlues bawaan sebagai cadangan */
+    const val MOBILEGLUES_PLUGIN_ID = "com.fcl.plugin.mobileglues"
+    const val MOBILEGLUES_BUILTIN_ID = "acaf8100-bbaf-4d68-b30d-38bf42fcd640"
+
     private val renderers: MutableList<RendererInterface> = mutableListOf()
     private var currentRenderer: RendererInterface? = null
     private var isInitialized: Boolean = false
