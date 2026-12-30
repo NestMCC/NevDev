@@ -37,6 +37,7 @@ import com.movtery.zalithlauncher.utils.logging.Logger
  */
 object PluginLoader {
     private var isInitialized: Boolean = false
+    private const val KEY_PLUGIN_DEFAULT_REVERTED = "rendererPluginDefaultReverted"
     private const val PACKAGE_FLAGS =
         PackageManager.GET_META_DATA or PackageManager.GET_SHARED_LIBRARY_FILES
 
@@ -94,16 +95,15 @@ object PluginLoader {
             RendererV2PluginManager.removeRenderer(failedToLoadList)
         }
 
-        // Pengguna belum pernah memilih perender: pakai plugin MobileGlues bila terpasang
-        // Pilihan Nev Renderer yang sudah dihapus juga dialihkan ke MobileGlues
-        val removed = AllSettings.renderer.getValue() == Renderers.REMOVED_NEV_RENDERER_ID
-        if (removed || !launcherMMKV().containsKey(AllSettings.renderer.key)) {
-            if (Renderers.getRenderers().any { it.getUniqueIdentifier() == Renderers.MOBILEGLUES_PLUGIN_ID }) {
-                AllSettings.renderer.save(Renderers.MOBILEGLUES_PLUGIN_ID)
-            } else if (removed) {
-                AllSettings.renderer.save(Renderers.MOBILEGLUES_BUILTIN_ID)
-            }
+        // Perender bawaan dikembalikan ke MobileGlues bawaan launcher. Plugin yang dulu dipasang
+        // otomatis sebagai bawaan direset sekali; setelah itu pilihan pengguna dihormati.
+        val saved = AllSettings.renderer.getValue()
+        val resetPlugin = !launcherMMKV().containsKey(KEY_PLUGIN_DEFAULT_REVERTED) &&
+                saved == Renderers.MOBILEGLUES_PLUGIN_ID
+        if (resetPlugin || saved == Renderers.REMOVED_NEV_RENDERER_ID) {
+            AllSettings.renderer.save(Renderers.MOBILEGLUES_BUILTIN_ID)
         }
+        launcherMMKV().putBoolean(KEY_PLUGIN_DEFAULT_REVERTED, true)
 
         // 去重已加载的插件
         val seenPackages = mutableSetOf<String>()
