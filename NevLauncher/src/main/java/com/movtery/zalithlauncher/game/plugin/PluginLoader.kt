@@ -95,10 +95,14 @@ object PluginLoader {
         }
 
         // Pengguna belum pernah memilih perender: pakai plugin MobileGlues bila terpasang
-        if (!launcherMMKV().containsKey(AllSettings.renderer.key) &&
-            Renderers.getRenderers().any { it.getUniqueIdentifier() == Renderers.MOBILEGLUES_PLUGIN_ID }
-        ) {
-            AllSettings.renderer.save(Renderers.MOBILEGLUES_PLUGIN_ID)
+        // Pilihan Nev Renderer yang sudah dihapus juga dialihkan ke MobileGlues
+        val removed = AllSettings.renderer.getValue() == Renderers.REMOVED_NEV_RENDERER_ID
+        if (removed || !launcherMMKV().containsKey(AllSettings.renderer.key)) {
+            if (Renderers.getRenderers().any { it.getUniqueIdentifier() == Renderers.MOBILEGLUES_PLUGIN_ID }) {
+                AllSettings.renderer.save(Renderers.MOBILEGLUES_PLUGIN_ID)
+            } else if (removed) {
+                AllSettings.renderer.save(Renderers.MOBILEGLUES_BUILTIN_ID)
+            }
         }
 
         // 去重已加载的插件

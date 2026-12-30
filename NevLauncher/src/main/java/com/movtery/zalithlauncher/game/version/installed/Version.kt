@@ -211,6 +211,7 @@ class Version(
 
     fun getRenderer(): String {
         val id = versionConfig.renderer.getValueOrDefault(AllSettings.renderer.getValue())
+        if (id == Renderers.REMOVED_NEV_RENDERER_ID) return Renderers.MOBILEGLUES_BUILTIN_ID
         if (id != Renderers.MOBILEGLUES_PLUGIN_ID) return id
         //plugin MobileGlues hanya untuk 1.17+ dan bisa saja sudah dicopot
         val loaded = Renderers.getRenderers().any { it.getUniqueIdentifier() == id }

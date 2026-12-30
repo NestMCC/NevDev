@@ -23,7 +23,6 @@ import com.movtery.zalithlauncher.game.renderer.renderers.GL4ESRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.KopperZinkRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.NGGL4ESRenderer
-import com.movtery.zalithlauncher.game.renderer.renderers.NevRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.PanfrostRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.VirGLRenderer
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -37,6 +36,9 @@ object Renderers {
     /** ID plugin MobileGlues (nama paket) dan ID MobileGlues bawaan sebagai cadangan */
     const val MOBILEGLUES_PLUGIN_ID = "com.fcl.plugin.mobileglues"
     const val MOBILEGLUES_BUILTIN_ID = "acaf8100-bbaf-4d68-b30d-38bf42fcd640"
+
+    /** Nev Renderer sudah dihapus; pilihan lama yang menunjuk ke ID ini dialihkan ke MobileGlues */
+    const val REMOVED_NEV_RENDERER_ID = "c01e0617-e6d3-4df6-9855-a771eaa3f10b"
 
     private val renderers: MutableList<RendererInterface> = mutableListOf()
     private var currentRenderer: RendererInterface? = null
@@ -57,7 +59,6 @@ object Renderers {
             NGGL4ESRenderer,
             GL4ESRenderer,
             KopperZinkRenderer,
-            NevRenderer,
             MobileGluesRenderer,
             VirGLRenderer,
             FreedrenoRenderer,

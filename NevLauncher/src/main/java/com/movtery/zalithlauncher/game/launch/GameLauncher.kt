@@ -50,7 +50,6 @@ import com.movtery.zalithlauncher.game.renderer.getSfpewLibraryPath
 import com.movtery.zalithlauncher.game.renderer.isSfpewEnabledFor
 import com.movtery.zalithlauncher.game.renderer.prepareRendererLaunchConfig
 import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
-import com.movtery.zalithlauncher.game.renderer.renderers.NevRenderer
 import com.movtery.zalithlauncher.game.support.touch_controller.ControllerProxy
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
@@ -495,7 +494,7 @@ private fun setRendererEnv(
     // bukan libGLESv2 sistem, kalau tidak muncul "glGetError mismatch".
     // MobileGlues (bawaan maupun plugin) juga harus begitu: tanpa ini SDL memakai GLES sistem dan
     // shader "#version 330" gagal dikompilasi (crash pipeline/gui_default di 26.4).
-    if (renderer === NevRenderer || renderer === MobileGluesRenderer ||
+    if (renderer === MobileGluesRenderer ||
         renderer.getUniqueIdentifier() == Renderers.MOBILEGLUES_PLUGIN_ID
     ) {
         //plugin memberi path absolut, renderer bawaan hanya nama berkas
