@@ -40,6 +40,8 @@ Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalit
 - Dialog pasang mod: kotak info dependensi otomatis + tombol hijau "+ INSTAL" (`_Download.Single.kt`).
 - Donasi "Dukung Nev Launcher", akun Ely.by, folder data di beranda penyimpanan, kredit NestMC, teks "Nev Launcher" (pakai spasi).
 
+- **Peringatan mod sebelum main** (31 Des): `game/version/mod/compat/` (`ModCompatChecker.kt`, `ModVersionRules.kt`), dipanggil di `TryLaunch` (`LauncherElements.kt`, `ModProblemsDialog`): GPU (VulkanMod butuh Vulkan 1.2), dependensi belum ada, versi dependensi/Minecraft/loader tidak cocok, loader salah. Tombol: Matikan mod ini / Tetap Gunakan / Batal. Aturan versi sengaja longgar (tidak terbaca = cocok).
+
 ## Pola kode
 - Pengaturan: `boolSetting/intSetting/stringSetting/enumSetting` di `setting/AllSettings.kt` (MMKV lintas proses; proses `:game` menjalankan VMActivity).
 - String: tambahkan ke `res/values` DAN `res/values-in`.

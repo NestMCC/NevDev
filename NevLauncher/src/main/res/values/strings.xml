@@ -3526,4 +3526,12 @@
     <string name="editor_group_system">// SYSTEM</string>
     <string name="download_game_pane_versions">%1$s versions</string>
     <string name="download_game_pane_hint">Pick a mod loader to see its versions</string>
+    <string name="mod_problem_title">Some mods have problems</string>
+    <string name="mod_problem_gpu">Your GPU/driver does not support it (needs %1$s).</string>
+    <string name="mod_problem_missing">Requires %1$s %2$s, which is not installed.</string>
+    <string name="mod_problem_dependency_version">Requires %1$s %2$s, but the installed version does not match.</string>
+    <string name="mod_problem_version">Does not match this %1$s version (needs %2$s).</string>
+    <string name="mod_problem_wrong_loader">Made for %1$s, but this version uses %2$s.</string>
+    <string name="mod_problem_hint">You can also install the missing mod or the right version, then play again.</string>
+    <string name="mod_problem_disable">Disable these mods</string>
 </resources>

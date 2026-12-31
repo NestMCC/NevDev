@@ -26,6 +26,12 @@ import androidx.compose.runtime.produceState
 import com.movtery.zalithlauncher.ui.theme.NevGradientSurface
 
 import android.app.Activity
+import com.movtery.zalithlauncher.game.version.mod.compat.ModProblemType
+import com.movtery.zalithlauncher.game.version.mod.compat.ModProblem
+import com.movtery.zalithlauncher.game.version.mod.compat.ModCompatChecker
+import androidx.compose.material3.TextButton
+import kotlinx.coroutines.launch
+import androidx.lifecycle.viewModelScope
 import android.net.Uri
 import android.os.Build
 import android.os.Parcelable
@@ -165,6 +171,13 @@ sealed interface LaunchGameOperation {
         val quickPlay: QuickPlay?
     ): LaunchGameOperation
 
+    /** Ada mod yang bermasalah (GPU, dependensi, atau versi) */
+    data class ModProblems(
+        val problems: List<ModProblem>,
+        val version: Version,
+        val quickPlay: QuickPlay?
+    ): LaunchGameOperation
+
     /** 尝试启动：启动前检查一些东西 */
     data class TryLaunch(
         val version: Version?,
@@ -290,6 +303,28 @@ fun LaunchGameOperation(
                 }
             )
         }
+        is LaunchGameOperation.ModProblems -> {
+            ModProblemsDialog(
+                problems = operation.problems,
+                onDisable = {
+                    val version = operation.version
+                    val quickPlay = operation.quickPlay
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                    launchGameViewModel.viewModelScope.launch {
+                        ModCompatChecker.disableProblemMods(activity, version)
+                        launchGameViewModel.updateOperation(LaunchGameOperation.TryLaunch(version, quickPlay))
+                    }
+                },
+                onAnyway = {
+                    launchGameViewModel.updateOperation(
+                        LaunchGameOperation.RealLaunch(operation.version, operation.quickPlay)
+                    )
+                },
+                onCancel = {
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                }
+            )
+        }
         is LaunchGameOperation.TryLaunch -> {
             LaunchedEffect(Unit) {
                 val version = operation.version ?: run {
@@ -338,6 +373,13 @@ fun LaunchGameOperation(
                 }
                 if (unsupportedPlugins.isNotEmpty()) {
                     launchGameViewModel.updateOperation(LaunchGameOperation.UnsupportedPlugins(unsupportedPlugins, version, quickPlay))
+                    return@LaunchedEffect
+                }
+
+                //mod yang pasti bikin game gagal: GPU tidak mendukung, dependensi, atau versi
+                val modProblems = ModCompatChecker.check(activity, version)
+                if (modProblems.isNotEmpty()) {
+                    launchGameViewModel.updateOperation(LaunchGameOperation.ModProblems(modProblems, version, quickPlay))
                     return@LaunchedEffect
                 }
 
@@ -490,6 +532,53 @@ fun LaunchGameOperation(
             }
         }
     }
+}
+
+@Composable
+private fun ModProblemsDialog(
+    problems: List<ModProblem>,
+    onDisable: () -> Unit,
+    onAnyway: () -> Unit,
+    onCancel: () -> Unit
+) {
+    SimpleAlertDialog(
+        title = stringResource(R.string.mod_problem_title),
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 240.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                problems.forEach { problem ->
+                    val detail = when (problem.type) {
+                        ModProblemType.GPU -> stringResource(R.string.mod_problem_gpu, problem.target)
+                        ModProblemType.MISSING -> stringResource(R.string.mod_problem_missing, problem.target, problem.required)
+                        ModProblemType.DEPENDENCY_VERSION -> stringResource(R.string.mod_problem_dependency_version, problem.target, problem.required)
+                        ModProblemType.MINECRAFT_VERSION,
+                        ModProblemType.LOADER_VERSION -> stringResource(R.string.mod_problem_version, problem.target, problem.required)
+                        ModProblemType.WRONG_LOADER -> stringResource(R.string.mod_problem_wrong_loader, problem.target, problem.required)
+                    }
+                    Column {
+                        Text(text = problem.modName, style = MaterialTheme.typography.titleSmall)
+                        Text(text = detail, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.mod_problem_hint),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                TextButton(onClick = onCancel) {
+                    Text(text = stringResource(R.string.generic_cancel))
+                }
+            }
+        },
+        confirmText = stringResource(R.string.mod_problem_disable),
+        dismissText = stringResource(R.string.generic_anyway),
+        onConfirm = onDisable,
+        onCancel = onAnyway,
+        onDismissRequest = onCancel
+    )
 }
 
 @Composable

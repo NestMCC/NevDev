@@ -1922,4 +1922,12 @@
     <string name="editor_group_system">// SISTEM</string>
     <string name="download_game_pane_versions">Versi %1$s</string>
     <string name="download_game_pane_hint">Pilih mod loader untuk melihat versinya</string>
+    <string name="mod_problem_title">Ada mod bermasalah</string>
+    <string name="mod_problem_gpu">GPU/driver HP ini tidak mendukung (butuh %1$s).</string>
+    <string name="mod_problem_missing">Butuh %1$s %2$s, tetapi belum terpasang.</string>
+    <string name="mod_problem_dependency_version">Butuh %1$s %2$s, tetapi versi yang terpasang tidak cocok.</string>
+    <string name="mod_problem_version">Tidak cocok dengan versi %1$s ini (butuh %2$s).</string>
+    <string name="mod_problem_wrong_loader">Dibuat untuk %1$s, sedangkan versi ini memakai %2$s.</string>
+    <string name="mod_problem_hint">Kamu juga bisa memasang mod yang kurang atau versi yang benar, lalu main lagi.</string>
+    <string name="mod_problem_disable">Matikan mod ini</string>
 </resources>
