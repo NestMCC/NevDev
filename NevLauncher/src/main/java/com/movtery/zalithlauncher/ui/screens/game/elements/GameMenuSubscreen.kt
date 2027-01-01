@@ -155,7 +155,8 @@ fun GameMenuSubscreen(
     onSendKeycode: () -> Unit,
     onReplacementControl: () -> Unit,
     onEditLayout: () -> Unit,
-    onShowToast: (AndroidStringText, Int) -> Unit
+    onShowToast: (AndroidStringText, Int) -> Unit,
+    onOpenContent: () -> Unit
 ) {
     val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val drawer = com.movtery.zalithlauncher.ui.theme.isNevDesign()
@@ -193,7 +194,8 @@ fun GameMenuSubscreen(
                     enableTerracotta = enableTerracotta,
                     onOpenTerracottaMenu = onOpenTerracottaMenu,
                     onRefreshWindowSize = onRefreshWindowSize,
-                    onShowToast = onShowToast
+                    onShowToast = onShowToast,
+                    onOpenContent = onOpenContent
                 )
                 1 -> ControlOverview(
                     modifier = Modifier.fillMaxSize(),
@@ -477,6 +479,7 @@ private fun GameActionContent(
     onOpenTerracottaMenu: () -> Unit,
     onRefreshWindowSize: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit,
+    onOpenContent: () -> Unit,
     modifier: Modifier = Modifier,
     color: Color = cardColor(false),
     contentColor: Color = onCardColor(),
@@ -493,6 +496,7 @@ private fun GameActionContent(
             onOpenTerracottaMenu = onOpenTerracottaMenu,
             onRefreshWindowSize = onRefreshWindowSize,
             onShowToast = onShowToast,
+            onOpenContent = onOpenContent,
             modifier = modifier,
             color = color,
             contentColor = contentColor
@@ -552,6 +556,21 @@ private fun GameActionContent(
                         contentColor = contentColor,
                     )
                 }
+            )
+        }
+
+        //Konten: skin, shader, mod, tekstur
+        item {
+            if (hud) CyberCommand(
+                number = if (enableTerracotta) 4 else 3,
+                text = stringResource(R.string.ingame_content_title),
+                onClick = onOpenContent
+            ) else MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.ingame_content_title),
+                onClick = onOpenContent,
+                color = color,
+                contentColor = contentColor,
             )
         }
 
@@ -791,6 +810,7 @@ private fun FuturisticGameActions(
     onOpenTerracottaMenu: () -> Unit,
     onRefreshWindowSize: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit,
+    onOpenContent: () -> Unit,
     color: Color,
     contentColor: Color,
     modifier: Modifier = Modifier
@@ -823,6 +843,11 @@ private fun FuturisticGameActions(
                     onClick = onOpenTerracottaMenu
                 )
             }
+            FutButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.ingame_content_title),
+                onClick = onOpenContent
+            )
             GameSectionLabel(stringResource(R.string.game_menu_section_overlay))
             MenuSwitchButton(
                 modifier = Modifier.fillMaxWidth(),

@@ -639,9 +639,13 @@ fun GameScreen(
         getUserName = getAccountName
     )
 
-    LaunchedEffect(viewModel.isEditingLayout, viewModel.gameMenuState) {
+    val content = androidx.lifecycle.viewmodel.compose.viewModel(key = "InGameContent_$version") {
+        com.movtery.zalithlauncher.ui.screens.game.content.InGameContentViewModel(version)
+    }
+
+    LaunchedEffect(viewModel.isEditingLayout, viewModel.gameMenuState, content.visible) {
         //向VMActivity同步状态，编辑控制布局或打开游戏菜单时，不会继续处理按键事件
-        val allowKeyHandle = !viewModel.isEditingLayout && viewModel.gameMenuState != MenuState.SHOW
+        val allowKeyHandle = !viewModel.isEditingLayout && viewModel.gameMenuState != MenuState.SHOW && !content.visible
         eventViewModel.sendEvent(EventViewModel.Event.Game.KeyHandle(allowKeyHandle))
     }
 
@@ -862,6 +866,10 @@ fun GameScreen(
             },
             onShowToast = { text, duration ->
                 eventViewModel.sendToast(text, duration)
+            },
+            onOpenContent = {
+                viewModel.gameMenuState = MenuState.HIDE
+                content.open()
             }
         )
 
@@ -940,6 +948,11 @@ fun GameScreen(
                 )
             }
         }
+
+        com.movtery.zalithlauncher.ui.screens.game.content.InGameContentOverlay(
+            state = content,
+            onMessage = { eventViewModel.sendToast(it, android.widget.Toast.LENGTH_LONG) }
+        )
     }
 
     LaunchedEffect(Unit) {
@@ -948,7 +961,9 @@ fun GameScreen(
             .collect { event ->
                 when (event) {
                     is EventViewModel.Event.Game.OnBack -> {
-                        if (viewModel.isEditingLayout) {
+                        if (content.visible) {
+                            content.visible = false
+                        } else if (viewModel.isEditingLayout) {
                             //处于控制布局编辑模式
                             editorViewModel.onBackPressed(
                                 context = context,

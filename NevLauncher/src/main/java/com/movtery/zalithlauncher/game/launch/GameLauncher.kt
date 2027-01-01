@@ -107,6 +107,15 @@ class GameLauncher(
     }
 
     override suspend fun launch(screenSize: IntSize): Int {
+        InGameSession.launchAccount = config.account
+        InGameSession.account = usingAccount
+        InGameSession.applyOfflineSkin = { account ->
+            if (offlineServer.getPort() != null) {
+                offlineServer.addCharacter(account)
+                true
+            } else false
+        }
+
         if (!Renderers.isCurrentRendererValid()) {
             Renderers.setCurrentRenderer(version.getRenderer())
         }
