@@ -9,7 +9,7 @@ Repo: NestMCC/NevDev, branch kerja: `nev` (dulu `tema-cyber-desain`) (fork Zalit
   `gh run view <id> --log-failed | grep -E "e: file:|Unresolved|Location:"`, perbaiki, push.
 - Kesalahan build yang sering: import hilang (`getValue/setValue`, `animateFloat`), opt-in `ExperimentalMaterial3ExpressiveApi`, parameter komposabel yang tidak ada (cek signature dulu).
 - Akhir commit: trailer `Co-Authored-By: Claude ...` dan `Claude-Session: ...` sesuai sesi.
-- Versi sekarang 8.0.0 (kode 800000) di `NevLauncher/gradle.properties`. Naikkan saat diminta.
+- Versi sekarang 9.0.0 (kode 900000) di `NevLauncher/gradle.properties`. Naikkan saat diminta.
 - CI `Build CI` bawaan hanya arm64; arsitektur lain/Lite lewat Run workflow (`arches` JSON, `lite=true`). Rilis ada di repo `NestMCC/Nev-Launcher`; `index.html` situs memakai rilis terbaru dinamis + `DL_BASE`.
 - Balas pemilik: akhiri dengan pengingat ketik "update CLAUDE.md" sebelum menutup chat.
 - JANGAN hapus fitur lama saat memodifikasi; cek dulu dengan grep. Nama menu (Beranda, Server, File, dll) jangan diganti.
@@ -149,6 +149,31 @@ Catatan di bagian ini lebih baru; bila bertentangan dengan catatan di atas, ikut
 - Tampilan situs dirombak modern (rancangan disetujui "terapkan"): menu bilah kaca melayang, judul "Minecraft Java, di saku kamu.", pemilih gaya Default/Futuristik/Cyber/Hero yang mengganti warna + bentuk seluruh situs (`data-gaya`, diingat di `localStorage`) beserta ilustrasi layar CSS (ditandai bukan tangkapan layar), keunggulan bentuk bento + ajakan unduh, ikon garis SVG (bukan emoji), kartu Tampilan & tema di halaman Fitur disesuaikan 8.0.0; di layar lebar beranda dua kolom. Nomor versi, tautan APK, total unduhan, dan ulasan tetap otomatis dari GitHub.
 - Berkas hasil sudah dikirim ke pemilik; BELUM dikonfirmasi sudah diunggah atau dicek di HP. Sebaiknya rilis 8.0.0 dibuat dulu sebelum situs diunggah.
 - Rombakan tampilan situs juga ikut aturan: gambar rancangan dulu, tunggu "terapkan".
+
+## Sesi 29 Des 2026 – 1 Jan 2027 (jangan sampai hilang)
+Bagian ini lebih baru dari catatan di atas.
+
+### Fitur dan rombakan
+- **Donasi** (`DonateScreen.kt`, `Supporters.kt`): susunan sendiri per gaya, tautan Saweria `https://saweria.co/nevlauncher` (`URL_DONATE_SAWERIA`), daftar pendukung dari `pendukung.json` di repo rilis (array JSON nama, diisi manual pemilik; belum ada berkas = daftar kosong), pop up di beranda saat ada nama baru (setting `seenSupporters`). Pemilik sempat meminta "tambahkan Kolo" (belum jelas apa itu).
+- **Editor Kontrol** dirombak untuk 4 gaya (`EditorLayouts.kt`); halaman Pasang Versi gaya Hero (`HeroInstall.kt`).
+- **Server Hub** (`ServerCards.kt`, `ServerBanner.kt`): banner animasi + logo per server, tombol Main DIHAPUS (ketuk kartu), susunan per gaya. Jangan kembalikan tombol Main.
+- **Performa halaman banyak kartu** (pemilik memakai ukuran launcher kecil, sempat lag): tanpa animasi membesar per kartu, cache gambar 20% RAM, banner server maksimal 2 yang bergerak. Jangan ditambah animasi per kartu lagi.
+- **Daftar Versi Default** selalu satu kartu penuh; versi lain dipilih dari strip di dalamnya.
+- **Unduh otomatis**: saat halaman proyek dibuka, berkas yang cocok dengan versi aktif langsung dipasang tanpa ketuk tombol (itu yang dimaksud pemilik); tidak memasang ulang bila sudah ada.
+- **Tombol dalam game** timbul 3D dengan warna tema lebih hidup, bentuk mengikuti gaya launcher (`NevUiPack.kt`).
+- **Crash shader 26.4 + MobileGlues** ("Language version '330' unknown"): `SDL_OPENGL_LIBRARY` diisi path absolut library perender (`GameLauncher.kt`), jangan dikembalikan ke nama saja.
+- Nev Renderer dihapus dan bawaan perender kembali ke MobileGlues bawaan (lihat catatan Renderer di atas).
+- **Peringatan mod sebelum main** (lihat daftar fitur) dan **Buat Modpack** (bagian di bawah).
+
+### Obrolan dan ide (BELUM dikerjakan, jangan dikerjakan tanpa diminta)
+- **Nev Client**: pemilik bertanya apakah launcher bisa jadi client lewat mod. Usulan: launcher tetap, mod Fabric "Nev Client" (HUD yang bisa digeser, menu dalam game; bisa dari Nevtimasion) + tombol "Pasang Nev Client" yang membuat versi terpisah, HANYA bila dipilih pemain. Perlu gambar rancangan dulu dan versi Minecraft dari pemilik.
+- **FreeLLMAPI** (github.com/tashfeenahmed/freellmapi): router API AI gratis, dijalankan pemilik sendiri di Termux; bisa dipakai analisis crash yang sudah ada (jenis OpenAI/kompatibel, Base URL `http://127.0.0.1:3001`, model `auto`). Tidak ditanam ke launcher; belum dikonfirmasi dipasang.
+- Ide penghasilan: donasi dan server sponsor berlabel; jangan jual APK (GPL-3.0).
+
+### Status
+- Build CI sukses sampai commit `f4e7ebc6f` (Buat Modpack, 1 Jan 2027). Hampir semua fitur di atas belum dikonfirmasi pemilik di HP.
+- Panorama menu utama 26.4.1 abu-abu pernah dilaporkan; penyebab belum dipastikan (saran: matikan "Tampilan game ikut tema" / resource pack).
+- Versi 9.0.0: rilis di `NestMCC/Nev-Launcher` dan changelog situs `index.html` BELUM dibuat.
 
 ## Buat Modpack (1 Jan 2027)
 - Tab **Buat Modpack** di menu Unduh, paling kanan setelah Favorit (`NormalNavKey.CreateModpack`, `CreateModpackScreen.kt`, `CreateModpackViewModel.kt`; ViewModel dibuat di `DownloadScreen` supaya daftar mod tidak hilang saat pindah tab). Tiga kolom: pengaturan (logo, nama, versi MC, mod loader + sumber mod berupa dropdown, kategori diketik bebas, versi pack diketik/dipilih), cari mod (versi per mod, dependensi wajib ikut otomatis), daftar dipilih + "Buat & Pasang" / "Ekspor". Rancangan disetujui pemilik: jangan tambah chip kategori.
