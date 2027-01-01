@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import com.movtery.zalithlauncher.R
@@ -57,6 +58,7 @@ import com.movtery.zalithlauncher.ui.screens.NestedNavDisplay
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import com.movtery.zalithlauncher.ui.screens.content.download.CreateModpackScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.DownloadFavoritesScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.DownloadGameScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.DownloadModPackScreen
@@ -70,6 +72,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
+import com.movtery.zalithlauncher.viewmodel.CreateModpackViewModel
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.ModpackImportViewModel
@@ -186,6 +189,7 @@ private fun TabMenu(
         CategoryItem(backScreenViewModel.downloadShadersScreen, { CategoryIcon(R.drawable.ic_lightbulb, R.string.download_category_shaders) }, R.string.download_category_shaders),
         CategoryItem(NormalNavKey.SearchId, { CategoryIcon(R.drawable.ic_card, R.string.download_category_by_id) }, R.string.download_category_by_id, division = true),
         CategoryItem(backScreenViewModel.downloadFavoritesScreen, { CategoryIcon(R.drawable.ic_favorite_outlined, R.string.download_category_favorites) }, R.string.download_category_favorites),
+        CategoryItem(NormalNavKey.CreateModpack, { CategoryIcon(R.drawable.ic_add_box_outlined, R.string.download_category_create_modpack) }, R.string.download_category_create_modpack),
     )
 
     val ctx = rememberAnimatedContext(isVisible = isVisible)
@@ -250,6 +254,10 @@ private fun NavigationUI(
     modifier: Modifier = Modifier
 ) {
     val backStack = key.backStack
+    //di luar NavDisplay agar daftar mod tidak hilang saat pindah tab
+    val createModpackViewModel: CreateModpackViewModel = viewModel(key = "create_modpack") {
+        CreateModpackViewModel()
+    }
     val stackTopKey = backStack.lastOrNull()
     LaunchedEffect(stackTopKey) {
         backScreenViewModel.downloadScreen.currentKey = stackTopKey
@@ -353,6 +361,15 @@ private fun NavigationUI(
                         openLink = { link ->
                             eventViewModel.sendEvent(EventViewModel.Event.OpenLink(link))
                         }
+                    )
+                }
+                entry<NormalNavKey.CreateModpack> {
+                    CreateModpackScreen(
+                        mainScreenKey = backScreenViewModel.mainScreen.currentKey,
+                        downloadScreenKey = backScreenViewModel.downloadScreen.currentKey,
+                        viewModel = createModpackViewModel,
+                        importerViewModel = modpackImportViewModel,
+                        eventViewModel = eventViewModel
                     )
                 }
                 entry<NestedNavKey.DownloadFavorites> { key ->
