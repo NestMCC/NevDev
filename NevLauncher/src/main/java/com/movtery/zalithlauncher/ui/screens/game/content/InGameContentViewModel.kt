@@ -31,7 +31,8 @@ import com.movtery.zalithlauncher.game.download.addon.platform.PlatformSearchDat
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformSearchFilter
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformVersion
 import com.movtery.zalithlauncher.game.download.addon.platform.getVersionById
-import com.movtery.zalithlauncher.game.download.addon.platform.getVersionByLocalFile
+import com.movtery.zalithlauncher.game.download.addon.platform.mirroredModrinthSource
+import com.movtery.zalithlauncher.game.download.addon.platform.mirroredPlatformSearcher
 import com.movtery.zalithlauncher.game.download.addon.platform.getVersions
 import com.movtery.zalithlauncher.game.download.addon.platform.modrinth.models.ModrinthModLoaderCategory
 import com.movtery.zalithlauncher.game.download.addon.platform.searchAddons
@@ -104,6 +105,7 @@ class InGameContentViewModel(val version: Version) : ViewModel() {
     fun select(newTab: ContentTab) {
         if (newTab == tab) return
         tab = newTab
+        trace("tab ${newTab.name}")
         query = ""
         results = emptyList()
         searchError = null
@@ -113,6 +115,11 @@ class InGameContentViewModel(val version: Version) : ViewModel() {
         }
     }
 
+    private fun trace(message: String) {
+        val runtime = Runtime.getRuntime()
+        Logger.info(TAG, "$message, heap ${(runtime.totalMemory() - runtime.freeMemory()) / 1048576}/${runtime.maxMemory() / 1048576} MB")
+    }
+
     private fun folderOf(tab: ContentTab): File? =
         tab.classes?.let { File(version.getGameDir(), it.versionFolder.folderName) }
 
@@ -120,13 +127,18 @@ class InGameContentViewModel(val version: Version) : ViewModel() {
     private fun scanInstalled(target: ContentTab): Job = scans.getOrPut(target) {
         viewModelScope.launch(Dispatchers.IO) {
             val files = folderOf(target)?.listFiles()?.filter { it.isFile } ?: return@launch
-            val limit = Semaphore(4)
+            val limit = Semaphore(2)
             coroutineScope {
                 files.map { file ->
                     async {
                         limit.withPermit {
                             runCatching {
-                                getVersionByLocalFile(file, calculateFileSha1(file))?.platformProjectId()
+                                //hanya Modrinth: pencarian di menu ini juga hanya Modrinth
+                                val sha1 = calculateFileSha1(file)
+                                mirroredPlatformSearcher(
+                                    searchers = mirroredModrinthSource(),
+                                    printLog = false
+                                ) { it.getVersionByLocalFile(file, sha1) }?.platformProjectId()
                             }.getOrNull()
                         }
                     }
@@ -157,7 +169,7 @@ class InGameContentViewModel(val version: Version) : ViewModel() {
             searchName = query.trim(),
             gameVersion = gameVersion,
             modloader = modloader,
-            limit = 30
+            limit = 15
         )
         searchJob = viewModelScope.launch(Dispatchers.IO) {
             searching = true
@@ -170,6 +182,7 @@ class InGameContentViewModel(val version: Version) : ViewModel() {
                 onSuccess = { result ->
                     if (seq == searchSeq) {
                         results = result.getAddonPage(classes).data.map { it.first }
+                        trace("search done: ${results.size} results")
                         searching = false
                     }
                 },

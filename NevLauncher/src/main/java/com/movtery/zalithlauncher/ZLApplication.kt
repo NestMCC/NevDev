@@ -100,6 +100,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
 
             initializeData()
             PathManager.DIR_FILES_PRIVATE = getDir("files", MODE_PRIVATE)
+            com.movtery.zalithlauncher.utils.logging.logProcessExitReasons(this)
             DEVICE_ARCHITECTURE = Architecture.getDeviceArchitecture()
             //Force x86 lib directory for Asus x86 based zenfones
             if (Architecture.isx86Device() && Architecture.is32BitsDevice) {
