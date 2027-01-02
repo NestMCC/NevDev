@@ -32,6 +32,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -396,7 +397,8 @@ fun MenuTextButton(
     onClick: () -> Unit = {}
 ) {
     MenuButtonLayout(
-        modifier = modifier,
+        //garis tepi agar tombol teks polos tetap terlihat sebagai tombol di semua warna
+        modifier = modifier.border(1.dp, contentColor.copy(alpha = 0.3f), shape),
         shape = shape,
         color = color,
         contentColor = contentColor,

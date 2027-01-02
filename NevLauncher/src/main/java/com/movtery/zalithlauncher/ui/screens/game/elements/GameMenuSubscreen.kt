@@ -85,6 +85,7 @@ import com.movtery.zalithlauncher.setting.enums.GestureActionType
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.MouseTouchBlockMode
 import com.movtery.zalithlauncher.setting.enums.ResolutionRule
+import com.movtery.zalithlauncher.ui.screens.game.content.ContentTab
 import com.movtery.zalithlauncher.setting.unit.floatRange
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
@@ -133,7 +134,9 @@ private val menuTabs = listOf(
     //陀螺仪设置
     MenuTab(R.drawable.ic_mobile_rotate_filled, R.string.game_menu_category_gyroscope),
     //Rekam layar
-    MenuTab(R.drawable.ic_videocam_filled, R.string.game_menu_category_record)
+    MenuTab(R.drawable.ic_videocam_filled, R.string.game_menu_category_record),
+    //Konten: skin, shader, mod, tekstur
+    MenuTab(R.drawable.ic_extension_outlined, R.string.ingame_content_title)
 )
 
 /**
@@ -156,7 +159,7 @@ fun GameMenuSubscreen(
     onReplacementControl: () -> Unit,
     onEditLayout: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit,
-    onOpenContent: () -> Unit
+    onOpenContent: (ContentTab) -> Unit
 ) {
     val cyber = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current.cyber
     val drawer = com.movtery.zalithlauncher.ui.theme.isNevDesign()
@@ -194,8 +197,7 @@ fun GameMenuSubscreen(
                     enableTerracotta = enableTerracotta,
                     onOpenTerracottaMenu = onOpenTerracottaMenu,
                     onRefreshWindowSize = onRefreshWindowSize,
-                    onShowToast = onShowToast,
-                    onOpenContent = onOpenContent
+                    onShowToast = onShowToast
                 )
                 1 -> ControlOverview(
                     modifier = Modifier.fillMaxSize(),
@@ -213,6 +215,7 @@ fun GameMenuSubscreen(
                 4 -> ControlGesture(modifier = Modifier.fillMaxSize())
                 5 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
                 6 -> RecordMenuContent(modifier = Modifier.fillMaxSize())
+                7 -> ContentMenuContent(onOpenContent, modifier = Modifier.fillMaxSize())
             }
         }
         }
@@ -479,7 +482,6 @@ private fun GameActionContent(
     onOpenTerracottaMenu: () -> Unit,
     onRefreshWindowSize: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit,
-    onOpenContent: () -> Unit,
     modifier: Modifier = Modifier,
     color: Color = cardColor(false),
     contentColor: Color = onCardColor(),
@@ -496,7 +498,6 @@ private fun GameActionContent(
             onOpenTerracottaMenu = onOpenTerracottaMenu,
             onRefreshWindowSize = onRefreshWindowSize,
             onShowToast = onShowToast,
-            onOpenContent = onOpenContent,
             modifier = modifier,
             color = color,
             contentColor = contentColor
@@ -556,21 +557,6 @@ private fun GameActionContent(
                         contentColor = contentColor,
                     )
                 }
-            )
-        }
-
-        //Konten: skin, shader, mod, tekstur
-        item {
-            if (hud) CyberCommand(
-                number = if (enableTerracotta) 4 else 3,
-                text = stringResource(R.string.ingame_content_title),
-                onClick = onOpenContent
-            ) else MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.ingame_content_title),
-                onClick = onOpenContent,
-                color = color,
-                contentColor = contentColor,
             )
         }
 
@@ -810,7 +796,6 @@ private fun FuturisticGameActions(
     onOpenTerracottaMenu: () -> Unit,
     onRefreshWindowSize: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit,
-    onOpenContent: () -> Unit,
     color: Color,
     contentColor: Color,
     modifier: Modifier = Modifier
@@ -843,11 +828,6 @@ private fun FuturisticGameActions(
                     onClick = onOpenTerracottaMenu
                 )
             }
-            FutButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.ingame_content_title),
-                onClick = onOpenContent
-            )
             GameSectionLabel(stringResource(R.string.game_menu_section_overlay))
             MenuSwitchButton(
                 modifier = Modifier.fillMaxWidth(),
@@ -936,6 +916,39 @@ private fun FuturisticGameActions(
                 contentColor = contentColor,
             )
             GameResolutionContent(onRefreshWindowSize, color, contentColor)
+        }
+    }
+}
+
+/** Tab Konten: pintasan ke skin, shader, mod, dan tekstur. */
+@Composable
+private fun ContentMenuContent(
+    onOpenContent: (ContentTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val style = com.movtery.zalithlauncher.ui.theme.LocalNevStyle.current
+    val color = cardColor(false)
+    val contentColor = onCardColor()
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        ContentTab.entries.forEachIndexed { index, contentTab ->
+            val text = stringResource(contentTab.labelRes)
+            val open = { onOpenContent(contentTab) }
+            when {
+                style.futuristic -> FutButton(modifier = Modifier.fillMaxWidth(), text = text, onClick = open)
+                style.cyber -> CyberCommand(number = index + 1, text = text, onClick = open)
+                else -> MenuTextButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = text,
+                    onClick = open,
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
         }
     }
 }

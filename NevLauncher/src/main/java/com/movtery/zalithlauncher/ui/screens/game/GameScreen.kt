@@ -867,9 +867,10 @@ fun GameScreen(
             onShowToast = { text, duration ->
                 eventViewModel.sendToast(text, duration)
             },
-            onOpenContent = {
+            onOpenContent = { contentTab ->
                 viewModel.gameMenuState = MenuState.HIDE
                 content.open()
+                content.select(contentTab)
             }
         )
 
