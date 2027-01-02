@@ -83,7 +83,7 @@ class LaunchConfig(
 
 class GameLauncher(
     private val activity: Activity,
-    config: LaunchConfig,
+    private val config: LaunchConfig,
     onExit: (code: Int, isSignal: Boolean) -> Unit,
     openPath: (folder: File) -> Unit
 ) : Launcher(onExit, openPath) {
