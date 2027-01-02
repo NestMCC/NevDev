@@ -82,6 +82,7 @@ fun ControlBoxLayout(
     onReleasePointer: (PointerId) -> Unit = {},
     hideLayerWhen: HideLayerWhen = HideLayerWhen.None,
     isDark: Boolean = isSystemInDarkTheme(),
+    showControls: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
     when {
@@ -113,6 +114,7 @@ fun ControlBoxLayout(
                             isCursorGrabbing = isCursorGrabbing,
                             hideLayerWhen = hideLayerWhen,
                             isDark = isDark,
+                            showControls = showControls,
                             content = content
                         )
                     }
@@ -138,6 +140,7 @@ private fun BoxWithConstraintsScope.BaseControlBoxLayout(
     isCursorGrabbing: Boolean,
     hideLayerWhen: HideLayerWhen,
     isDark: Boolean,
+    showControls: Boolean,
     content: @Composable BoxScope.() -> Unit
 ) {
     val layers by observedLayout.layers.collectAsStateWithLifecycle()
@@ -148,6 +151,7 @@ private fun BoxWithConstraintsScope.BaseControlBoxLayout(
     val currentCheckOccupiedPointers by rememberUpdatedState(checkOccupiedPointers)
     val currentIsCursorGrabbing by rememberUpdatedState(isCursorGrabbing)
     val currentHideLayerWhen by rememberUpdatedState(hideLayerWhen)
+    val currentShowControls by rememberUpdatedState(showControls)
 
     val density = LocalDensity.current
     val screenSize = remember(maxWidth, maxHeight) {
@@ -196,11 +200,13 @@ private fun BoxWithConstraintsScope.BaseControlBoxLayout(
                             }
 
                             //收集可见控件
-                            val visibleWidgets = collectVisibleWidgets(
-                                layers = layers,
-                                hideLayerWhen = currentHideLayerWhen,
-                                isCursorGrabbing = currentIsCursorGrabbing,
-                            )
+                            val visibleWidgets = if (currentShowControls) {
+                                collectVisibleWidgets(
+                                    layers = layers,
+                                    hideLayerWhen = currentHideLayerWhen,
+                                    isCursorGrabbing = currentIsCursorGrabbing,
+                                )
+                            } else emptyList()
 
                             currentTouchProcessor.processFrame(
                                 session = pointerEventBus,
@@ -217,7 +223,7 @@ private fun BoxWithConstraintsScope.BaseControlBoxLayout(
     ) {
         content()
 
-        ControlsRendererLayer(
+        if (showControls) ControlsRendererLayer(
             isDark = isDark,
             opacity = opacity,
             layers = reversedLayers,

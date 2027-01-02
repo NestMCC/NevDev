@@ -10,7 +10,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,8 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -67,20 +63,18 @@ private class LoadingInfo(
     val name: String,
     val info: String?,
     val version: String?,
-    val loader: String?,
-    val onClose: () -> Unit
+    val loader: String?
 )
 
 /**
  * Layar loading "Menunggu logo Mojang" satu layar penuh, susunannya berbeda per gaya desain.
  * Ukuran digambar di kanvas 1600x720 lalu diskalakan agar pas di layar apa pun.
- * Hanya tombol tutup yang menerima sentuhan.
+ * Tidak ada tombol; sentuhan diteruskan ke bawah.
  */
 @Composable
 fun GameLoadingScreen(
     versionName: String,
     versionInfo: String?,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     //format info: "1.20.6, Fabric - 0.20.1"
@@ -89,8 +83,7 @@ fun GameLoadingScreen(
         name = versionName,
         info = versionInfo,
         version = parts.firstOrNull(),
-        loader = parts.drop(1).joinToString(", ") { it.replace(" - ", " ") }.ifEmpty { null },
-        onClose = onClose
+        loader = parts.drop(1).joinToString(", ") { it.replace(" - ", " ") }.ifEmpty { null }
     )
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         //ikut "Ukuran launcher" di seluruh rentang 20..150 (1.17 = terbesar yang masih muat)
@@ -142,42 +135,10 @@ private fun Logo(size: Dp) {
     )
 }
 
-@Composable
-private fun CloseButton(
-    onClose: () -> Unit,
-    size: Dp,
-    shape: Shape,
-    background: Color,
-    border: Color,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(background)
-            .border(2.dp, border, shape)
-            .clickable(onClick = onClose),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            modifier = Modifier.size(size * 0.5f),
-            painter = painterResource(R.drawable.ic_close),
-            tint = Color.White,
-            contentDescription = stringResource(R.string.generic_close)
-        )
-    }
-}
-
 /** Default: logo dalam cincin berputar di tengah, nama versi besar, panel status di bawah. */
 @Composable
 private fun BoxScope.DefaultLayout(data: LoadingInfo) {
     val accent = MaterialTheme.colorScheme.primary
-    CloseButton(
-        data.onClose, 60.dp, RoundedCornerShape(50), Color.White.copy(alpha = 0.12f),
-        Color.White.copy(alpha = 0.55f),
-        Modifier.align(Alignment.TopEnd).padding(top = 32.dp, end = 40.dp)
-    )
     Column(
         modifier = Modifier.align(Alignment.Center),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -289,18 +250,13 @@ private fun BoxScope.FuturisticLayout(data: LoadingInfo) {
                     .border(2.dp, accent.copy(alpha = 0.8f), panel)
             ) {
                 Column(
-                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 50.dp, end = 110.dp),
+                    modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 50.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Label(stringResource(R.string.game_loading_title), 19, color = NevRed.AccentText)
                     Label(data.name, 46)
                     data.info?.let { Label(it, 20, color = Color(0xFFB4C3DC), bold = false) }
                 }
-                CloseButton(
-                    data.onClose, 56.dp, RoundedCornerShape(50), Color.White.copy(alpha = 0.1f),
-                    accent.copy(alpha = 0.86f),
-                    Modifier.align(Alignment.TopEnd).padding(top = 25.dp, end = 34.dp)
-                )
             }
         }
         Spacer(Modifier.height(90.dp))
@@ -317,7 +273,6 @@ private fun BoxScope.CyberLayout(data: LoadingInfo) {
     val accent = MaterialTheme.colorScheme.primary
     val accentText = NevRed.AccentText
     val muted = NevRed.Muted
-    val track = NevRed.SurfaceHigh
     val dark = panelColor(NevRed.PanelDeep.copy(alpha = 0.92f))
     Canvas(modifier = Modifier.fillMaxSize().padding(40.dp)) {
         val len = 70.dp.toPx()
@@ -367,10 +322,6 @@ private fun BoxScope.CyberLayout(data: LoadingInfo) {
                         "NEV // " + stringResource(R.string.game_loading_title), 20,
                         Modifier.weight(1f), color = accentText
                     )
-                    CloseButton(
-                        data.onClose, 60.dp, CutCornerShape(topEnd = 16.dp, bottomStart = 16.dp),
-                        track, accent
-                    )
                 }
                 listOf(
                     stringResource(R.string.game_loading_row_version) to (data.version ?: data.name),
@@ -401,10 +352,6 @@ private fun BoxScope.CyberLayout(data: LoadingInfo) {
 private fun BoxScope.HeroLayout(data: LoadingInfo) {
     val accent = MaterialTheme.colorScheme.primary
     val dark = panelColor(Color(0xEB080A0F))
-    CloseButton(
-        data.onClose, 70.dp, RectangleShape, dark, Color.White.copy(alpha = 0.35f),
-        Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 56.dp)
-    )
     Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp)) {
         Box(
             modifier = Modifier

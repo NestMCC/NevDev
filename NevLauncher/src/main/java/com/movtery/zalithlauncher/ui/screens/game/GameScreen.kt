@@ -613,7 +613,6 @@ fun GameScreen(
     version: Version,
     gameHandler: GameHandler,
     showGameInfo: Boolean,
-    onInfoBoxClose: () -> Unit,
     logState: LogState,
     onLogStateChange: (LogState) -> Unit,
     textInputMode: TextInputMode,
@@ -768,7 +767,9 @@ fun GameScreen(
                 onReleasePointer = { viewModel.occupiedPointers.remove(it) },
                 isCursorGrabbing = isGrabbing,
                 hideLayerWhen = viewModel.controlLayerHideState,
-                isDark = isLauncherInDarkTheme()
+                isDark = isLauncherInDarkTheme(),
+                //selama layar loading, tombol kontrol tidak ditampilkan
+                showControls = !showGameInfo || viewModel.isEditingLayout
             ) {
                 //虚拟鼠标控制层
                 MouseControlLayout(
@@ -807,13 +808,12 @@ fun GameScreen(
             )
         }
 
-        //Layar loading di atas kontrol; hanya tombol tutupnya yang menerima sentuhan
+        //Layar loading; tidak menerima sentuhan
         GameInfoBox(
             modifier = Modifier.fillMaxSize(),
             versionName = version.getVersionName(),
             versionInfo = version.getVersionInfo()?.getInfoString(),
-            visible = showGameInfo && !viewModel.isEditingLayout,
-            onClose = onInfoBoxClose
+            visible = showGameInfo && !viewModel.isEditingLayout
         )
 
         //陀螺仪控制
@@ -999,7 +999,6 @@ private fun GameInfoBox(
     versionName: String,
     versionInfo: String?,
     visible: Boolean,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
@@ -1011,8 +1010,7 @@ private fun GameInfoBox(
     ) {
         com.movtery.zalithlauncher.ui.screens.game.elements.GameLoadingScreen(
             versionName = versionName,
-            versionInfo = versionInfo,
-            onClose = onClose
+            versionInfo = versionInfo
         )
     }
 }
@@ -1024,8 +1022,7 @@ private fun PreviewGameInfoBox() {
         GameInfoBox(
             versionName = "1.21.11",
             versionInfo = "1.21.11",
-            visible = true,
-            onClose = {}
+            visible = true
         )
     }
 }
